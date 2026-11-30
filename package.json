@@ -9,7 +9,7 @@
 		"start": "node --import ./.output/server/instrument.server.mjs .output/server/index.mjs",
 		"preview": "vite preview",
 		"test": "vitest run",
-		"test:skills": "vitest run scripts/skills/validateSkills.test.ts scripts/skills/runWazaCheck.test.ts scripts/skills/validatePlugin.test.ts scripts/skills/architectureChecklist.test.ts scripts/skills/smokePluginInstall.test.ts",
+		"test:skills": "vitest run scripts/skills/validateSkills.test.ts scripts/skills/runWazaCheck.test.ts scripts/skills/validatePlugin.test.ts scripts/skills/architectureChecklist.test.ts scripts/skills/smokePluginInstall.test.ts scripts/skills/installPlugin.test.ts",
 		"test:skill-evals": "vitest run scripts/skills/skillEvals.test.ts",
 		"test:e2e": "pnpm build && playwright test",
 		"format": "biome check --write --unsafe",

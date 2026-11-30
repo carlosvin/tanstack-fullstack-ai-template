@@ -30,12 +30,12 @@ copilot plugin marketplace add carlosvin/tanstack-fullstack-ai-template
 copilot plugin install tanstack-promptable-fullstack@tanstack-fullstack-marketplace
 ```
 
-Catalog lives at `.github/plugin/marketplace.json` (also discovered via `.claude-plugin/` and `.agents/plugins/`).
+Catalog lives at `.github/plugin/marketplace.json` (Copilot CLI also checks `.claude-plugin/` and `.plugin/`).
 
 ### VS Code (Copilot Chat)
 
-1. Open Copilot Chat → **Customize** → **Plugins**.
-2. Add marketplace `https://github.com/carlosvin/tanstack-fullstack-ai-template`.
+1. Run `Chat: Open Customizations` (or open **Customizations** from Chat) → **Browse** / **Plugins** → **Configure Marketplaces**.
+2. Add `carlosvin/tanstack-fullstack-ai-template` (or `https://github.com/carlosvin/tanstack-fullstack-ai-template.git`; or set `"chat.plugins.marketplaces": ["carlosvin/tanstack-fullstack-ai-template"]` in VS Code settings).
 3. Install **tanstack-promptable-fullstack**.
 
 Same Agent Plugins 1.0 package Copilot CLI uses.
@@ -73,7 +73,7 @@ npx skills add carlosvin/tanstack-fullstack-ai-template -a opencode -y
 curl -fsSL https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/scripts/skills/installPlugin.sh | bash
 ```
 
-Runs Claude / Codex / Copilot plugin CLIs when present, and stages Cursor + OpenCode local plugin folders. From a checkout: `pnpm skills:plugin-install`.
+Runs Claude / Codex / Copilot plugin CLIs when present, and stages Cursor / OpenCode local plugin folders when detected. From a checkout: `pnpm skills:plugin-install` (or `pnpm skills:plugin-install -- --cursor-only`).
 
 ## Skills included
 
@@ -108,8 +108,8 @@ With the plugin installed you do **not** need per-skill companion installs.
 ### Local / smoke
 
 ```bash
-pnpm skills:plugin-install   # or ./scripts/skills/installPlugin.sh --cursor-only
-pnpm skills:plugin-smoke     # packaging + MCP round-trip (no UI)
+pnpm skills:plugin-install -- --cursor-only   # or ./scripts/skills/installPlugin.sh --cursor-only
+pnpm skills:plugin-smoke                      # packaging + MCP round-trip (no UI)
 ```
 
 ### Public marketplace
@@ -133,7 +133,7 @@ node skills/tanstack-promptable-fullstack-app-template/scripts/print-architectur
 node skills/tanstack-promptable-fullstack-app-template/scripts/check-companion-presence.mjs
 ```
 
-MCP server `tanstack-architecture` (`mcp.json` → `./bin/architecture-helper.mjs`): `list_published_skills`, `architecture_checklist`, `companion_presence`. `cwd` is omitted so clients default to the plugin root.
+MCP server `tanstack-architecture` (`mcp.json` for Agent Plugins 1.0 + `.mcp.json` for Claude Code → `bin/architecture-helper.mjs`): `list_published_skills`, `architecture_checklist`, `companion_presence`. `cwd` is omitted in `mcp.json` so Agent Plugins clients default to the plugin root.
 
 ## Skills-only fallback
 

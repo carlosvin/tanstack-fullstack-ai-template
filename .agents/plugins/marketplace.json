@@ -1,5 +1,8 @@
 {
 	"name": "tanstack-fullstack-marketplace",
+	"interface": {
+		"displayName": "TanStack Promptable Fullstack"
+	},
 	"owner": {
 		"name": "Carlos Martin-Sanchez",
 		"url": "https://github.com/carlosvin"
@@ -10,7 +13,15 @@
 	"plugins": [
 		{
 			"name": "tanstack-promptable-fullstack",
-			"source": "plugin",
+			"source": {
+				"source": "local",
+				"path": "./plugin"
+			},
+			"policy": {
+				"installation": "AVAILABLE",
+				"authentication": "ON_INSTALL"
+			},
+			"category": "Productivity",
 			"version": "0.3.0",
 			"description": "Architecture contract and companion skills for TanStack Start AI-promptable apps"
 		}

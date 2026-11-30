@@ -86,7 +86,7 @@ copilot plugin install tanstack-promptable-fullstack@tanstack-fullstack-marketpl
 
 **VS Code (Copilot Chat)**
 
-Chat → Customize → Plugins → add marketplace `https://github.com/carlosvin/tanstack-fullstack-ai-template` → install **tanstack-promptable-fullstack**.
+Run `Chat: Open Customizations` → **Browse** / **Plugins** → add marketplace `carlosvin/tanstack-fullstack-ai-template` (or `https://github.com/carlosvin/tanstack-fullstack-ai-template.git`) → install **tanstack-promptable-fullstack**.
 
 **Cursor**
 
@@ -368,7 +368,7 @@ pnpm test:e2e      # E2E tests (Playwright, seed data)
 pnpm lint          # Biome + typecheck + skill checks
 pnpm format        # Auto-format (Biome)
 pnpm skills:check          # Companion reciprocity + install commands
-pnpm skills:plugin-install # Install Cursor Agent Plugin locally
+pnpm skills:plugin-install # Install/stage Agent Plugin for detected harnesses
 pnpm skills:waza           # Waza skill readiness + mock evals
 ```
 

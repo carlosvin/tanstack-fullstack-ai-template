@@ -79,23 +79,28 @@ plugin/                                      # Agent Plugin root (distributable 
 ├── README.md
 ├── CHANGELOG.md
 ├── LICENSE
-├── mcp.json
+├── mcp.json                                 # Agent Plugins 1.0 MCP config
+├── .mcp.json                                # Claude Code MCP config (${CLAUDE_PLUGIN_ROOT})
 ├── bin/architecture-helper.mjs
 └── skills/                                  # Mirrored trees (no outbound symlinks)
     └── <same six skill ids>/
 
-.cursor-plugin/
-└── marketplace.json                         # source: "plugin"
+.cursor-plugin/marketplace.json              # source: "plugin"
+.claude-plugin/marketplace.json              # source: "./plugin"
+.agents/plugins/marketplace.json             # Codex: { source: "local", path: "./plugin" }
+.github/plugin/marketplace.json              # Copilot / VS Code: "./plugin"
 
 scripts/skills/
 ├── syncPluginSkills.mjs                     # .agents/skills → plugin/skills
-├── validatePlugin.mjs                       # schema + mirror + real .agents/skills dir
+├── validatePlugin.mjs                       # schema + mirror + real .agents/skills + marketplaces
+├── installPlugin.sh                         # multi-harness no-clone install/staging helper
+├── installPlugin.test.ts                    # shell installer tests
 └── smokePluginInstall.mjs                   # local install stage + MCP smoke
 ```
 
 ### Manifest
 
-See `plugin/plugin.json`. Name: `tanstack-promptable-fullstack`. Keep `plugin/plugin.json`, `plugin/.cursor-plugin/plugin.json`, and `.cursor-plugin/marketplace.json` versions aligned (`pnpm skills:plugin-check`).
+See `plugin/plugin.json`. Name: `tanstack-promptable-fullstack`. Keep `plugin/plugin.json`, `plugin/.cursor-plugin/plugin.json`, and all four `marketplace.json` files (`.cursor-plugin/`, `.claude-plugin/`, `.agents/plugins/`, `.github/plugin/`) aligned (`pnpm skills:plugin-check`).
 
 ---
 
@@ -133,7 +138,7 @@ See `plugin/plugin.json`. Name: `tanstack-promptable-fullstack`. Keep `plugin/pl
 |------|------|--------|
 | C1 | Local install smoke (`pnpm skills:plugin-smoke`) + unit test | Done |
 | C2 | Cursor dual manifest + logo + marketplace version alignment | Done |
-| C3 | Consumer docs: unified `npx skills` install + optional plugin/marketplace path | Done |
+| C3 | Consumer docs lead with whole-plugin no-clone install; `npx skills` as skills-only fallback | Done |
 | C4 | MCP omit `cwd` (plugin-root default; Cursor `${PLUGIN_ROOT}` gap) | Done |
 | C5 | Author DX `pnpm skills:prepare`; `plugin/CHANGELOG.md` | Done |
 | C6 | Public marketplace submit | Manual — [cursor.com/marketplace/publish](https://cursor.com/marketplace/publish) after merge (docs checklist in `plugin/README.md`) |
@@ -192,7 +197,7 @@ pnpm skills:plugin-smoke
 - [x] `.agents/skills` remains a real directory
 - [x] `pnpm skills:check` / `pnpm skills:plugin-check` / plugin unit tests pass
 - [x] `pnpm test:skill-evals` green locally; `pnpm skills:waza` when Waza CLI available / CI
-- [x] Consumer docs lead with unified `npx skills` install; plugin/marketplace documented as optional
+- [x] Consumer docs lead with whole-plugin no-clone install; `npx skills` documented as skills-only fallback
 - [x] (Phase B) Runnable helpers + optional MCP beyond prose
 - [x] (Phase C) Verified plugin packaging (`pnpm skills:plugin-smoke` + documented Cursor local/marketplace steps)
 - [ ] (Optional ops) Public Cursor marketplace listing after human submit

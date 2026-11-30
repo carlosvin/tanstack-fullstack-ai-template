@@ -69,12 +69,6 @@ npx skills add carlosvin/tanstack-fullstack-ai-template --list
 npx skills list
 ```
 
-Optional: install **globally** (`-g`) so the skills are available in every project:
-
-```bash
-npx skills add carlosvin/tanstack-fullstack-ai-template -g
-```
-
 See `npx skills add --help` for more agent names and scope flags.
 
 Each `SKILL.md` includes a **Companion skills (install if missing)** section with `npx skills` commands if you only added one skill initially.

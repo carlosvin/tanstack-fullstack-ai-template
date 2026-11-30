@@ -2,7 +2,7 @@
 	"name": "tanstack-fullstack-marketplace",
 	"owner": {
 		"name": "Carlos Martin-Sanchez",
-		"email": "carlosvin@gmail.com"
+		"url": "https://github.com/carlosvin"
 	},
 	"metadata": {
 		"description": "TanStack promptable fullstack Agent Plugin (skills + architecture MCP)",

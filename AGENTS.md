@@ -6,7 +6,7 @@ This repo publishes **[Agent Skills](https://agentskills.io)** as `.agents/skill
 
 Before substantial work:
 - Read the matching local skill under `.agents/skills/` (already in this repo; no extra install).
-- In another project, install with `npx skills` / `gh skill install` (or the optional plugin — [`plugin/README.md`](plugin/README.md)):
+- In another project, install the whole plugin ([`plugin/README.md`](plugin/README.md)), or skills-only via `npx skills` / `gh skill install`:
 
 ```bash
 npx skills add carlosvin/tanstack-fullstack-ai-template --list
