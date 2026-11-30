@@ -26,14 +26,13 @@ export default defineConfig({
 	projects: [
 		{
 			name: 'chromium',
-			testIgnore: /_debug-menu/,
 			use: { ...devices['Desktop Chrome'] },
 		},
 	],
 	webServer: [
 		{
-			// Prefer production — Vite/devtools overlays can interfere with Mantine Menu portals.
-			// `pnpm test:e2e` runs `pnpm build` first so these start commands always load current output.
+			// Production avoids Vite/devtools interfering with Mantine Menu portals.
+			// `pnpm test:e2e` builds first so start loads current output.
 			command: 'pnpm start',
 			url: 'http://localhost:3000',
 			reuseExistingServer: true,
@@ -41,7 +40,6 @@ export default defineConfig({
 			env: sharedWebServerEnv,
 		},
 		{
-			// Agentic mobile E2E (e2e/agentic.mobile.spec.ts) hits this host.
 			command: 'PROMPT_CONCEPT=agentic PORT=3001 pnpm start',
 			url: 'http://localhost:3001',
 			reuseExistingServer: true,

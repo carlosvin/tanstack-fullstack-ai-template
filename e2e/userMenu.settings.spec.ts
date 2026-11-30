@@ -10,7 +10,7 @@ test.describe('User Menu and Settings', () => {
 		await page.goto('/')
 		const menuButton = page.getByRole('button', { name: 'Open user menu' })
 		await expect(menuButton).toBeVisible()
-		await tapOrClick(page, menuButton)
+		await tapOrClick(menuButton)
 		const settingsItem = page.getByRole('menuitem', { name: 'Settings' })
 		await expect(settingsItem).toBeVisible()
 		await settingsItem.click()

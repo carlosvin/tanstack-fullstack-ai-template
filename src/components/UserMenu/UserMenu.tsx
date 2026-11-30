@@ -19,11 +19,7 @@ function initialsFrom(name: string, email: string): string {
 	return source.slice(0, 2).toUpperCase()
 }
 
-/**
- * Stable reference — an inline array would be a new identity every render and can
- * make Mantine Popover re-bind outside listeners (menu closes immediately).
- * Omit `touchstart` so the opening tap on phones does not count as an outside close.
- */
+/** Stable outside-close list; omit `touchstart` so the opening tap does not close. */
 const USER_MENU_OUTSIDE_EVENTS: string[] = ['mousedown', 'keydown']
 
 /**

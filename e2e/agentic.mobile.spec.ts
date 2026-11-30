@@ -1,6 +1,6 @@
 import { test as base, devices, expect } from '@playwright/test'
 import { ALICE_JWT } from './auth'
-import { selectMantineOption, tapOrClick } from './helpers'
+import { expectThemeToggleSticks, selectMantineOption, tapOrClick } from './helpers'
 
 /**
  * Agentic mobile chrome (PROMPT_CONCEPT=agentic on :3001):
@@ -32,7 +32,7 @@ test.describe('Agentic mobile chrome', () => {
 
 		const menuButton = page.getByRole('button', { name: 'Open user menu' })
 		await expect(menuButton).toBeVisible()
-		await tapOrClick(page, menuButton)
+		await tapOrClick(menuButton)
 		const settingsItem = page.getByRole('menuitem', { name: 'Settings' })
 		await expect(settingsItem).toBeVisible()
 		await settingsItem.click()
@@ -48,18 +48,6 @@ test.describe('Agentic mobile chrome', () => {
 
 	test('theme toggle switches and keeps the color scheme', async ({ page }) => {
 		await page.goto('/')
-		const html = page.locator('html')
-		const toggle = page.getByRole('button', { name: /switch to (dark|light) mode/i })
-		await expect(toggle).toBeVisible()
-		await expect.poll(async () => html.getAttribute('data-mantine-color-scheme')).toMatch(/light|dark/)
-
-		const before = await html.getAttribute('data-mantine-color-scheme')
-		await tapOrClick(page, toggle)
-		await expect.poll(async () => html.getAttribute('data-mantine-color-scheme')).not.toBe(before)
-
-		const afterToggle = await html.getAttribute('data-mantine-color-scheme')
-		expect(afterToggle).toBeTruthy()
-		await page.waitForTimeout(400)
-		await expect(html).toHaveAttribute('data-mantine-color-scheme', afterToggle as string)
+		await expectThemeToggleSticks(page)
 	})
 })

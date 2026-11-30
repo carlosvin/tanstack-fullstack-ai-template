@@ -1,12 +1,10 @@
-import { ActionIcon, Burger, Group, Text, Tooltip, useComputedColorScheme, useMantineColorScheme } from '@mantine/core'
-import { CheckSquare, MessageCircle, Moon, Sun } from 'lucide-react'
+import { ActionIcon, Burger, Group, Text, Tooltip } from '@mantine/core'
+import { CheckSquare, MessageCircle } from 'lucide-react'
+import { ColorSchemeToggle } from '@/components/ColorSchemeToggle/ColorSchemeToggle'
 import { Link } from '@/components/Link/Link'
 import { UserMenu } from '@/components/UserMenu/UserMenu'
 import type { CurrentUser } from '@/services/schemas/schemas'
 import type { AppMeta, PromptConcept } from '@/services/schemas/shellSession'
-
-/** Stable Tooltip events — avoid remounting the trigger on every header render. */
-const THEME_TOOLTIP_EVENTS = { hover: true, focus: true, touch: false } as const
 
 interface HeaderProps {
 	navOpened: boolean
@@ -30,8 +28,6 @@ export function Header({
 	onOpenChat,
 }: HeaderProps) {
 	const showSideChatControl = aiAvailable && promptConcept === 'side'
-	const { toggleColorScheme } = useMantineColorScheme()
-	const computedColorScheme = useComputedColorScheme('light')
 
 	return (
 		<Group h="100%" px="md" justify="space-between" wrap="nowrap">
@@ -57,20 +53,7 @@ export function Header({
 			</Group>
 
 			<Group gap="xs" wrap="nowrap">
-				<Tooltip
-					label={`Switch to ${computedColorScheme === 'dark' ? 'light' : 'dark'} mode`}
-					events={THEME_TOOLTIP_EVENTS}
-				>
-					<ActionIcon
-						type="button"
-						variant="subtle"
-						onClick={toggleColorScheme}
-						size="lg"
-						aria-label={`Switch to ${computedColorScheme === 'dark' ? 'light' : 'dark'} mode`}
-					>
-						{computedColorScheme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-					</ActionIcon>
-				</Tooltip>
+				<ColorSchemeToggle />
 
 				{showSideChatControl ? (
 					<Tooltip label="Ask AI">

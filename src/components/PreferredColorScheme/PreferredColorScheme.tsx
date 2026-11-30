@@ -1,35 +1,28 @@
 import { useMantineColorScheme } from '@mantine/core'
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 
 export type PreferredTheme = 'light' | 'dark' | 'auto'
 
 /**
- * Module-level last applied preference so a remount (Strict Mode, loader
- * refresh) does not call `setColorScheme('auto')` again and wipe a header
- * `toggleColorScheme` the user just made.
+ * Last applied preference across remounts (Strict Mode, loader refresh) so we
+ * do not re-call `setColorScheme` and wipe a header `toggleColorScheme`.
  */
 let lastAppliedPreference: PreferredTheme | null = null
 
 /**
- * Applies the signed-in profile's saved theme into Mantine whenever the
- * preference from loader data changes (initial load, router invalidate after
- * Settings / AI preference tools).
- *
- * Mantine's `setColorScheme` is intentionally not referentially stable. Only
- * re-apply when the preference value itself changes so header
- * `toggleColorScheme` is not immediately overwritten on the next paint.
+ * Applies the signed-in profile's saved theme when loader preference changes.
+ * Skips re-apply when the value is unchanged — Mantine's `setColorScheme` is
+ * not referentially stable, so identity churn must not reset a user toggle.
  */
 export function PreferredColorScheme({ theme }: { theme?: PreferredTheme | null }) {
 	const { setColorScheme } = useMantineColorScheme()
 	const next = theme ?? 'auto'
-	const setColorSchemeRef = useRef(setColorScheme)
-	setColorSchemeRef.current = setColorScheme
 
 	useEffect(() => {
 		if (lastAppliedPreference === next) return
 		lastAppliedPreference = next
-		setColorSchemeRef.current(next)
-	}, [next])
+		setColorScheme(next)
+	}, [next, setColorScheme])
 
 	return null
 }
