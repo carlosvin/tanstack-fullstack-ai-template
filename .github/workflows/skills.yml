@@ -31,6 +31,9 @@ jobs:
             - name: Check companion install contract
               run: pnpm skills:check
 
+            - name: Check Agent Plugin mirror (.agents/skills stays authoritative)
+              run: pnpm skills:plugin-check
+
             - name: Run companion-contract tests
               run: pnpm test:skills
 

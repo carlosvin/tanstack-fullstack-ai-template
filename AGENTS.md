@@ -1,10 +1,12 @@
 ## Skill loading (Agent Skills)
 
-This repo publishes **[Agent Skills](https://agentskills.io)** as `.agents/skills/<name>/SKILL.md`. That is the **only** skill format — do not load TanStack Intent package skills or a parallel YAML skill schema for this template.
+This repo publishes **[Agent Skills](https://agentskills.io)** as `.agents/skills/<name>/SKILL.md`. That is the **only** skill format — do not load TanStack Intent package skills or a parallel YAML skill schema for this template. `.agents/skills/` stays the **source of truth** (real directory) so existing installs, raw GitHub URLs, and in-repo agents keep working.
+
+The same skills are also packaged as one [Agent Plugins](https://agent-plugins.org/) bundle under [`plugin/`](plugin/) (`tanstack-promptable-fullstack`). `plugin/skills/` is a synced mirror — edit `.agents/skills/`, then `pnpm skills:sync-plugin`. Plan: [`docs/agent-plugins-distribution-plan.md`](docs/agent-plugins-distribution-plan.md). Consumer install: [`plugin/README.md`](plugin/README.md).
 
 Before substantial work:
 - Read the matching local skill under `.agents/skills/` (already in this repo; no extra install).
-- If a companion is missing in another project, install with `npx skills` (or `gh skill install`):
+- If a companion is missing in another project, install with `npx skills` (or `gh skill install`) — unchanged — or install the Agent Plugin once:
 
 ```bash
 npx skills add carlosvin/tanstack-fullstack-ai-template --list

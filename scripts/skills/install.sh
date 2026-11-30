@@ -13,8 +13,10 @@ SKILLS=(
 	"reference-tech-stack"
 	"repository-architecture"
 	"promptable-ux"
+	"agentic-ux"
 )
 REPO="carlosvin/tanstack-fullstack-ai-template"
+# Keep .agents/skills URLs — that tree remains the Agent Skills / raw GitHub source of truth.
 BASE_RAW_URL="https://raw.githubusercontent.com/${REPO}/main/.agents/skills"
 
 echo "Preferred: npx skills add ${REPO}"
