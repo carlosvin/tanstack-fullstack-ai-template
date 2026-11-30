@@ -2,7 +2,7 @@
 
 This repo ships **[Agent Skills](https://agentskills.io)** — one `SKILL.md` per skill directory, nothing else.
 
-**Distribution (whole plugin, no clone):** install Agent Plugin `tanstack-promptable-fullstack` via Claude / Codex / Cursor marketplace commands — **[plugin/README.md](../plugin/README.md)**. **`.agents/skills/` remains the source of truth**; `plugin/skills/` is a synced mirror (`pnpm skills:sync-plugin`). Skills-only fallback: `npx skills` below. Plan: **[docs/agent-plugins-distribution-plan.md](../docs/agent-plugins-distribution-plan.md)**.
+**Distribution (whole plugin, no clone):** install Agent Plugin `tanstack-promptable-fullstack` via Claude / Codex / Copilot / VS Code / Cursor (OpenCode: stage + community client or skills-only) — **[plugin/README.md](../plugin/README.md)**. **`.agents/skills/` remains the source of truth**; `plugin/skills/` is a synced mirror (`pnpm skills:sync-plugin`). Skills-only fallback: `npx skills` below. Plan: **[docs/agent-plugins-distribution-plan.md](../docs/agent-plugins-distribution-plan.md)**.
 
 - **`tanstack-promptable-fullstack-app-template`** — **architecture contract**: interface-first services, three schema layers, loader-first routes, URL-as-state, AI tool coverage, server/client boundaries, middleware-inferred request context. **Vendor-agnostic** for UI kits and observability SDKs. Prompt chrome lives in `promptable-ux`.
 - **`observability-and-env`** — **companion recipe**: centralized env parsing, structured logging + error-tracking bootstrap behind `ObservabilityService`, `webEnvMiddleware`, and `getBrowserShellSession` (no `window.__ENV__`).
@@ -31,7 +31,7 @@ Keep them **separate**. The parent skill states architecture **invariants** and 
 
 ## Prefer the whole plugin
 
-For skills **and** the architecture MCP package, use the harness plugin commands in **[plugin/README.md](../plugin/README.md)** (Claude / Codex / Cursor). No clone required.
+For skills **and** the architecture MCP package, use the harness plugin commands in **[plugin/README.md](../plugin/README.md)** (Claude / Codex / Copilot / VS Code / Cursor; OpenCode via staging). No clone required.
 
 ## Skills-only fallback: `npx skills`
 

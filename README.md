@@ -77,6 +77,17 @@ codex plugin marketplace add carlosvin/tanstack-fullstack-ai-template
 codex plugin add tanstack-promptable-fullstack@tanstack-fullstack-marketplace
 ```
 
+**GitHub Copilot CLI**
+
+```bash
+copilot plugin marketplace add carlosvin/tanstack-fullstack-ai-template
+copilot plugin install tanstack-promptable-fullstack@tanstack-fullstack-marketplace
+```
+
+**VS Code (Copilot Chat)**
+
+Chat → Customize → Plugins → add marketplace `https://github.com/carlosvin/tanstack-fullstack-ai-template` → install **tanstack-promptable-fullstack**.
+
 **Cursor**
 
 Customize → Plugins → add marketplace `https://github.com/carlosvin/tanstack-fullstack-ai-template` → install **tanstack-promptable-fullstack**.
@@ -87,7 +98,19 @@ Or stage the local plugin folder:
 curl -fsSL https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/scripts/skills/installPlugin.sh | bash -s -- --cursor-only
 ```
 
-**Auto (detect CLIs + Cursor local)**
+**OpenCode**
+
+OpenCode has no built-in Agent Plugins marketplace. Stage the plugin, then load it with a community client, **or** install skills only:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/scripts/skills/installPlugin.sh | bash -s -- --opencode-only
+# then wire @hamzaibili/opencode-agent-plugins (or equivalent) to ~/.agents/plugins/
+
+# skills-only alternative:
+npx skills add carlosvin/tanstack-fullstack-ai-template -a opencode -y
+```
+
+**Auto (detect CLIs + local staging)**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/scripts/skills/installPlugin.sh | bash

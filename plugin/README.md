@@ -23,6 +23,23 @@ codex plugin marketplace add carlosvin/tanstack-fullstack-ai-template
 codex plugin add tanstack-promptable-fullstack@tanstack-fullstack-marketplace
 ```
 
+### GitHub Copilot CLI
+
+```bash
+copilot plugin marketplace add carlosvin/tanstack-fullstack-ai-template
+copilot plugin install tanstack-promptable-fullstack@tanstack-fullstack-marketplace
+```
+
+Catalog lives at `.github/plugin/marketplace.json` (also discovered via `.claude-plugin/` and `.agents/plugins/`).
+
+### VS Code (Copilot Chat)
+
+1. Open Copilot Chat → **Customize** → **Plugins**.
+2. Add marketplace `https://github.com/carlosvin/tanstack-fullstack-ai-template`.
+3. Install **tanstack-promptable-fullstack**.
+
+Same Agent Plugins 1.0 package Copilot CLI uses.
+
 ### Cursor
 
 **Marketplace (recommended):** Customize → Plugins → add marketplace  
@@ -34,13 +51,29 @@ codex plugin add tanstack-promptable-fullstack@tanstack-fullstack-marketplace
 curl -fsSL https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/scripts/skills/installPlugin.sh | bash -s -- --cursor-only
 ```
 
+### OpenCode
+
+Stock OpenCode does **not** ship an Agent Plugins marketplace. Two paths:
+
+**A — Stage the whole plugin** (skills + MCP files under `~/.agents/plugins/`), then load with a community Agent Plugins client such as [`@hamzaibili/opencode-agent-plugins`](https://www.npmjs.com/package/@hamzaibili/opencode-agent-plugins):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/scripts/skills/installPlugin.sh | bash -s -- --opencode-only
+```
+
+**B — Skills only** (no MCP package):
+
+```bash
+npx skills add carlosvin/tanstack-fullstack-ai-template -a opencode -y
+```
+
 ### Any / detect harness CLIs
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/scripts/skills/installPlugin.sh | bash
 ```
 
-Runs Claude / Codex plugin CLIs when present, and stages the Cursor local plugin. From a checkout: `pnpm skills:plugin-install`.
+Runs Claude / Codex / Copilot plugin CLIs when present, and stages Cursor + OpenCode local plugin folders. From a checkout: `pnpm skills:plugin-install`.
 
 ## Skills included
 
@@ -62,6 +95,7 @@ With the plugin installed you do **not** need per-skill companion installs.
 | Cursor | `.cursor-plugin/marketplace.json` (`source`: `plugin`) |
 | Claude Code | `.claude-plugin/marketplace.json` (`source`: `./plugin`) |
 | Codex | `.agents/plugins/marketplace.json` (+ also reads Cursor/Claude manifests) |
+| Copilot CLI / VS Code | `.github/plugin/marketplace.json` (GitHub-documented path; CLI also reads `.claude-plugin/`) |
 
 ## Other Cursor paths
 
@@ -103,7 +137,7 @@ MCP server `tanstack-architecture` (`mcp.json` → `./bin/architecture-helper.mj
 
 ## Skills-only fallback
 
-If a harness has no plugin marketplace yet:
+If a harness has no plugin marketplace yet (or you only want skill folders):
 
 ```bash
 npx skills add carlosvin/tanstack-fullstack-ai-template
@@ -120,6 +154,6 @@ pnpm skills:prepare
 pnpm skills:plugin-smoke
 ```
 
-Keep versions aligned in `plugin/plugin.json`, `plugin/.cursor-plugin/plugin.json`, `.cursor-plugin/marketplace.json`, `.claude-plugin/marketplace.json`, and `.agents/plugins/marketplace.json` (`pnpm skills:plugin-check`). See `plugin/CHANGELOG.md`.
+Keep versions aligned in `plugin/plugin.json`, `plugin/.cursor-plugin/plugin.json`, and every marketplace `marketplace.json` under `.cursor-plugin/`, `.claude-plugin/`, `.agents/plugins/`, and `.github/plugin/` (`pnpm skills:plugin-check`). See `plugin/CHANGELOG.md`.
 
 Plan: [docs/agent-plugins-distribution-plan.md](../docs/agent-plugins-distribution-plan.md).

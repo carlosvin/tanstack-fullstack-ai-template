@@ -55,7 +55,7 @@ That stays supported. The plugin adds:
 2. **One plugin** — all six skills; do not merge into one mega-skill.
 3. **Portable first** — root `plugin/plugin.json` (Agent Plugins 1.0.0).
 4. **Old path stays authoritative** — `.agents/skills` remains a real directory; `plugin/skills` is a mirrored, self-contained copy.
-5. **Whole-plugin install is primary** — Claude / Codex / Cursor marketplace (or `installPlugin.sh`); `npx skills` is skills-only fallback.
+5. **Whole-plugin install is primary** — Claude / Codex / Copilot / VS Code / Cursor marketplace (or `installPlugin.sh`); OpenCode stages `~/.agents/plugins` + community client (or skills-only); `npx skills` is skills-only fallback.
 
 ---
 
@@ -144,8 +144,8 @@ See `plugin/plugin.json`. Name: `tanstack-promptable-fullstack`. Keep `plugin/pl
 
 Consumer docs live in [`plugin/README.md`](../plugin/README.md) and the root README. Summary:
 
-- **No clone, whole plugin (primary):** Claude `claude plugin install … --marketplace carlosvin/tanstack-fullstack-ai-template`; Codex `codex plugin marketplace add` + `codex plugin add …@tanstack-fullstack-marketplace`; Cursor marketplace import or `installPlugin.sh --cursor-only`.
-- **Marketplaces in-repo:** `.cursor-plugin/marketplace.json`, `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` (versions aligned via `skills:plugin-check`).
+- **No clone, whole plugin (primary):** Claude / Codex / Copilot CLI marketplace commands; VS Code Copilot Chat Customize → Plugins; Cursor marketplace or `installPlugin.sh --cursor-only`; OpenCode `installPlugin.sh --opencode-only` (+ community Agent Plugins client) or skills-only.
+- **Marketplaces in-repo:** `.cursor-plugin/marketplace.json`, `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`, `.github/plugin/marketplace.json` (versions aligned via `skills:plugin-check`).
 - **Skills-only fallback:** `npx skills add carlosvin/tanstack-fullstack-ai-template`.
 - **This repo:** no install — use `.agents/skills/` as today.
 

@@ -155,6 +155,7 @@ export async function validatePluginManifest(rootDir = defaultRootDir) {
 		path.join(rootDir, '.cursor-plugin', 'marketplace.json'),
 		path.join(rootDir, '.claude-plugin', 'marketplace.json'),
 		path.join(rootDir, '.agents', 'plugins', 'marketplace.json'),
+		path.join(rootDir, '.github', 'plugin', 'marketplace.json'),
 	]
 	for (const marketplacePath of marketplacePaths) {
 		if (!(await pathExists(marketplacePath))) {

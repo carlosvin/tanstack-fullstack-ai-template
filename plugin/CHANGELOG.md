@@ -14,12 +14,12 @@ All notable changes to the Agent Plugin package under `plugin/`.
 ### Changed
 
 - MCP `tanstack-architecture` omits `cwd` so clients default to the plugin root (Agent Plugins §7.2.1; avoids Cursor not expanding `${PLUGIN_ROOT}`)
-- Docs lead with **whole-plugin** no-clone install (Claude / Codex / Cursor); `npx skills` demoted to skills-only fallback
+- Docs lead with **whole-plugin** no-clone install (Claude / Codex / Copilot / VS Code / Cursor; OpenCode staging + skills fallback); `npx skills` demoted to skills-only
 
 ### Added
 
-- `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json` so Claude Code and Codex can install `plugin/` without cloning
-- `scripts/skills/installPlugin.sh` (+ `pnpm skills:plugin-install`) — runs harness plugin CLIs when present and stages Cursor local plugin
+- `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`, and `.github/plugin/marketplace.json` so Claude / Codex / Copilot(+VS Code) can install `plugin/` without cloning
+- `scripts/skills/installPlugin.sh` (+ `pnpm skills:plugin-install`) — runs Claude / Codex / Copilot CLIs when present; stages Cursor + OpenCode (`~/.agents/plugins`) local trees
 
 ## 0.2.0
 

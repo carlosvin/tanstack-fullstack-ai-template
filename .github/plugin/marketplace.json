@@ -1,0 +1,19 @@
+{
+	"name": "tanstack-fullstack-marketplace",
+	"owner": {
+		"name": "Carlos Martin-Sanchez",
+		"email": "carlosvin@gmail.com"
+	},
+	"metadata": {
+		"description": "TanStack promptable fullstack Agent Plugin (skills + architecture MCP)",
+		"version": "0.3.0"
+	},
+	"plugins": [
+		{
+			"name": "tanstack-promptable-fullstack",
+			"source": "./plugin",
+			"version": "0.3.0",
+			"description": "Architecture contract and companion skills for TanStack Start AI-promptable apps"
+		}
+	]
+}
