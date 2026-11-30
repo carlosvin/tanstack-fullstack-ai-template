@@ -72,7 +72,7 @@ The CLI detects installed agents (or prompts you). Pin harnesses with `-a` / `--
 
 ```bash
 npx skills add carlosvin/tanstack-fullstack-ai-template -a cursor -a claude-code
-# all skills → all detected agents
+# all skills → every supported agent (skips confirmation; may create dirs for unused harnesses)
 npx skills add carlosvin/tanstack-fullstack-ai-template --all
 ```
 

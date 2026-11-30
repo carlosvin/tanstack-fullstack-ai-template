@@ -39,7 +39,7 @@ Install **all** skills from this repo:
 npx skills add carlosvin/tanstack-fullstack-ai-template
 ```
 
-Target specific harnesses, or everything detected:
+Target specific harnesses with `-a`. `--all` installs every skill to every supported agent without confirmation (and may create dirs for unused harnesses):
 
 ```bash
 npx skills add carlosvin/tanstack-fullstack-ai-template -a cursor -a claude-code

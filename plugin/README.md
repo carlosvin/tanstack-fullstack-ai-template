@@ -12,7 +12,7 @@ For Cursor, Claude Code, Codex, Windsurf, and other Agent Skills clients, use on
 npx skills add carlosvin/tanstack-fullstack-ai-template
 ```
 
-Pin harnesses with `-a` (for example `-a cursor -a claude-code`), or `--all` for every detected agent. Selective `--skill <id>` still works for debugging.
+Pin harnesses with `-a` (for example `-a cursor -a claude-code`). `--all` installs every skill to every supported agent without confirmation (and may create dirs for unused harnesses). Selective `--skill <id>` still works for debugging.
 
 That path is the simplest cross-harness install. The sections below are for Agent Plugins / Cursor marketplace clients that want this package (and its optional MCP) as a plugin unit.
 
