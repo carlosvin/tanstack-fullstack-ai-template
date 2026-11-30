@@ -14,11 +14,11 @@ All notable changes to the Agent Plugin package under `plugin/`.
 ### Changed
 
 - MCP `tanstack-architecture` omits `cwd` so clients default to the plugin root (Agent Plugins §7.2.1; avoids Cursor not expanding `${PLUGIN_ROOT}`)
-- Docs document both install commands: `npx skills` (any harness) and `scripts/skills/installPlugin.sh` / `pnpm skills:plugin-install` (Cursor plugin)
+- Docs lead with no-clone `npx skills add` for any harness; `installPlugin.sh` wraps skills install and optionally stages the Cursor local Agent Plugin
 
 ### Added
 
-- `scripts/skills/installPlugin.sh` (+ `pnpm skills:plugin-install`) — one-liner Cursor local plugin install from GitHub or a repo checkout
+- `scripts/skills/installPlugin.sh` (+ `pnpm skills:plugin-install`) — external installer: `npx skills` into chosen harnesses, plus Cursor local plugin/MCP when applicable
 
 ## 0.2.0
 

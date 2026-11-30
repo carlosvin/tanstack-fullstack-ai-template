@@ -4,23 +4,32 @@ Portable [Agent Plugins](https://agent-plugins.org/) package that ships **all** 
 
 Skill bodies are authored under `.agents/skills/` (source of truth). `plugin/skills/` is a synced mirror required by the Agent Plugins layout so existing `npx skills` installs, raw GitHub URLs, and in-repo agents keep working.
 
-## Install commands
+## Install (no clone — any harness)
 
-**Skills (any harness)** — Cursor, Claude Code, Codex, Windsurf, …:
+External users install the full companion set without checking out this repo:
 
 ```bash
 npx skills add carlosvin/tanstack-fullstack-ai-template
 ```
 
-Pin harnesses with `-a` (for example `-a cursor -a claude-code`). `--all` installs every skill to every supported agent without confirmation (and may create dirs for unused harnesses). Selective `--skill <id>` still works for debugging.
+Choose harnesses (Cursor, Claude Code, Codex, Windsurf, …):
 
-**Plugin (Cursor)** — this package (`plugin/`), including optional architecture MCP:
+```bash
+npx skills add carlosvin/tanstack-fullstack-ai-template -a cursor -a claude-code -a codex
+npx skills add carlosvin/tanstack-fullstack-ai-template -g   # user-global
+```
+
+`--all` installs every skill to every supported agent without confirmation (may create dirs for unused harnesses). Selective `--skill <id>` still works for debugging.
+
+**Optional helper** (runs `npx skills` for you, and also stages the Cursor local Agent Plugin + MCP when `~/.cursor` exists):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/scripts/skills/installPlugin.sh | bash
+curl -fsSL https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/scripts/skills/installPlugin.sh | bash -s -- -a claude-code
+curl -fsSL https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/scripts/skills/installPlugin.sh | bash -s -- --skills-only -a codex
 ```
 
-From a checkout: `pnpm skills:plugin-install` or `./scripts/skills/installPlugin.sh`. Installs to `~/.cursor/plugins/local/tanstack-promptable-fullstack`, then **Developer: Reload Window**.
+From a checkout: `pnpm skills:plugin-install` or `./scripts/skills/installPlugin.sh`. Cursor local path: `~/.cursor/plugins/local/tanstack-promptable-fullstack` → **Developer: Reload Window**.
 
 ## Skills included
 

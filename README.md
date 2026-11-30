@@ -60,33 +60,41 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000). Docker: `docker build -t my-app . && docker run --rm -p 3000:3000 my-app`.
 
-## Install agent skills / plugin
+## Install the plugin (no clone)
 
-Two install commands — pick by what you need:
-
-**Skills (any harness)** — Cursor, Claude Code, Codex, Windsurf, and other [Agent Skills](https://agentskills.io) clients:
+External users — **no repo checkout** — install all six companions into any [Agent Skills](https://agentskills.io) harness with one command:
 
 ```bash
 npx skills add carlosvin/tanstack-fullstack-ai-template
 ```
 
-**Plugin (Cursor)** — same six skills plus optional architecture MCP (`tanstack-promptable-fullstack`):
+Pick harnesses (or let the CLI detect them):
+
+```bash
+npx skills add carlosvin/tanstack-fullstack-ai-template -a cursor -a claude-code -a codex
+```
+
+User-global (every project on this machine):
+
+```bash
+npx skills add carlosvin/tanstack-fullstack-ai-template -g
+```
+
+`--all` installs every skill to every **supported** agent without confirmation (may create dirs for unused harnesses).
+
+That is the portable plugin install. Same skill contracts power Cursor, Claude Code, Codex, Windsurf, and other agentskills.io clients.
+
+**Optional — Cursor Agent Plugin + architecture MCP** (still no clone):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/scripts/skills/installPlugin.sh | bash
+# skills for one harness only, plus Cursor local plugin when ~/.cursor exists:
+curl -fsSL https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/scripts/skills/installPlugin.sh | bash -s -- -a claude-code
 ```
 
-From a checkout of this repo: `pnpm skills:plugin-install` (copies `plugin/` → `~/.cursor/plugins/local/tanstack-promptable-fullstack`). Then **Developer: Reload Window**.
+From a checkout: `pnpm skills:plugin-install`. Marketplace / packaging detail: **[plugin/README.md](./plugin/README.md)**.
 
-Pin skill harnesses with `-a` / `--agent`:
-
-```bash
-npx skills add carlosvin/tanstack-fullstack-ai-template -a cursor -a claude-code
-# all skills → every supported agent (skips confirmation; may create dirs for unused harnesses)
-npx skills add carlosvin/tanstack-fullstack-ai-template --all
-```
-
-Source of truth: `.agents/skills/*/SKILL.md`. Using **this repo as the app** needs no install — agents that scan `.agents/skills/` already see them. Marketplace / more plugin detail: **[plugin/README.md](./plugin/README.md)**.
+Source of truth: `.agents/skills/*/SKILL.md`. Using **this repo as the app** needs no install — agents that scan `.agents/skills/` already see them.
 
 Per-skill roles and selective `--skill` installs: **[skills/README.md](./skills/README.md)**. Ops handbook: **[AGENTS.md](./AGENTS.md)**. Architecture contract: the `tanstack-promptable-fullstack-app-template` skill.
 
@@ -358,7 +366,7 @@ Then follow [Path to production](#path-to-production) and [Adding a New Entity](
 
 ### Option B: AI-assisted (skill)
 
-See [Install agent skills / plugin](#install-agent-skills--plugin). Contributor workflow: **[skills/AUTHORING.md](./skills/AUTHORING.md)**.
+See [Install the plugin](#install-the-plugin-no-clone). Contributor workflow: **[skills/AUTHORING.md](./skills/AUTHORING.md)**.
 
 ### Option C: Adopt Incrementally (Existing Project)
 
