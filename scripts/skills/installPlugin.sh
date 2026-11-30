@@ -1,34 +1,29 @@
 #!/usr/bin/env bash
 
-# Install tanstack-promptable-fullstack for external users — no repo clone required.
+# Install the full Agent Plugin `tanstack-promptable-fullstack` (skills + MCP).
+# No repo clone required for Claude Code / Codex / Cursor local staging.
 #
-# Portable path (any Agent Skills harness — preferred):
-#   npx skills add carlosvin/tanstack-fullstack-ai-template
-#   npx skills add carlosvin/tanstack-fullstack-ai-template -a cursor -a claude-code
-#   npx skills add carlosvin/tanstack-fullstack-ai-template -g
-#
-# This script (skills to your harnesses + optional Cursor Agent Plugin / MCP):
+# Preferred one-liners (pick your harness):
+#   claude plugin install tanstack-promptable-fullstack --marketplace carlosvin/tanstack-fullstack-ai-template
+#   codex plugin marketplace add carlosvin/tanstack-fullstack-ai-template
+#   codex plugin add tanstack-promptable-fullstack@tanstack-fullstack-marketplace
 #   curl -fsSL https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/scripts/skills/installPlugin.sh | bash
-#   curl -fsSL .../installPlugin.sh | bash -s -- -a claude-code -a cursor
-#   curl -fsSL .../installPlugin.sh | bash -s -- --skills-only -a codex
-#   curl -fsSL .../installPlugin.sh | bash -s -- --cursor-only
 #
 # From a checkout:
 #   pnpm skills:plugin-install
-#   ./scripts/skills/installPlugin.sh -a cursor -a claude-code
 
 set -euo pipefail
 
 REPO="${PLUGIN_INSTALL_REPO:-carlosvin/tanstack-fullstack-ai-template}"
 REF="${PLUGIN_INSTALL_REF:-main}"
 PLUGIN_NAME="tanstack-promptable-fullstack"
+MARKETPLACE_NAME="tanstack-fullstack-marketplace"
 TARGET_DIR="${PLUGIN_INSTALL_DIR:-${HOME}/.cursor/plugins/local/${PLUGIN_NAME}}"
 
-INSTALL_SKILLS=1
-INSTALL_CURSOR_PLUGIN=1
-SKILLS_GLOBAL=0
-AGENT_ARGS=()
-SKILLS_EXTRA_ARGS=()
+INSTALL_CLAUDE=1
+INSTALL_CODEX=1
+INSTALL_CURSOR=1
+AGENTS_FILTER=()
 
 LOCAL_PLUGIN_DIR=""
 if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
@@ -55,19 +50,36 @@ usage() {
 	cat <<EOF
 Usage: installPlugin.sh [options]
 
-  -a, --agent <name>   Target harness for skills (repeatable). Examples: cursor, claude-code, codex
-  -g, --global         Install skills for your user account (skills CLI -g)
-  --all-agents         Pass --all to skills (every supported agent, no confirmation)
-  --skills-only        Only run npx skills (skip Cursor local Agent Plugin / MCP)
-  --cursor-only        Only install Cursor local Agent Plugin / MCP (skip npx skills)
+Installs the full Agent Plugin (${PLUGIN_NAME}) — skills + architecture MCP.
+
+  -a, --agent <name>   Only this harness (repeatable): claude-code | claude | codex | cursor
+  --claude-only        Shortcut for -a claude-code
+  --codex-only         Shortcut for -a codex
+  --cursor-only        Shortcut for -a cursor
   -h, --help           Show this help
 
-No-clone examples:
-  npx skills add ${REPO}
-  npx skills add ${REPO} -a cursor -a claude-code
-  curl -fsSL https://raw.githubusercontent.com/${REPO}/main/scripts/skills/installPlugin.sh | bash
-  curl -fsSL https://raw.githubusercontent.com/${REPO}/main/scripts/skills/installPlugin.sh | bash -s -- -a claude-code
+No-clone harness CLIs (prefer these when available):
+  claude plugin install ${PLUGIN_NAME} --marketplace ${REPO}
+  codex plugin marketplace add ${REPO}
+  codex plugin add ${PLUGIN_NAME}@${MARKETPLACE_NAME}
+
+This script also stages Cursor's local plugin at:
+  ${TARGET_DIR}
 EOF
+}
+
+wants_agent() {
+	local name="$1"
+	if [[ ${#AGENTS_FILTER[@]} -eq 0 ]]; then
+		return 0
+	fi
+	local a
+	for a in "${AGENTS_FILTER[@]}"; do
+		if [[ "${a}" == "${name}" ]]; then
+			return 0
+		fi
+	done
+	return 1
 }
 
 parse_args() {
@@ -78,23 +90,27 @@ parse_args() {
 					echo "Error: $1 requires a value" >&2
 					exit 1
 				}
-				AGENT_ARGS+=(-a "$2")
+				case "$2" in
+					claude | claude-code) AGENTS_FILTER+=("claude-code") ;;
+					codex) AGENTS_FILTER+=("codex") ;;
+					cursor) AGENTS_FILTER+=("cursor") ;;
+					*)
+						echo "Error: unknown agent '$2' (use claude-code, codex, or cursor)" >&2
+						exit 1
+						;;
+				esac
 				shift 2
 				;;
-			-g | --global)
-				SKILLS_GLOBAL=1
+			--claude-only)
+				AGENTS_FILTER+=("claude-code")
 				shift
 				;;
-			--all-agents)
-				SKILLS_EXTRA_ARGS+=(--all)
-				shift
-				;;
-			--skills-only)
-				INSTALL_CURSOR_PLUGIN=0
+			--codex-only)
+				AGENTS_FILTER+=("codex")
 				shift
 				;;
 			--cursor-only)
-				INSTALL_SKILLS=0
+				AGENTS_FILTER+=("cursor")
 				shift
 				;;
 			-h | --help)
@@ -108,32 +124,20 @@ parse_args() {
 				;;
 		esac
 	done
-}
 
-install_skills() {
-	if [[ "${INSTALL_SKILLS}" -ne 1 ]]; then
-		return 0
+	if [[ ${#AGENTS_FILTER[@]} -gt 0 ]]; then
+		INSTALL_CLAUDE=0
+		INSTALL_CODEX=0
+		INSTALL_CURSOR=0
+		local a
+		for a in "${AGENTS_FILTER[@]}"; do
+			case "${a}" in
+				claude-code) INSTALL_CLAUDE=1 ;;
+				codex) INSTALL_CODEX=1 ;;
+				cursor) INSTALL_CURSOR=1 ;;
+			esac
+		done
 	fi
-
-	if ! have_cmd npx; then
-		echo "Error: npx is required to install skills into harnesses." >&2
-		echo "Install Node.js, or use: npx skills add ${REPO}" >&2
-		exit 1
-	fi
-
-	local cmd=(npx --yes skills add "${REPO}" -y)
-	if [[ "${SKILLS_GLOBAL}" -eq 1 ]]; then
-		cmd+=(-g)
-	fi
-	if [[ ${#AGENT_ARGS[@]} -gt 0 ]]; then
-		cmd+=("${AGENT_ARGS[@]}")
-	fi
-	if [[ ${#SKILLS_EXTRA_ARGS[@]} -gt 0 ]]; then
-		cmd+=("${SKILLS_EXTRA_ARGS[@]}")
-	fi
-
-	echo "Installing skills into harness(es) via: ${cmd[*]}"
-	"${cmd[@]}"
 }
 
 copy_plugin_tree() {
@@ -156,7 +160,7 @@ resolve_plugin_source() {
 	fi
 
 	if ! have_cmd git; then
-		echo "Error: git is required to fetch the Cursor plugin package when not run from a repo checkout." >&2
+		echo "Error: git is required to fetch the plugin when not run from a repo checkout." >&2
 		exit 1
 	fi
 
@@ -177,33 +181,39 @@ resolve_plugin_source() {
 	PLUGIN_SOURCE="${STAGING_DIR}/repo/plugin"
 }
 
-should_install_cursor_plugin() {
-	if [[ "${INSTALL_CURSOR_PLUGIN}" -ne 1 ]]; then
-		return 1
-	fi
-	# Always allow explicit cursor-only / default when ~/.cursor exists or agent list includes cursor.
-	if [[ -d "${HOME}/.cursor" ]]; then
+install_claude() {
+	if [[ "${INSTALL_CLAUDE}" -ne 1 ]]; then
 		return 0
 	fi
-	local arg
-	for arg in "${AGENT_ARGS[@]+"${AGENT_ARGS[@]}"}"; do
-		if [[ "${arg}" == "cursor" ]]; then
-			return 0
-		fi
-	done
-	# No Cursor profile and not targeting cursor — skip MCP package quietly.
-	echo "Skipping Cursor local Agent Plugin (no ~/.cursor). Skills install still covers harness skills."
-	return 1
+	if ! have_cmd claude; then
+		echo "Skipping Claude Code (claude CLI not on PATH)."
+		return 0
+	fi
+	echo "Installing via Claude Code plugin CLI..."
+	claude plugin install "${PLUGIN_NAME}" --marketplace "${REPO}"
 }
 
-install_cursor_plugin() {
-	if ! should_install_cursor_plugin; then
+install_codex() {
+	if [[ "${INSTALL_CODEX}" -ne 1 ]]; then
+		return 0
+	fi
+	if ! have_cmd codex; then
+		echo "Skipping Codex (codex CLI not on PATH)."
+		return 0
+	fi
+	echo "Installing via Codex plugin CLI..."
+	codex plugin marketplace add "${REPO}"
+	codex plugin add "${PLUGIN_NAME}@${MARKETPLACE_NAME}"
+}
+
+install_cursor_local() {
+	if [[ "${INSTALL_CURSOR}" -ne 1 ]]; then
 		return 0
 	fi
 
 	resolve_plugin_source
 
-	echo "Installing Cursor Agent Plugin '${PLUGIN_NAME}' → ${TARGET_DIR}"
+	echo "Installing Cursor local Agent Plugin '${PLUGIN_NAME}' → ${TARGET_DIR}"
 	copy_plugin_tree "${PLUGIN_SOURCE}" "${TARGET_DIR}"
 
 	if [[ ! -f "${TARGET_DIR}/plugin.json" ]]; then
@@ -213,24 +223,38 @@ install_cursor_plugin() {
 
 	local version
 	version="$(grep -o '"version": "[^"]*"' "${TARGET_DIR}/plugin.json" | head -1 | cut -d'"' -f4)"
-	echo "Installed Cursor plugin ${PLUGIN_NAME} (${version}). Reload Cursor (Developer: Reload Window)."
+	echo "Installed Cursor plugin ${PLUGIN_NAME} (${version})."
+	echo "Reload Cursor (Developer: Reload Window), or import marketplace ${REPO} in Customize → Plugins."
 }
 
 main() {
 	parse_args "$@"
 
-	if [[ "${INSTALL_SKILLS}" -ne 1 && "${INSTALL_CURSOR_PLUGIN}" -ne 1 ]]; then
-		echo "Error: nothing to install (both skills and Cursor plugin disabled)." >&2
+	local attempted=0
+	if [[ "${INSTALL_CLAUDE}" -eq 1 ]]; then
+		attempted=1
+		install_claude || echo "Warning: Claude Code plugin install failed; see command above." >&2
+	fi
+	if [[ "${INSTALL_CODEX}" -eq 1 ]]; then
+		attempted=1
+		install_codex || echo "Warning: Codex plugin install failed; see command above." >&2
+	fi
+	if [[ "${INSTALL_CURSOR}" -eq 1 ]]; then
+		attempted=1
+		install_cursor_local
+	fi
+
+	if [[ "${attempted}" -eq 0 ]]; then
+		echo "Error: nothing to install." >&2
 		exit 1
 	fi
 
-	install_skills
-	install_cursor_plugin
-
 	echo
-	echo "Done. Prefer the no-clone skills command directly next time:"
-	echo "  npx skills add ${REPO}"
-	echo "  npx skills add ${REPO} -a cursor -a claude-code"
+	echo "Full plugin install paths (no clone):"
+	echo "  Claude Code: claude plugin install ${PLUGIN_NAME} --marketplace ${REPO}"
+	echo "  Codex:       codex plugin marketplace add ${REPO} && codex plugin add ${PLUGIN_NAME}@${MARKETPLACE_NAME}"
+	echo "  Cursor:      Customize → add marketplace ${REPO} → install ${PLUGIN_NAME}"
+	echo "               or this script (local plugins folder)"
 }
 
 main "$@"

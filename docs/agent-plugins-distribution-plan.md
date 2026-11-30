@@ -55,7 +55,7 @@ That stays supported. The plugin adds:
 2. **One plugin** — all six skills; do not merge into one mega-skill.
 3. **Portable first** — root `plugin/plugin.json` (Agent Plugins 1.0.0).
 4. **Old path stays authoritative** — `.agents/skills` remains a real directory; `plugin/skills` is a mirrored, self-contained copy.
-5. **`npx skills` is the unified cross-harness install** for consumers; the Agent Plugin remains the marketplace / local package unit (skills + optional MCP) for Cursor and other Agent Plugins clients.
+5. **Whole-plugin install is primary** — Claude / Codex / Cursor marketplace (or `installPlugin.sh`); `npx skills` is skills-only fallback.
 
 ---
 
@@ -144,8 +144,9 @@ See `plugin/plugin.json`. Name: `tanstack-promptable-fullstack`. Keep `plugin/pl
 
 Consumer docs live in [`plugin/README.md`](../plugin/README.md) and the root README. Summary:
 
-- **No clone, any harness (primary):** `npx skills add carlosvin/tanstack-fullstack-ai-template` (optional `-a` / `-g` / `--all`).
-- **Optional Cursor Agent Plugin + MCP:** `installPlugin.sh` (curl or `pnpm skills:plugin-install`) also runs `npx skills` and stages `~/.cursor/plugins/local/…` when Cursor is present (marketplace import still available).
+- **No clone, whole plugin (primary):** Claude `claude plugin install … --marketplace carlosvin/tanstack-fullstack-ai-template`; Codex `codex plugin marketplace add` + `codex plugin add …@tanstack-fullstack-marketplace`; Cursor marketplace import or `installPlugin.sh --cursor-only`.
+- **Marketplaces in-repo:** `.cursor-plugin/marketplace.json`, `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` (versions aligned via `skills:plugin-check`).
+- **Skills-only fallback:** `npx skills add carlosvin/tanstack-fullstack-ai-template`.
 - **This repo:** no install — use `.agents/skills/` as today.
 
 ---

@@ -151,13 +151,23 @@ export async function validatePluginManifest(rootDir = defaultRootDir) {
 		}
 	}
 
-	const marketplacePath = path.join(rootDir, '.cursor-plugin', 'marketplace.json')
-	if (await pathExists(marketplacePath)) {
+	const marketplacePaths = [
+		path.join(rootDir, '.cursor-plugin', 'marketplace.json'),
+		path.join(rootDir, '.claude-plugin', 'marketplace.json'),
+		path.join(rootDir, '.agents', 'plugins', 'marketplace.json'),
+	]
+	for (const marketplacePath of marketplacePaths) {
+		if (!(await pathExists(marketplacePath))) {
+			continue
+		}
 		const marketplace = JSON.parse(await fs.readFile(marketplacePath, 'utf8'))
 		const entry = (marketplace.plugins ?? []).find((plugin) => plugin.name === manifest.name)
-		if (entry?.version && entry.version !== manifest.version) {
+		if (!entry) {
+			throw new Error(`${path.relative(rootDir, marketplacePath)} must list ${manifest.name}`)
+		}
+		if (entry.version && entry.version !== manifest.version) {
 			throw new Error(
-				`Version drift: plugin/plugin.json=${manifest.version} vs .cursor-plugin/marketplace.json=${entry.version}`,
+				`Version drift: plugin/plugin.json=${manifest.version} vs ${path.relative(rootDir, marketplacePath)}=${entry.version}`,
 			)
 		}
 	}

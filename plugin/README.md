@@ -1,35 +1,46 @@
 # tanstack-promptable-fullstack (Agent Plugin)
 
-Portable [Agent Plugins](https://agent-plugins.org/) package that ships **all** template [Agent Skills](https://agentskills.io) in one marketplace/local install — same contracts as `.agents/skills/`.
+Portable [Agent Plugins](https://agent-plugins.org/) package: **all six** template [Agent Skills](https://agentskills.io) **plus** the optional architecture MCP helper.
 
-Skill bodies are authored under `.agents/skills/` (source of truth). `plugin/skills/` is a synced mirror required by the Agent Plugins layout so existing `npx skills` installs, raw GitHub URLs, and in-repo agents keep working.
+Skill bodies are authored under `.agents/skills/` (source of truth). `plugin/skills/` is a synced mirror required by the Agent Plugins layout.
 
-## Install (no clone — any harness)
+## Install the whole plugin (no clone)
 
-External users install the full companion set without checking out this repo:
+Pick your harness. These install the **plugin package** (skills + MCP), not skills alone.
 
-```bash
-npx skills add carlosvin/tanstack-fullstack-ai-template
-```
-
-Choose harnesses (Cursor, Claude Code, Codex, Windsurf, …):
+### Claude Code
 
 ```bash
-npx skills add carlosvin/tanstack-fullstack-ai-template -a cursor -a claude-code -a codex
-npx skills add carlosvin/tanstack-fullstack-ai-template -g   # user-global
+claude plugin install tanstack-promptable-fullstack --marketplace carlosvin/tanstack-fullstack-ai-template
 ```
 
-`--all` installs every skill to every supported agent without confirmation (may create dirs for unused harnesses). Selective `--skill <id>` still works for debugging.
+In a session: `/plugin install tanstack-promptable-fullstack --marketplace carlosvin/tanstack-fullstack-ai-template`
 
-**Optional helper** (runs `npx skills` for you, and also stages the Cursor local Agent Plugin + MCP when `~/.cursor` exists):
+### Codex
+
+```bash
+codex plugin marketplace add carlosvin/tanstack-fullstack-ai-template
+codex plugin add tanstack-promptable-fullstack@tanstack-fullstack-marketplace
+```
+
+### Cursor
+
+**Marketplace (recommended):** Customize → Plugins → add marketplace  
+`https://github.com/carlosvin/tanstack-fullstack-ai-template` → install **tanstack-promptable-fullstack**.
+
+**One-liner (local plugins folder, no clone):**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/scripts/skills/installPlugin.sh | bash -s -- --cursor-only
+```
+
+### Any / detect harness CLIs
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/scripts/skills/installPlugin.sh | bash
-curl -fsSL https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/scripts/skills/installPlugin.sh | bash -s -- -a claude-code
-curl -fsSL https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/scripts/skills/installPlugin.sh | bash -s -- --skills-only -a codex
 ```
 
-From a checkout: `pnpm skills:plugin-install` or `./scripts/skills/installPlugin.sh`. Cursor local path: `~/.cursor/plugins/local/tanstack-promptable-fullstack` → **Developer: Reload Window**.
+Runs Claude / Codex plugin CLIs when present, and stages the Cursor local plugin. From a checkout: `pnpm skills:plugin-install`.
 
 ## Skills included
 
@@ -42,45 +53,38 @@ From a checkout: `pnpm skills:plugin-install` or `./scripts/skills/installPlugin
 | `promptable-ux` | Side or prompt-first chrome, mobile first, assistant markdown |
 | `agentic-ux` | Fully agentic tool-only shell |
 
-With the full set installed you do **not** need per-skill companion installs.
+With the plugin installed you do **not** need per-skill companion installs.
 
-## Other Cursor / Agent Plugins install paths
+## Marketplace files in this repo
 
-### Team / repo marketplace
+| Harness | Marketplace manifest |
+|---------|----------------------|
+| Cursor | `.cursor-plugin/marketplace.json` (`source`: `plugin`) |
+| Claude Code | `.claude-plugin/marketplace.json` (`source`: `./plugin`) |
+| Codex | `.agents/plugins/marketplace.json` (+ also reads Cursor/Claude manifests) |
+
+## Other Cursor paths
+
+### Team marketplace
 
 1. Dashboard → Plugins & MCPs → Add Marketplace → Import from Repo → `https://github.com/carlosvin/tanstack-fullstack-ai-template`.
-2. Customize → find **tanstack-promptable-fullstack** → Install (project or user scope).
-3. Confirm six skills appear from this plugin (optional MCP: `tanstack-architecture`).
+2. Customize → find **tanstack-promptable-fullstack** → Install.
+3. Confirm six skills + optional MCP `tanstack-architecture`.
 
-### Local development / smoke
-
-Prefer `pnpm skills:plugin-install` (or the curl one-liner above). Manual equivalent:
+### Local / smoke
 
 ```bash
-mkdir -p ~/.cursor/plugins/local
-rm -rf ~/.cursor/plugins/local/tanstack-promptable-fullstack
-cp -R plugin ~/.cursor/plugins/local/tanstack-promptable-fullstack
+pnpm skills:plugin-install   # or ./scripts/skills/installPlugin.sh --cursor-only
+pnpm skills:plugin-smoke     # packaging + MCP round-trip (no UI)
 ```
-
-Then **Developer: Reload Window** and open Customize. Packaging smoke (no UI required):
-
-```bash
-pnpm skills:plugin-smoke
-```
-
-That stages a temp local tree, checks dual manifests + marketplace version alignment, and round-trips the MCP helper with `cwd` = plugin root.
 
 ### Public marketplace
 
-Optional listing: submit the repo at [cursor.com/marketplace/publish](https://cursor.com/marketplace/publish) after local smoke. Checklist: root `plugin/plugin.json` (Agent Plugins) + `plugin/.cursor-plugin/plugin.json` (Cursor dual), six skills, README, logo `plugin/assets/logo.svg`, marketplace entry `.cursor-plugin/marketplace.json`.
-
-### Other Agent Plugins clients
-
-Point the client at this `plugin/` directory (Agent Plugins 1.0.0). Skills are immediate children of `skills/` with `SKILL.md`.
+Optional: [cursor.com/marketplace/publish](https://cursor.com/marketplace/publish). Checklist: `plugin/plugin.json`, `plugin/.cursor-plugin/plugin.json`, six skills, logo, marketplace entry.
 
 ## Using this repo as the app
 
-No install step: agents that scan `.agents/skills/` still see the same skill trees.
+No install step: agents that scan `.agents/skills/` still see the skill trees. The plugin package is for **other** projects / harnesses.
 
 ## After install
 
@@ -90,26 +94,32 @@ No install step: agents that scan `.agents/skills/` still see the same skill tre
 
 ## Helpers (scripts + MCP)
 
-Print the Architecture Checklist (kept in sync with the skill body):
-
 ```bash
 node skills/tanstack-promptable-fullstack-app-template/scripts/print-architecture-checklist.mjs
 node skills/tanstack-promptable-fullstack-app-template/scripts/check-companion-presence.mjs
 ```
 
-Optional MCP server (declared in `mcp.json`): `tanstack-architecture` via `./bin/architecture-helper.mjs` with tools `list_published_skills`, `architecture_checklist`, and `companion_presence`.
+MCP server `tanstack-architecture` (`mcp.json` → `./bin/architecture-helper.mjs`): `list_published_skills`, `architecture_checklist`, `companion_presence`. `cwd` is omitted so clients default to the plugin root.
 
-`cwd` is omitted on purpose — Agent Plugins clients must default the subprocess working directory to the plugin root. Cursor does not expand `${PLUGIN_ROOT}`; a relative `./bin/…` command with default cwd stays portable. Clients that do not load MCP still get all skills.
+## Skills-only fallback
+
+If a harness has no plugin marketplace yet:
+
+```bash
+npx skills add carlosvin/tanstack-fullstack-ai-template
+```
+
+That installs skill folders only (no MCP package). Prefer the plugin commands above when available.
 
 ## Authors
 
 Edit `.agents/skills/<id>/SKILL.md`, then:
 
 ```bash
-pnpm skills:prepare   # sync + skills:check + skills:plugin-check
+pnpm skills:prepare
 pnpm skills:plugin-smoke
 ```
 
-Version the plugin in `plugin/plugin.json`, `plugin/.cursor-plugin/plugin.json`, and `.cursor-plugin/marketplace.json` together (CI fails on drift). See `plugin/CHANGELOG.md`.
+Keep versions aligned in `plugin/plugin.json`, `plugin/.cursor-plugin/plugin.json`, `.cursor-plugin/marketplace.json`, `.claude-plugin/marketplace.json`, and `.agents/plugins/marketplace.json` (`pnpm skills:plugin-check`). See `plugin/CHANGELOG.md`.
 
-Full distribution plan: [docs/agent-plugins-distribution-plan.md](../docs/agent-plugins-distribution-plan.md).
+Plan: [docs/agent-plugins-distribution-plan.md](../docs/agent-plugins-distribution-plan.md).
