@@ -1,6 +1,6 @@
 # Plan: Agent Plugins distribution for template skills
 
-**Status:** Phase A done; Phase B started (scripts + optional MCP)  
+**Status:** Phase A + B done; Phase C (install smoke / marketplace) remaining  
 **Spec:** [Agent Plugins 1.0.0](https://agent-plugins.org/specification)  
 **Skill format (unchanged):** [Agent Skills](https://agentskills.io) `SKILL.md`  
 **Goal:** Ship all six companion skills as **one** portable plugin, document install/use, and add optional abilities (scripts + MCP) without inventing a second skill format — **without breaking existing skill installs**.
@@ -117,7 +117,7 @@ See `plugin/plugin.json`. Name: `tanstack-promptable-fullstack`. Version tracks 
 | B1 | Architecture skill `scripts/print-architecture-checklist.mjs` + `check-companion-presence.mjs` | Done |
 | B2 | Optional `plugin/mcp.json` + `plugin/bin/architecture-helper.mjs` (stdio MCP tools) | Done |
 | B3 | Vendored Agent Plugins JSON Schemas + AJV in `skills:plugin-check` | Done |
-| B4 | More `references/` extraction / extra evals | Not started |
+| B4 | More `references/` extraction (`verification.md`) to stay under Waza 10k | Done |
 
 **Do not** bundle app `/api/mcp`. Skill scripts sync into the plugin mirror like any other skill files.
 
@@ -183,9 +183,8 @@ pnpm skills:check && pnpm skills:plugin-check
 
 ## 9. PR sequence
 
-1. **This PR** — Phase A compat-first packaging + plan update.
-2. Phase B — scripts / references / optional MCP.
-3. Phase C — marketplace verification + announce.
+1. **This PR** — Phase A + B (compat-first packaging, scripts, MCP, references trim).
+2. Phase C — marketplace verification + announce (separate follow-up OK).
 
 ---
 
