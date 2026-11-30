@@ -38,11 +38,17 @@ export function AppLayout({ currentUser, shellSession, aiAvailable = false, chil
 	const showPromptFirstFooter = isPromptFirst && aiAvailable
 
 	const [chatOpened, { open: openChatDrawer, close: closeChat }] = useDisclosure(false)
-	const [navOpened, { toggle: toggleNav, close: closeNav }] = useDisclosure(false)
+	const [navOpened, { open: openNav, close: closeNav }] = useDisclosure(false)
 	const [footerHeight, setFooterHeight] = useState(PROMPT_FIRST_FOOTER_MIN_HEIGHT)
 	const footerMeasureRef = useRef<HTMLDivElement>(null)
 	const pathname = useRouterState({ select: (s) => s.location.pathname })
 	const previousPathname = useRef(pathname)
+	// Playwright mobile (hasTouch) and some phones synthesize touch + click; a plain
+	// toggle would open then immediately close. Prefer explicit open/close.
+	const toggleNav = () => {
+		if (navOpened) closeNav()
+		else openNav()
+	}
 
 	useEffect(() => {
 		if (previousPathname.current === pathname) return

@@ -1,4 +1,5 @@
 import { expect, test } from './auth'
+import { tapOrClick } from './helpers'
 
 /**
  * Smoke: User Menu in the header opens Settings (side/prompt-first).
@@ -7,8 +8,9 @@ import { expect, test } from './auth'
 test.describe('User Menu and Settings', () => {
 	test('avatar menu opens Settings page', async ({ authedPage: page }) => {
 		await page.goto('/')
-		await expect(page.getByRole('button', { name: 'Open user menu' })).toBeVisible()
-		await page.getByRole('button', { name: 'Open user menu' }).click()
+		const menuButton = page.getByRole('button', { name: 'Open user menu' })
+		await expect(menuButton).toBeVisible()
+		await tapOrClick(page, menuButton)
 		const settingsItem = page.getByRole('menuitem', { name: 'Settings' })
 		await expect(settingsItem).toBeVisible()
 		await settingsItem.click()
