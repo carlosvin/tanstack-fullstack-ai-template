@@ -2,7 +2,7 @@
 
 This project uses **one** skill standard: **[Agent Skills](https://agentskills.io)**.
 
-Do not add a parallel format (canonical `.skill.yaml`, generated `skills/dist/` markdown, a custom registry schema, or TanStack Intent package skills).
+Do not add a parallel format (canonical `.skill.yaml`, generated `skills/dist/` markdown, a custom registry schema, or TanStack Intent package skills). Packaging those skills for multi-client install is planned as a single [Agent Plugins](https://agent-plugins.org/) bundle — see **[docs/agent-plugins-distribution-plan.md](../docs/agent-plugins-distribution-plan.md)** (does not introduce a second skill body format).
 
 ## Source of truth
 
