@@ -96,10 +96,10 @@ flowchart TB
         Chat["AI Chat"]
     end
 
-    subgraph Mid ["Middleware Layer"]
+    subgraph Mid ["Middleware"]
         direction LR
         AuthMW["Auth JWT"]
-        InvMW["Invalidation POST"]
+        InvMW["Invalidate client-only"]
     end
 
     subgraph Server ["Server Function Layer"]
@@ -144,15 +144,16 @@ flowchart TB
         ChatUI["AI Chat"]
     end
 
-    subgraph middleware ["Global Middleware"]
+    subgraph middleware ["Middleware"]
         Auth["Auth Middleware"]
-        Invalidate["Invalidate Middleware"]
+        Invalidate["Invalidate client-only"]
     end
 
     subgraph serverFns ["Server Functions"]
         Queries["Queries GET"]
         Mutations["Mutations POST"]
         ChatAPI["Chat API SSE"]
+        Tools["AI Tools"]
     end
 
     subgraph interfaces ["Interface Boundaries"]
@@ -176,9 +177,13 @@ flowchart TB
     ChatUI --> ChatAPI
     UILib --> Mutations
 
+    ChatAPI --> AIInterface
+    ChatAPI --> Tools
+    Tools --> Queries
+    Tools --> Mutations
+
     Queries --> RepoInterface
     Mutations --> RepoInterface
-    ChatAPI --> AIInterface
     Queries --> ObsInterface
     Mutations --> ObsInterface
 
