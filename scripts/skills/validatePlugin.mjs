@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto'
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { getSkillPaths, readSkillDirectories } from './validateSkills.mjs'
 import { getPluginPaths } from './syncPluginSkills.mjs'
+import { getSkillPaths, readSkillDirectories } from './validateSkills.mjs'
 
 const defaultRootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const PLUGIN_SCHEMA = 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json'
@@ -134,7 +134,9 @@ export async function assertPluginSkillsMirrorAgents({ rootDir = defaultRootDir 
 	}
 
 	if (drift.length > 0) {
-		throw new Error(`plugin/skills is out of sync with .agents/skills:\n${drift.join('\n')}\nRun: pnpm skills:sync-plugin`)
+		throw new Error(
+			`plugin/skills is out of sync with .agents/skills:\n${drift.join('\n')}\nRun: pnpm skills:sync-plugin`,
+		)
 	}
 
 	return agentIds

@@ -10,11 +10,5 @@
 	"homepage": "https://github.com/carlosvin/tanstack-fullstack-ai-template/tree/main/plugin",
 	"repository": "https://github.com/carlosvin/tanstack-fullstack-ai-template",
 	"license": "MIT",
-	"keywords": [
-		"tanstack",
-		"tanstack-start",
-		"agent-skills",
-		"promptable",
-		"fullstack"
-	]
+	"keywords": ["tanstack", "tanstack-start", "agent-skills", "promptable", "fullstack"]
 }
