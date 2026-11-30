@@ -20,6 +20,13 @@ function initialsFrom(name: string, email: string): string {
 }
 
 /**
+ * Stable reference — an inline array would be a new identity every render and can
+ * make Mantine Popover re-bind outside listeners (menu closes immediately).
+ * Omit `touchstart` so the opening tap on phones does not count as an outside close.
+ */
+const USER_MENU_OUTSIDE_EVENTS: string[] = ['mousedown', 'keydown']
+
+/**
  * Industry-standard User Menu (account menu): avatar trigger in the app-bar
  * utility area opens an account-only dropdown (identity → Settings).
  */
@@ -39,11 +46,12 @@ export function UserMenu({ currentUser, onOpenSettings }: UserMenuProps) {
 	}
 
 	return (
-		<Menu shadow="md" width={260} position="bottom-end" withinPortal>
+		<Menu shadow="md" width={260} position="bottom-end" withinPortal clickOutsideEvents={USER_MENU_OUTSIDE_EVENTS}>
 			<Menu.Target>
 				<UnstyledButton
 					type="button"
 					aria-label="Open user menu"
+					aria-haspopup="menu"
 					style={{ display: 'inline-flex', borderRadius: '50%' }}
 				>
 					<Avatar src={avatarUrl} alt={displayName} radius="xl" size={32} color="blue">

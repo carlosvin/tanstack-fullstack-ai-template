@@ -8,6 +8,7 @@ import {
 	Stack,
 	Text,
 	Tooltip,
+	useComputedColorScheme,
 	useMantineColorScheme,
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
@@ -30,6 +31,9 @@ interface AgenticShellProps {
 
 const AGENTIC_FOOTER_MIN_HEIGHT = 76
 
+/** Stable Tooltip events — avoid remounting the trigger on every shell render. */
+const THEME_TOOLTIP_EVENTS = { hover: true, focus: true, touch: false } as const
+
 /**
  * Fully agentic shell: product identity + User Menu, conversation stage,
  * bottom-pinned composer. No navbar, no domain routes, no stacked dashboard.
@@ -37,7 +41,8 @@ const AGENTIC_FOOTER_MIN_HEIGHT = 76
  */
 export function AgenticShell({ appMeta, aiAvailable, currentUser }: AgenticShellProps) {
 	const router = useRouter()
-	const { colorScheme, toggleColorScheme } = useMantineColorScheme()
+	const { toggleColorScheme } = useMantineColorScheme()
+	const computedColorScheme = useComputedColorScheme('light')
 	const [footerHeight, setFooterHeight] = useState(AGENTIC_FOOTER_MIN_HEIGHT)
 	const footerMeasureRef = useRef<HTMLDivElement>(null)
 	const [settingsOpened, { open: openSettings, close: closeSettings }] = useDisclosure(false)
@@ -79,9 +84,18 @@ export function AgenticShell({ appMeta, aiAvailable, currentUser }: AgenticShell
 							</Group>
 						</Tooltip>
 						<Group gap="xs" wrap="nowrap">
-							<Tooltip label={`Switch to ${colorScheme === 'dark' ? 'light' : 'dark'} mode`}>
-								<ActionIcon type="button" variant="subtle" onClick={toggleColorScheme} size="lg">
-									{colorScheme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+							<Tooltip
+								label={`Switch to ${computedColorScheme === 'dark' ? 'light' : 'dark'} mode`}
+								events={THEME_TOOLTIP_EVENTS}
+							>
+								<ActionIcon
+									type="button"
+									variant="subtle"
+									onClick={toggleColorScheme}
+									size="lg"
+									aria-label={`Switch to ${computedColorScheme === 'dark' ? 'light' : 'dark'} mode`}
+								>
+									{computedColorScheme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
 								</ActionIcon>
 							</Tooltip>
 							{currentUser ? <UserMenu currentUser={currentUser} onOpenSettings={openSettings} /> : null}

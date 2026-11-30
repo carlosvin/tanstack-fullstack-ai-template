@@ -1,5 +1,16 @@
 import { defineConfig, devices } from '@playwright/test'
 
+const e2eAuthSecret = 'e2e-test-secret-at-least-32-bytes!!'
+
+const sharedWebServerEnv = {
+	NODE_ENV: 'production',
+	OPENAI_API_KEY: 'sk-e2e-placeholder',
+	// Must match e2e/auth.ts E2E_AUTH_JWT_SECRET so Alice fixtures verify even when
+	// reuseExistingServer reuses a process that was started with the same secret.
+	AUTH_JWT_SECRET: e2eAuthSecret,
+	REPOSITORY_TYPE: 'seed',
+}
+
 export default defineConfig({
 	testDir: './e2e',
 	fullyParallel: false,
@@ -15,20 +26,30 @@ export default defineConfig({
 	projects: [
 		{
 			name: 'chromium',
+			testIgnore: /_debug-menu/,
 			use: { ...devices['Desktop Chrome'] },
 		},
 	],
-	webServer: {
-		command: 'REPOSITORY_TYPE=seed pnpm dev',
-		url: 'http://localhost:3000',
-		reuseExistingServer: true,
-		timeout: 30_000,
-		env: {
-			NODE_ENV: 'development',
-			OPENAI_API_KEY: 'sk-e2e-placeholder',
-			// Must match e2e/auth.ts E2E_AUTH_JWT_SECRET so Alice fixtures verify even when
-			// reuseExistingServer reuses a process that was started with the same secret.
-			AUTH_JWT_SECRET: 'e2e-test-secret-at-least-32-bytes!!',
+	webServer: [
+		{
+			// Prefer production — Vite/devtools overlays can interfere with Mantine Menu portals.
+			command: 'pnpm start',
+			url: 'http://localhost:3000',
+			reuseExistingServer: true,
+			timeout: 30_000,
+			env: sharedWebServerEnv,
 		},
-	},
+		{
+			// Agentic mobile E2E (e2e/agentic.mobile.spec.ts) hits this host.
+			command: 'PROMPT_CONCEPT=agentic PORT=3001 pnpm start',
+			url: 'http://localhost:3001',
+			reuseExistingServer: true,
+			timeout: 30_000,
+			env: {
+				...sharedWebServerEnv,
+				PROMPT_CONCEPT: 'agentic',
+				PORT: '3001',
+			},
+		},
+	],
 })

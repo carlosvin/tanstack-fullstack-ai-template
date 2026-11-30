@@ -46,7 +46,7 @@ describe('AppLayout', () => {
 		const burger = screen.getByRole('button', { name: 'Toggle navigation' })
 
 		fireEvent.click(burger)
-		expect(burger.querySelector('[data-opened]')).toBeTruthy()
+		expect(burger.getAttribute('aria-expanded')).toBe('true')
 
 		const tasksLink = screen.getByRole('link', { name: /tasks/i })
 		fireEvent.mouseEnter(tasksLink)
@@ -54,7 +54,7 @@ describe('AppLayout', () => {
 			await router.preloadRoute({ to: '/tasks' })
 		})
 
-		expect(burger.querySelector('[data-opened]')).toBeTruthy()
+		expect(burger.getAttribute('aria-expanded')).toBe('true')
 		expect(router.state.location.pathname).toBe('/')
 
 		await act(async () => {
@@ -63,7 +63,7 @@ describe('AppLayout', () => {
 		})
 
 		expect(router.state.location.pathname).toBe('/tasks')
-		expect(burger.querySelector('[data-opened]')).toBeNull()
+		expect(burger.getAttribute('aria-expanded')).toBe('false')
 	})
 
 	it('closes the mobile nav when the pathname changes without a nav click', async () => {
@@ -71,13 +71,13 @@ describe('AppLayout', () => {
 		const burger = screen.getByRole('button', { name: 'Toggle navigation' })
 
 		fireEvent.click(burger)
-		expect(burger.querySelector('[data-opened]')).toBeTruthy()
+		expect(burger.getAttribute('aria-expanded')).toBe('true')
 
 		await act(async () => {
 			await router.navigate({ to: '/tasks' })
 		})
 
 		expect(router.state.location.pathname).toBe('/tasks')
-		expect(burger.querySelector('[data-opened]')).toBeNull()
+		expect(burger.getAttribute('aria-expanded')).toBe('false')
 	})
 })
