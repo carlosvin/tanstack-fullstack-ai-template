@@ -1,6 +1,6 @@
 import { test as base, devices, expect } from '@playwright/test'
 import { ALICE_JWT } from './auth'
-import { tapOrClick } from './helpers'
+import { expectThemeToggleSticks, tapOrClick } from './helpers'
 
 /**
  * Mobile chrome regressions shared by side / prompt-first shells:
@@ -32,7 +32,7 @@ test.describe('Mobile shell chrome', () => {
 		const navbar = page.locator('.mantine-AppShell-navbar')
 		await expect.poll(async () => (await navbar.boundingBox())?.x ?? 0).toBeLessThan(0)
 
-		await tapOrClick(page, burger)
+		await tapOrClick(burger)
 		await expect(burger).toHaveAttribute('aria-expanded', 'true')
 		await expect.poll(async () => (await navbar.boundingBox())?.x ?? -1).toBeGreaterThanOrEqual(0)
 		await expect(navbar.getByRole('link', { name: /tasks/i })).toBeVisible()
@@ -40,21 +40,6 @@ test.describe('Mobile shell chrome', () => {
 
 	test('theme toggle switches and keeps the color scheme', async ({ page }) => {
 		await page.goto('/')
-		const html = page.locator('html')
-		const toggle = page.getByRole('button', { name: /switch to (dark|light) mode/i })
-		await expect(toggle).toBeVisible()
-		await expect.poll(async () => html.getAttribute('data-mantine-color-scheme')).toMatch(/light|dark/)
-
-		const before = await html.getAttribute('data-mantine-color-scheme')
-		await tapOrClick(page, toggle)
-		await expect.poll(async () => html.getAttribute('data-mantine-color-scheme')).not.toBe(before)
-
-		const afterToggle = await html.getAttribute('data-mantine-color-scheme')
-		expect(afterToggle).toBeTruthy()
-		await page.waitForTimeout(400)
-		await expect(html).toHaveAttribute('data-mantine-color-scheme', afterToggle as string)
-
-		await tapOrClick(page, toggle)
-		await expect.poll(async () => html.getAttribute('data-mantine-color-scheme')).toBe(before)
+		await expectThemeToggleSticks(page, { toggleBack: true })
 	})
 })

@@ -1,23 +1,12 @@
-import {
-	ActionIcon,
-	AppShell,
-	Box,
-	Container,
-	Group,
-	Modal,
-	Stack,
-	Text,
-	Tooltip,
-	useComputedColorScheme,
-	useMantineColorScheme,
-} from '@mantine/core'
+import { AppShell, Box, Container, Group, Modal, Stack, Text, Tooltip } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useRouter } from '@tanstack/react-router'
-import { Moon, Sparkles, Sun } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { AgenticComposer } from '@/components/AgenticShell/AgenticComposer'
 import { AgenticThread } from '@/components/AgenticShell/AgenticThread'
 import threadStyles from '@/components/AgenticShell/AgenticThread.module.css'
+import { ColorSchemeToggle } from '@/components/ColorSchemeToggle/ColorSchemeToggle'
 import { SettingsPage } from '@/components/SettingsPage/SettingsPage'
 import { UserMenu } from '@/components/UserMenu/UserMenu'
 import type { CurrentUser } from '@/services/schemas/schemas'
@@ -31,9 +20,6 @@ interface AgenticShellProps {
 
 const AGENTIC_FOOTER_MIN_HEIGHT = 76
 
-/** Stable Tooltip events — avoid remounting the trigger on every shell render. */
-const THEME_TOOLTIP_EVENTS = { hover: true, focus: true, touch: false } as const
-
 /**
  * Fully agentic shell: product identity + User Menu, conversation stage,
  * bottom-pinned composer. No navbar, no domain routes, no stacked dashboard.
@@ -41,8 +27,6 @@ const THEME_TOOLTIP_EVENTS = { hover: true, focus: true, touch: false } as const
  */
 export function AgenticShell({ appMeta, aiAvailable, currentUser }: AgenticShellProps) {
 	const router = useRouter()
-	const { toggleColorScheme } = useMantineColorScheme()
-	const computedColorScheme = useComputedColorScheme('light')
 	const [footerHeight, setFooterHeight] = useState(AGENTIC_FOOTER_MIN_HEIGHT)
 	const footerMeasureRef = useRef<HTMLDivElement>(null)
 	const [settingsOpened, { open: openSettings, close: closeSettings }] = useDisclosure(false)
@@ -84,20 +68,7 @@ export function AgenticShell({ appMeta, aiAvailable, currentUser }: AgenticShell
 							</Group>
 						</Tooltip>
 						<Group gap="xs" wrap="nowrap">
-							<Tooltip
-								label={`Switch to ${computedColorScheme === 'dark' ? 'light' : 'dark'} mode`}
-								events={THEME_TOOLTIP_EVENTS}
-							>
-								<ActionIcon
-									type="button"
-									variant="subtle"
-									onClick={toggleColorScheme}
-									size="lg"
-									aria-label={`Switch to ${computedColorScheme === 'dark' ? 'light' : 'dark'} mode`}
-								>
-									{computedColorScheme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-								</ActionIcon>
-							</Tooltip>
+							<ColorSchemeToggle />
 							{currentUser ? <UserMenu currentUser={currentUser} onOpenSettings={openSettings} /> : null}
 						</Group>
 					</Group>
