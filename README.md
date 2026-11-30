@@ -84,50 +84,134 @@ Per-skill roles and selective `--skill` installs: **[skills/README.md](./skills/
 
 ## Architecture
 
-Layers with clear interface boundaries — the interfaces are the contract; implementations are your choice.
+Layers with clear interface boundaries — the interfaces are the contract; implementations are your choice. Diagrams below are [Mermaid](https://mermaid.js.org/) flowcharts — GitHub and other Mermaid-capable viewers render them as visuals (raw Markdown still shows the diagram source).
+
+### High-level layers
 
 ```mermaid
 flowchart TB
     subgraph Client ["Client Layer"]
         direction LR
-        Pages["Pages & Components"]
+        Pages["Pages and Components"]
         Chat["AI Chat"]
     end
 
-    subgraph Mid ["Middleware Layer"]
+    subgraph Mid ["Middleware"]
         direction LR
-        AuthMW["Auth (JWT)"]
-        InvMW["Invalidation (POST)"]
+        AuthMW["Auth JWT"]
+        InvMW["Invalidate client-only"]
     end
 
     subgraph Server ["Server Function Layer"]
         direction LR
-        GET["Queries (GET)"]
-        POST["Mutations (POST)"]
-        SSE["Chat API (SSE)"]
+        GET["Queries GET"]
+        POST["Mutations POST"]
+        SSE["Chat API SSE"]
     end
 
-    subgraph Boundary ["Interface Boundary — swap anything below"]
+    subgraph Boundary ["Interface Boundary - swap anything below"]
         direction LR
         Repo["Repository"]
         AI["AIAdapterService"]
         Obs["ObservabilityService"]
     end
 
-    subgraph Impl ["Implementations (swappable)"]
+    subgraph Impl ["Implementations swappable"]
         direction LR
-        DB["MongoDB, Postgres, ..."]
-        LLM["Any @tanstack/ai-* adapter"]
-        Mon["Sentry, Datadog, ..."]
+        DB["MongoDB / Postgres / ..."]
+        LLM["Any TanStack AI adapter"]
+        Mon["Sentry / Datadog / ..."]
     end
 
-    Schemas["Schemas (Zod / ArkType / Valibot)"]
+    Schemas["Schemas Zod / ArkType / Valibot"]
 
     Client --> Mid --> Server
     Server --> Boundary
     Boundary --> Impl
-    Schemas -..-> Server
-    Schemas -..-> Boundary
+    Schemas -.-> Server
+    Schemas -.-> Boundary
+```
+
+### Detailed data flow
+
+UI routes and the AI chat share the same server functions; tools and loaders both go through the repository / AI / observability interfaces.
+
+```mermaid
+flowchart TB
+    subgraph client ["Client Browser"]
+        UILib["UI Components"]
+        Router["TanStack Router"]
+        ChatUI["AI Chat"]
+    end
+
+    subgraph middleware ["Middleware"]
+        Auth["Auth Middleware"]
+        Invalidate["Invalidate client-only"]
+    end
+
+    subgraph serverFns ["Server Functions"]
+        Queries["Queries GET"]
+        Mutations["Mutations POST"]
+        ChatAPI["Chat API SSE"]
+        Tools["AI Tools"]
+    end
+
+    subgraph interfaces ["Interface Boundaries"]
+        RepoInterface["Repository"]
+        AIInterface["AIAdapterService"]
+        ObsInterface["ObservabilityService"]
+    end
+
+    subgraph implementations ["Swappable Implementations"]
+        direction LR
+        MongoDB["MongoDB"]
+        SeedRepo["Seed in-memory"]
+        AIAdapters["TanStack AI adapters"]
+        Sentry["Sentry"]
+        NoOp["No-op"]
+    end
+
+    Zod["Zod Schemas"]
+
+    Router --> Queries
+    ChatUI --> ChatAPI
+    UILib --> Mutations
+
+    ChatAPI --> AIInterface
+    ChatAPI --> Tools
+    Tools --> Queries
+    Tools --> Mutations
+
+    Queries --> RepoInterface
+    Mutations --> RepoInterface
+    Queries --> ObsInterface
+    Mutations --> ObsInterface
+
+    RepoInterface --> MongoDB
+    RepoInterface --> SeedRepo
+    AIInterface --> AIAdapters
+    ObsInterface --> Sentry
+    ObsInterface --> NoOp
+
+    Zod -.-> Queries
+    Zod -.-> Mutations
+    Zod -.-> RepoInterface
+    Auth -.-> Queries
+    Auth -.-> Mutations
+    Invalidate -.-> Mutations
+```
+
+### Three UX modes, one stack
+
+Same schemas, repositories, and tools; only the prompt chrome changes per `PROMPT_CONCEPT`.
+
+```mermaid
+flowchart LR
+    Core["Schemas + Repository<br/>Server Functions + AI Tools"]
+
+    Core --> Side["side<br/>routes + right chat drawer"]
+    Core --> PromptFirst["prompt-first<br/>bottom prompt bar + stage"]
+    Core --> Agentic["agentic<br/>thin shell + A2UI views"]
 ```
 
 ### Swappable Layers
