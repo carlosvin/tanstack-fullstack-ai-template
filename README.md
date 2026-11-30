@@ -358,7 +358,7 @@ Then follow [Path to production](#path-to-production) and [Adding a New Entity](
 
 ### Option B: AI-assisted (skill)
 
-See [Install agent skills](#install-agent-skills-any-harness). Contributor workflow: **[skills/AUTHORING.md](./skills/AUTHORING.md)**.
+See [Install agent skills / plugin](#install-agent-skills--plugin). Contributor workflow: **[skills/AUTHORING.md](./skills/AUTHORING.md)**.
 
 ### Option C: Adopt Incrementally (Existing Project)
 
