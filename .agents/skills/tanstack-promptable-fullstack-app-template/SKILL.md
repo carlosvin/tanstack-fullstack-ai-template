@@ -21,7 +21,7 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "1.37.2"
+  version: "1.38.0"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
@@ -494,6 +494,15 @@ const debouncedSearch = debounce((value: string) => {
 
 ## Verification
 
-**This template repo (skill authors):** edit `.agents/skills/<id>/SKILL.md`, then run `pnpm skills:check` (companions / install commands) and `pnpm skills:waza` (Agent Skills spec; required in CI).
+**This template repo (skill authors):** edit `.agents/skills/<id>/SKILL.md`, then run `pnpm skills:sync-plugin`, `pnpm skills:check` (companions / install commands), `pnpm skills:plugin-check` (Agent Plugins mirror), and `pnpm skills:waza` (Agent Skills spec; required in CI).
+
+**Runnable helpers (this skill):**
+
+```bash
+node .agents/skills/tanstack-promptable-fullstack-app-template/scripts/print-architecture-checklist.mjs
+node .agents/skills/tanstack-promptable-fullstack-app-template/scripts/check-companion-presence.mjs
+```
+
+When the Agent Plugin is installed, the same scripts live under `skills/tanstack-promptable-fullstack-app-template/scripts/`, and the optional MCP server `tanstack-architecture` (see `plugin/mcp.json`) exposes `architecture_checklist`, `companion_presence`, and `list_published_skills`.
 
 **Apps built from the template:** follow **AGENTS.md** §15 — e.g. `pnpm format && pnpm lint && pnpm test && pnpm build`; smoke with dev server and `/api/health` when configuration allows.

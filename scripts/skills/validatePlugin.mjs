@@ -2,12 +2,30 @@ import { createHash } from 'node:crypto'
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import Ajv2020 from 'ajv/dist/2020.js'
 import { getPluginPaths } from './syncPluginSkills.mjs'
 import { getSkillPaths, readSkillDirectories } from './validateSkills.mjs'
 
 const defaultRootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const PLUGIN_SCHEMA = 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json'
-const PLUGIN_NAME_PATTERN = /^(?!.*--)(?!.*\.\.)[a-z0-9](?:[a-z0-9.-]{0,62}[a-z0-9])?$/
+const MCP_SCHEMA = 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json'
+const schemasDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'schemas')
+
+let ajvInstance
+
+async function getAjv() {
+	if (ajvInstance) return ajvInstance
+	const pluginSchema = JSON.parse(await fs.readFile(path.join(schemasDir, 'plugin.schema.json'), 'utf8'))
+	const mcpSchema = JSON.parse(await fs.readFile(path.join(schemasDir, 'mcp.schema.json'), 'utf8'))
+	ajvInstance = new Ajv2020({ allErrors: true, strict: false })
+	ajvInstance.addSchema(pluginSchema)
+	ajvInstance.addSchema(mcpSchema)
+	return ajvInstance
+}
+
+function formatAjvErrors(validate) {
+	return (validate.errors ?? []).map((error) => `${error.instancePath || '/'} ${error.message}`).join('; ')
+}
 
 async function pathExists(targetPath) {
 	try {
@@ -55,7 +73,7 @@ export async function assertAgentsSkillsIsRealDirectory(rootDir = defaultRootDir
 }
 
 export async function validatePluginManifest(rootDir = defaultRootDir) {
-	const { pluginManifestPath } = getPluginPaths(rootDir)
+	const { pluginManifestPath, pluginDir } = getPluginPaths(rootDir)
 	if (!(await pathExists(pluginManifestPath))) {
 		throw new Error('Missing plugin/plugin.json')
 	}
@@ -72,11 +90,46 @@ export async function validatePluginManifest(rootDir = defaultRootDir) {
 	if (manifest.$schema !== PLUGIN_SCHEMA) {
 		throw new Error(`plugin/plugin.json $schema must be ${PLUGIN_SCHEMA}`)
 	}
-	if (typeof manifest.name !== 'string' || !PLUGIN_NAME_PATTERN.test(manifest.name)) {
-		throw new Error('plugin/plugin.json name is missing or invalid for Agent Plugins 1.0.0')
-	}
 	if (manifest.mcpServers !== undefined) {
 		throw new Error('plugin/plugin.json must not declare mcpServers (use plugin/mcp.json)')
+	}
+
+	const ajv = await getAjv()
+	const validate = ajv.getSchema(PLUGIN_SCHEMA)
+	if (!validate) {
+		throw new Error(`Failed to load vendored schema ${PLUGIN_SCHEMA}`)
+	}
+	if (!validate(manifest)) {
+		throw new Error(`plugin/plugin.json failed Agent Plugins schema: ${formatAjvErrors(validate)}`)
+	}
+
+	const mcpPath = path.join(pluginDir, 'mcp.json')
+	if (await pathExists(mcpPath)) {
+		const mcpRaw = await fs.readFile(mcpPath, 'utf8')
+		let mcpConfig
+		try {
+			mcpConfig = JSON.parse(mcpRaw)
+		} catch (error) {
+			const message = error instanceof Error ? error.message : String(error)
+			throw new Error(`plugin/mcp.json is not valid JSON: ${message}`)
+		}
+		if (mcpConfig.$schema !== MCP_SCHEMA) {
+			throw new Error(`plugin/mcp.json $schema must be ${MCP_SCHEMA}`)
+		}
+		const validateMcp = ajv.getSchema(MCP_SCHEMA)
+		if (!validateMcp) {
+			throw new Error(`Failed to load vendored schema ${MCP_SCHEMA}`)
+		}
+		if (!validateMcp(mcpConfig)) {
+			throw new Error(`plugin/mcp.json failed Agent Plugins schema: ${formatAjvErrors(validateMcp)}`)
+		}
+		const helperCommand = mcpConfig.mcpServers?.['tanstack-architecture']?.command
+		if (helperCommand === './bin/architecture-helper.mjs') {
+			const helperPath = path.join(pluginDir, 'bin', 'architecture-helper.mjs')
+			if (!(await pathExists(helperPath))) {
+				throw new Error('plugin/mcp.json references ./bin/architecture-helper.mjs but the file is missing')
+			}
+		}
 	}
 
 	return manifest

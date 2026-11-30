@@ -51,6 +51,17 @@ No install step: agents that scan `.agents/skills/` still see the same skill tre
 2. Architecture work: Core Contract + Architecture Checklist in the parent skill.
 3. When UX is unclear: **Choose a UX** — ask and wait (`side` / `prompt-first` / `agentic`).
 
+## Helpers (scripts + MCP)
+
+Print the Architecture Checklist (kept in sync with the skill body):
+
+```bash
+node skills/tanstack-promptable-fullstack-app-template/scripts/print-architecture-checklist.mjs
+node skills/tanstack-promptable-fullstack-app-template/scripts/check-companion-presence.mjs
+```
+
+Optional MCP server (declared in `mcp.json`): `tanstack-architecture` via `./bin/architecture-helper.mjs` with tools `list_published_skills`, `architecture_checklist`, and `companion_presence`. Clients that do not load MCP still get all skills.
+
 ## Authors
 
 Edit `.agents/skills/<id>/SKILL.md`, then sync the plugin mirror:

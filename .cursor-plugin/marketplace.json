@@ -10,6 +10,7 @@
 		{
 			"name": "tanstack-promptable-fullstack",
 			"source": "plugin",
+			"version": "0.2.0",
 			"description": "Architecture contract and companion skills for TanStack Start AI-promptable apps"
 		}
 	]

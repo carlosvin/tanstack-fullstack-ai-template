@@ -1,6 +1,6 @@
 # Plan: Agent Plugins distribution for template skills
 
-**Status:** Phase A in progress (compat-first)  
+**Status:** Phase A done; Phase B started (scripts + optional MCP)  
 **Spec:** [Agent Plugins 1.0.0](https://agent-plugins.org/specification)  
 **Skill format (unchanged):** [Agent Skills](https://agentskills.io) `SKILL.md`  
 **Goal:** Ship all six companion skills as **one** portable plugin, document install/use, and add optional abilities (scripts + MCP) without inventing a second skill format — **without breaking existing skill installs**.
@@ -112,7 +112,14 @@ See `plugin/plugin.json`. Name: `tanstack-promptable-fullstack`. Version tracks 
 
 ### Phase B — Ability upgrades
 
-Skill `scripts/`, leaner `references/`, optional stdio MCP for checklists/routing. **Do not** bundle app `/api/mcp`. Synced into the plugin mirror like any other skill files.
+| Step | Work | Status |
+|------|------|--------|
+| B1 | Architecture skill `scripts/print-architecture-checklist.mjs` + `check-companion-presence.mjs` | Done |
+| B2 | Optional `plugin/mcp.json` + `plugin/bin/architecture-helper.mjs` (stdio MCP tools) | Done |
+| B3 | Vendored Agent Plugins JSON Schemas + AJV in `skills:plugin-check` | Done |
+| B4 | More `references/` extraction / extra evals | Not started |
+
+**Do not** bundle app `/api/mcp`. Skill scripts sync into the plugin mirror like any other skill files.
 
 ### Phase C — Distribution
 
@@ -167,9 +174,9 @@ pnpm skills:check && pnpm skills:plugin-check
 - [x] All six skills under both `.agents/skills` and `plugin/skills` with identical content
 - [x] `.agents/skills` remains a real directory
 - [x] `pnpm skills:check` / `pnpm skills:plugin-check` / plugin unit tests pass
-- [ ] `pnpm test:skill-evals` and `pnpm skills:waza` still green (verify in CI)
+- [x] `pnpm test:skill-evals` green locally; `pnpm skills:waza` when Waza CLI available / CI
 - [x] Consumer docs describe plugin + unchanged `npx skills` fallback
-- [ ] (Phase B) Runnable helper beyond prose
+- [x] (Phase B) Runnable helpers + optional MCP beyond prose
 - [ ] (Phase C) One verified Cursor install path
 
 ---
