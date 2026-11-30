@@ -60,17 +60,25 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000). Docker: `docker build -t my-app . && docker run --rm -p 3000:3000 my-app`.
 
-## Use the Agent Skills (plugin preferred)
+## Install agent skills (any harness)
 
-This repo publishes skills under `.agents/skills/*/SKILL.md` (source of truth). **Prefer one install** of the Agent Plugin **`tanstack-promptable-fullstack`** so all six companions land together — see **[plugin/README.md](./plugin/README.md)**.
-
-**Cursor (recommended):** Customize → add marketplace from `https://github.com/carlosvin/tanstack-fullstack-ai-template` → install **tanstack-promptable-fullstack**. Local test: copy `plugin/` to `~/.cursor/plugins/local/tanstack-promptable-fullstack`, then Reload Window.
-
-**Fallback (Agent Skills CLI):**
+One command installs **all six** companion skills into your coding agent(s) — Cursor, Claude Code, Codex, Windsurf, and other [Agent Skills](https://agentskills.io) clients:
 
 ```bash
 npx skills add carlosvin/tanstack-fullstack-ai-template
 ```
+
+The CLI detects installed agents (or prompts you). Pin harnesses with `-a` / `--agent`:
+
+```bash
+npx skills add carlosvin/tanstack-fullstack-ai-template -a cursor -a claude-code
+# all skills → all detected agents
+npx skills add carlosvin/tanstack-fullstack-ai-template --all
+```
+
+Source of truth: `.agents/skills/*/SKILL.md`. Using **this repo as the app** needs no install — agents that scan `.agents/skills/` already see them.
+
+**Optional — Cursor / Agent Plugins package:** same skills as plugin `tanstack-promptable-fullstack` (plus optional architecture MCP). Marketplace or local copy: **[plugin/README.md](./plugin/README.md)**.
 
 Per-skill roles and selective `--skill` installs: **[skills/README.md](./skills/README.md)**. Ops handbook: **[AGENTS.md](./AGENTS.md)**. Architecture contract: the `tanstack-promptable-fullstack-app-template` skill.
 
@@ -341,7 +349,7 @@ Then follow [Path to production](#path-to-production) and [Adding a New Entity](
 
 ### Option B: AI-assisted (skill)
 
-See [Use the Agent Skill](#use-the-agent-skill). Contributor workflow: **[skills/AUTHORING.md](./skills/AUTHORING.md)**.
+See [Install agent skills](#install-agent-skills-any-harness). Contributor workflow: **[skills/AUTHORING.md](./skills/AUTHORING.md)**.
 
 ### Option C: Adopt Incrementally (Existing Project)
 

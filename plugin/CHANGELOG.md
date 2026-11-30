@@ -14,7 +14,7 @@ All notable changes to the Agent Plugin package under `plugin/`.
 ### Changed
 
 - MCP `tanstack-architecture` omits `cwd` so clients default to the plugin root (Agent Plugins §7.2.1; avoids Cursor not expanding `${PLUGIN_ROOT}`)
-- Docs lead with plugin install; `npx skills` remains the supported fallback
+- Docs lead with unified `npx skills` install across harnesses; Cursor / Agent Plugins marketplace path stays optional
 
 ## 0.2.0
 

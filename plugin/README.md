@@ -1,8 +1,20 @@
 # tanstack-promptable-fullstack (Agent Plugin)
 
-Portable [Agent Plugins](https://agent-plugins.org/) package that ships **all** template [Agent Skills](https://agentskills.io) in one install.
+Portable [Agent Plugins](https://agent-plugins.org/) package that ships **all** template [Agent Skills](https://agentskills.io) in one marketplace/local install — same contracts as `.agents/skills/`.
 
-Skill bodies are the same contracts authored under `.agents/skills/` in this repo. That path stays the **source of truth** so existing `npx skills` installs, raw GitHub URLs, and in-repo agents keep working. `plugin/skills/` is a synced mirror required by the Agent Plugins layout.
+Skill bodies are authored under `.agents/skills/` (source of truth). `plugin/skills/` is a synced mirror required by the Agent Plugins layout so existing `npx skills` installs, raw GitHub URLs, and in-repo agents keep working.
+
+## Unified install (any harness) — start here
+
+For Cursor, Claude Code, Codex, Windsurf, and other Agent Skills clients, use one CLI command:
+
+```bash
+npx skills add carlosvin/tanstack-fullstack-ai-template
+```
+
+Pin harnesses with `-a` (for example `-a cursor -a claude-code`), or `--all` for every detected agent. Selective `--skill <id>` still works for debugging.
+
+That path is the simplest cross-harness install. The sections below are for Agent Plugins / Cursor marketplace clients that want this package (and its optional MCP) as a plugin unit.
 
 ## Skills included
 
@@ -15,9 +27,9 @@ Skill bodies are the same contracts authored under `.agents/skills/` in this rep
 | `promptable-ux` | Side or prompt-first chrome, mobile first, assistant markdown |
 | `agentic-ux` | Fully agentic tool-only shell |
 
-With the plugin installed you do **not** need per-skill companion installs.
+With the full set installed you do **not** need per-skill companion installs.
 
-## Install (Cursor) — preferred
+## Install as a Cursor / Agent Plugins package
 
 ### Team / repo marketplace
 
@@ -45,21 +57,9 @@ That stages a temp local tree, checks dual manifests + marketplace version align
 
 Optional listing: submit the repo at [cursor.com/marketplace/publish](https://cursor.com/marketplace/publish) after local smoke. Checklist: root `plugin/plugin.json` (Agent Plugins) + `plugin/.cursor-plugin/plugin.json` (Cursor dual), six skills, README, logo `plugin/assets/logo.svg`, marketplace entry `.cursor-plugin/marketplace.json`.
 
-## Install (other Agent Plugins clients)
+### Other Agent Plugins clients
 
 Point the client at this `plugin/` directory (Agent Plugins 1.0.0). Skills are immediate children of `skills/` with `SKILL.md`.
-
-## Fallback (unchanged Agent Skills CLI)
-
-Existing installs keep working:
-
-```bash
-npx skills add carlosvin/tanstack-fullstack-ai-template
-npx skills add carlosvin/tanstack-fullstack-ai-template --skill <id>
-gh skill install carlosvin/tanstack-fullstack-ai-template
-```
-
-Prefer installing **all** skills when not using the plugin. Selective `--skill` still works for debugging.
 
 ## Using this repo as the app
 

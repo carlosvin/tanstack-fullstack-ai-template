@@ -2,11 +2,11 @@
 
 This repo publishes **[Agent Skills](https://agentskills.io)** as `.agents/skills/<name>/SKILL.md`. That is the **only** skill format — do not load TanStack Intent package skills or a parallel YAML skill schema for this template. `.agents/skills/` stays the **source of truth** (real directory) so existing installs, raw GitHub URLs, and in-repo agents keep working.
 
-**Preferred consumer install:** one [Agent Plugins](https://agent-plugins.org/) package under [`plugin/`](plugin/) (`tanstack-promptable-fullstack`) — all six skills together. `plugin/skills/` is a synced mirror — edit `.agents/skills/`, then `pnpm skills:prepare` (or `pnpm skills:sync-plugin`). Plan: [`docs/agent-plugins-distribution-plan.md`](docs/agent-plugins-distribution-plan.md). Consumer install: [`plugin/README.md`](plugin/README.md). Smoke: `pnpm skills:plugin-smoke`.
+**Consumer install (any harness):** one CLI command installs all six companions — `npx skills add carlosvin/tanstack-fullstack-ai-template` (optional `-a cursor -a claude-code`, or `--all`). Companion sections still require those `npx skills` strings (`pnpm skills:check`). Optional Cursor / Agent Plugins package under [`plugin/`](plugin/) (`tanstack-promptable-fullstack`) — same skills + optional MCP; `plugin/skills/` is a synced mirror — edit `.agents/skills/`, then `pnpm skills:prepare`. Plan: [`docs/agent-plugins-distribution-plan.md`](docs/agent-plugins-distribution-plan.md). Plugin details: [`plugin/README.md`](plugin/README.md). Smoke: `pnpm skills:plugin-smoke`.
 
 Before substantial work:
 - Read the matching local skill under `.agents/skills/` (already in this repo; no extra install).
-- In another project, prefer installing the Agent Plugin once ([`plugin/README.md`](plugin/README.md)). Fallback — `npx skills` / `gh skill install` (unchanged; still required strings in each companion section):
+- In another project, install with `npx skills` / `gh skill install` (or the optional plugin — [`plugin/README.md`](plugin/README.md)):
 
 ```bash
 npx skills add carlosvin/tanstack-fullstack-ai-template --list

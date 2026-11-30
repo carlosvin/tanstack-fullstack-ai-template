@@ -55,7 +55,7 @@ That stays supported. The plugin adds:
 2. **One plugin** — all six skills; do not merge into one mega-skill.
 3. **Portable first** — root `plugin/plugin.json` (Agent Plugins 1.0.0).
 4. **Old path stays authoritative** — `.agents/skills` remains a real directory; `plugin/skills` is a mirrored, self-contained copy.
-5. **Plugin install is preferred for new consumers**; `npx skills` remains a supported first-class fallback.
+5. **`npx skills` is the unified cross-harness install** for consumers; the Agent Plugin remains the marketplace / local package unit (skills + optional MCP) for Cursor and other Agent Plugins clients.
 
 ---
 
@@ -133,7 +133,7 @@ See `plugin/plugin.json`. Name: `tanstack-promptable-fullstack`. Keep `plugin/pl
 |------|------|--------|
 | C1 | Local install smoke (`pnpm skills:plugin-smoke`) + unit test | Done |
 | C2 | Cursor dual manifest + logo + marketplace version alignment | Done |
-| C3 | Plugin-first README / AGENTS / skills docs; `npx skills` fallback | Done |
+| C3 | Consumer docs: unified `npx skills` install + optional plugin/marketplace path | Done |
 | C4 | MCP omit `cwd` (plugin-root default; Cursor `${PLUGIN_ROOT}` gap) | Done |
 | C5 | Author DX `pnpm skills:prepare`; `plugin/CHANGELOG.md` | Done |
 | C6 | Public marketplace submit | Manual — [cursor.com/marketplace/publish](https://cursor.com/marketplace/publish) after merge (docs checklist in `plugin/README.md`) |
@@ -142,10 +142,10 @@ See `plugin/plugin.json`. Name: `tanstack-promptable-fullstack`. Keep `plugin/pl
 
 ## 5. How to use the plugin
 
-Consumer docs live in [`plugin/README.md`](../plugin/README.md). Summary:
+Consumer docs live in [`plugin/README.md`](../plugin/README.md) and the root README. Summary:
 
-- **Primary:** install Agent Plugin `tanstack-promptable-fullstack` (Cursor marketplace import of this repo, or `~/.cursor/plugins/local/…`).
-- **Fallback (unchanged):** `npx skills add carlosvin/tanstack-fullstack-ai-template`.
+- **Unified (any harness):** `npx skills add carlosvin/tanstack-fullstack-ai-template` (optional `-a` / `--all`).
+- **Optional plugin unit:** Agent Plugin `tanstack-promptable-fullstack` (Cursor marketplace import of this repo, or `~/.cursor/plugins/local/…`) — same skills + optional MCP.
 - **This repo:** no install — use `.agents/skills/` as today.
 
 ---
@@ -191,9 +191,9 @@ pnpm skills:plugin-smoke
 - [x] `.agents/skills` remains a real directory
 - [x] `pnpm skills:check` / `pnpm skills:plugin-check` / plugin unit tests pass
 - [x] `pnpm test:skill-evals` green locally; `pnpm skills:waza` when Waza CLI available / CI
-- [x] Consumer docs describe plugin + unchanged `npx skills` fallback
+- [x] Consumer docs lead with unified `npx skills` install; plugin/marketplace documented as optional
 - [x] (Phase B) Runnable helpers + optional MCP beyond prose
-- [x] (Phase C) One verified install path (`pnpm skills:plugin-smoke` + documented Cursor local/marketplace steps)
+- [x] (Phase C) Verified plugin packaging (`pnpm skills:plugin-smoke` + documented Cursor local/marketplace steps)
 - [ ] (Optional ops) Public Cursor marketplace listing after human submit
 
 ---
