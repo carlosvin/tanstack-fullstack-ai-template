@@ -2,6 +2,8 @@
 
 This repo ships **[Agent Skills](https://agentskills.io)** — one `SKILL.md` per skill directory, nothing else.
 
+**Distribution (plugin-first):** install the [Agent Plugins](https://agent-plugins.org/) package under [`plugin/`](../plugin/) (`tanstack-promptable-fullstack`) so the full companion set lands in one step — **[plugin/README.md](../plugin/README.md)**. **`.agents/skills/` remains the source of truth** so `npx skills` / existing installs keep working; `plugin/skills/` is a synced mirror (`pnpm skills:sync-plugin`). Plan: **[docs/agent-plugins-distribution-plan.md](../docs/agent-plugins-distribution-plan.md)**.
+
 - **`tanstack-promptable-fullstack-app-template`** — **architecture contract**: interface-first services, three schema layers, loader-first routes, URL-as-state, AI tool coverage, server/client boundaries, middleware-inferred request context. **Vendor-agnostic** for UI kits and observability SDKs. Prompt chrome lives in `promptable-ux`.
 - **`observability-and-env`** — **companion recipe**: centralized env parsing, structured logging + error-tracking bootstrap behind `ObservabilityService`, `webEnvMiddleware`, and `getBrowserShellSession` (no `window.__ENV__`).
 - **`reference-tech-stack`** — **opinionated defaults** for *this* template: Zod, Mantine, lucide-react, MongoDB + seed, jose JWT, OpenAI adapter, pino + Sentry, react-markdown, Biome, Vitest, Playwright, Netlify.
@@ -27,9 +29,19 @@ Keep them **separate**. The parent skill states architecture **invariants** and 
 
 **Use them when** you scaffold or extend a TanStack Start app from this pattern, migrate an existing app, or need agents to follow current TanStack docs instead of guessing.
 
-## Install with `npx skills`
+## Install (preferred): Agent Plugin
 
-[skills](https://github.com/vercel-labs/skills) copies Agent Skills from this GitHub repo into your agent’s skills directory (Cursor, Claude Code, Codex, Windsurf, and others).
+Install **`tanstack-promptable-fullstack`** once (all six skills + optional architecture MCP). Steps: **[plugin/README.md](../plugin/README.md)**.
+
+Verify packaging locally without a Cursor UI:
+
+```bash
+pnpm skills:plugin-smoke
+```
+
+## Install (fallback): `npx skills`
+
+[skills](https://github.com/vercel-labs/skills) copies Agent Skills from this GitHub repo into your agent’s skills directory (Cursor, Claude Code, Codex, Windsurf, and others). Prefer the plugin when your client supports Agent Plugins; use this CLI for selective installs or non-plugin clients.
 
 Install **all** skills from this repo:
 

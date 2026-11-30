@@ -2,7 +2,7 @@
 
 This project uses **one** skill standard: **[Agent Skills](https://agentskills.io)**.
 
-Do not add a parallel format (canonical `.skill.yaml`, generated `skills/dist/` markdown, a custom registry schema, or TanStack Intent package skills).
+Do not add a parallel format (canonical `.skill.yaml`, generated `skills/dist/` markdown, a custom registry schema, or TanStack Intent package skills). The same skill trees are mirrored into a single [Agent Plugins](https://agent-plugins.org/) package under `plugin/` — see **[docs/agent-plugins-distribution-plan.md](../docs/agent-plugins-distribution-plan.md)** (does not introduce a second skill body format). **Never replace `.agents/skills` with a symlink** — that breaks `npx skills` and raw GitHub URLs.
 
 ## Source of truth
 
@@ -14,16 +14,27 @@ Each skill is a directory that contains `SKILL.md`:
 
 `name` in the YAML frontmatter must match the directory name. Required fields are `name` and `description` (max 1024 characters). Optional spec fields: `license`, `compatibility`, `metadata` (string-to-string), `allowed-tools`.
 
-Install instructions for consumers belong in the skill body (**Companion skills (install if missing)**) using `npx skills add carlosvin/tanstack-fullstack-ai-template --skill <id>`.
+After editing, sync the Agent Plugin mirror (required for CI):
+
+```bash
+pnpm skills:prepare       # sync + check + plugin-check (preferred)
+# or: pnpm skills:sync-plugin
+```
+
+Consumer install is **plugin-first** (`plugin/README.md`). Keep companion body strings as `npx skills add carlosvin/tanstack-fullstack-ai-template --skill <id>` so selective installs and `skills:check` keep working.
 
 ## Commands
 
 ```bash
-pnpm skills:check   # Companion reciprocity, Skill routing, npx skills install commands
-pnpm skills:waza    # Agent Skills spec, token budget, USE FOR coverage, mock evals
+pnpm skills:check         # Companion reciprocity, Skill routing, npx skills install commands
+pnpm skills:sync-plugin   # Copy .agents/skills → plugin/skills
+pnpm skills:plugin-check  # Agent Plugins manifest + mirror + .agents/skills is a real directory
+pnpm skills:prepare       # sync + check + plugin-check
+pnpm skills:plugin-smoke  # Local Cursor-style install stage + MCP round-trip
+pnpm skills:waza          # Agent Skills spec, token budget, USE FOR coverage, mock evals
 ```
 
-`pnpm lint` runs `skills:check` and the skill evals.
+`pnpm lint` runs `skills:check`, `skills:plugin-check`, and the skill evals.
 
 `pnpm skills:waza` requires the [Waza](https://microsoft.github.io/waza/) CLI (`waza`). Install with:
 
@@ -39,8 +50,8 @@ CI installs a pinned Waza release and runs this command in `.github/workflows/sk
 
 1. Edit `.agents/skills/<id>/SKILL.md` (frontmatter + body).
 2. If you add a companion, list it in **both** skills and include the `npx skills` install command.
-3. Run `pnpm skills:check`.
-4. Commit the `SKILL.md` files.
+3. Run `pnpm skills:prepare` (and `pnpm skills:plugin-smoke` when touching `plugin/` packaging).
+4. Commit the `SKILL.md` files **and** the synced `plugin/skills/` mirror.
 
 ## Skill ↔ example app sync loop
 

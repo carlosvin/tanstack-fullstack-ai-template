@@ -60,15 +60,19 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000). Docker: `docker build -t my-app . && docker run --rm -p 3000:3000 my-app`.
 
-## Use the Agent Skill
+## Use the Agent Skills (plugin preferred)
 
-This repo publishes skills under `.agents/skills/*/SKILL.md`. Install into your coding agent:
+This repo publishes skills under `.agents/skills/*/SKILL.md` (source of truth). **Prefer one install** of the Agent Plugin **`tanstack-promptable-fullstack`** so all six companions land together — see **[plugin/README.md](./plugin/README.md)**.
+
+**Cursor (recommended):** Customize → add marketplace from `https://github.com/carlosvin/tanstack-fullstack-ai-template` → install **tanstack-promptable-fullstack**. Local test: copy `plugin/` to `~/.cursor/plugins/local/tanstack-promptable-fullstack`, then Reload Window.
+
+**Fallback (Agent Skills CLI):**
 
 ```bash
 npx skills add carlosvin/tanstack-fullstack-ai-template
 ```
 
-Install details, per-skill roles, and other install paths: **[skills/README.md](./skills/README.md)**. Ops handbook: **[AGENTS.md](./AGENTS.md)**. Architecture contract: the `tanstack-promptable-fullstack-app-template` skill.
+Per-skill roles and selective `--skill` installs: **[skills/README.md](./skills/README.md)**. Ops handbook: **[AGENTS.md](./AGENTS.md)**. Architecture contract: the `tanstack-promptable-fullstack-app-template` skill.
 
 **Ask your agent:**
 

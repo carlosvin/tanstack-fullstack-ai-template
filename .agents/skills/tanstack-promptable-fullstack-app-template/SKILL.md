@@ -21,13 +21,13 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "1.37.2"
+  version: "1.39.0"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
 ## Companion skills (install if missing)
 
-This template publishes **multiple** skills. If only **this** skill is installed, add companions **before** related work:
+Prefer the Agent Plugin `tanstack-promptable-fullstack` (all companions at once — see `plugin/README.md`). If only **this** skill is installed via `npx skills`, add companions **before** related work:
 
 - **`observability-and-env`** (companion) — Logging, error-tracking bootstrap, env schemas, webEnvMiddleware, and shellSession setup. Install when work touches observability, process.env, or browser runtime config.
   ```bash
@@ -107,7 +107,7 @@ When it is not clear which user experience to implement, ask which of the three 
 3. **Home route** (`routes/index.tsx`): exhaustive home map — overview loaders for side/prompt-first; agentic returns `[]` / `null` (shell owns the stage).
 4. **Chat endpoint** (`routes/api/chat.ts`): shared `dataTools` (CRUD + `showTasksViewTool` / `showTaskViewTool`); add `navigate` / `invalidateRouter` and route system prompts only for side/prompt-first.
 
-Full seam notes: [references/tri-modal-ux.md](./references/tri-modal-ux.md).
+Full seam notes: [references/tri-modal-ux.md](./references/tri-modal-ux.md). Author checks / helpers: [references/verification.md](./references/verification.md).
 
 ## Fixed vs swappable stack
 
@@ -476,10 +476,9 @@ const debouncedSearch = debounce((value: string) => {
 
 ## Agent Skills, TanStack CLI, and AI
 
-- **Agent Skills (only standard):** this template’s skills are [agentskills.io](https://agentskills.io) folders — `.agents/skills/<name>/SKILL.md`. Edit those files directly. Install into other projects with `npx skills add carlosvin/tanstack-fullstack-ai-template` (all skills) or `--skill <id>`. List: `npx skills add carlosvin/tanstack-fullstack-ai-template --list`. Similar: `gh skill install carlosvin/tanstack-fullstack-ai-template`. Do not maintain a second skill format (canonical YAML, TanStack Intent package skills, or generated copies).
-- **CLI (prefer current docs over memory):** `npx @tanstack/cli --help` → `libraries`, `search-docs "<query>" --library router|start|ai`, `doc <library> <path>`.
-- **Versions:** prefer latest `@tanstack/*` (see **Fixed vs swappable stack**); **`reference-tech-stack`** names packages, not stale pins.
-- **AI stack:** `@tanstack/ai`, `@tanstack/ai-react`, optional `@tanstack/ai-mcp`, plus chosen `@tanstack/ai-*` — **Fixed vs swappable stack** + AGENTS.md §8.
+- **Agent Skills only:** `.agents/skills/<name>/SKILL.md` ([agentskills.io](https://agentskills.io)). Install: `npx skills add carlosvin/tanstack-fullstack-ai-template` (or `--skill <id>` / `--list`; `gh skill install` similar). No second skill format. Also packaged as Agent Plugin `tanstack-promptable-fullstack` under `plugin/`.
+- **CLI:** `npx @tanstack/cli --help` → `libraries`, `search-docs`, `doc`. Prefer current docs over memory.
+- **Versions / AI:** latest `@tanstack/*` (**Fixed vs swappable stack**); AI packages + AGENTS.md §8; concrete pins in **`reference-tech-stack`**.
 
 ## Use the handbook (AGENTS.md)
 
@@ -494,6 +493,4 @@ const debouncedSearch = debounce((value: string) => {
 
 ## Verification
 
-**This template repo (skill authors):** edit `.agents/skills/<id>/SKILL.md`, then run `pnpm skills:check` (companions / install commands) and `pnpm skills:waza` (Agent Skills spec; required in CI).
-
-**Apps built from the template:** follow **AGENTS.md** §15 — e.g. `pnpm format && pnpm lint && pnpm test && pnpm build`; smoke with dev server and `/api/health` when configuration allows.
+Authors: edit `.agents/skills/{skill-id}/SKILL.md`, then `pnpm skills:sync-plugin && pnpm skills:check && pnpm skills:plugin-check && pnpm skills:waza`. Helper scripts and optional MCP: `references/verification.md`. Apps from the template: **AGENTS.md** §15.

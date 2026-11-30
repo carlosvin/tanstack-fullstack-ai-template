@@ -31,6 +31,23 @@ jobs:
             - name: Check companion install contract
               run: pnpm skills:check
 
+            - name: Check Agent Plugin mirror (.agents/skills stays authoritative)
+              run: pnpm skills:plugin-check
+
+            - name: Smoke Agent Plugin local install path + MCP
+              run: pnpm skills:plugin-smoke
+              env:
+                  CURSOR_SMOKE_ARTIFACT_DIR: artifacts/plugin-smoke
+
+            - name: Upload plugin install smoke report
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: plugin-install-smoke
+                  path: artifacts/plugin-smoke/
+                  if-no-files-found: warn
+                  retention-days: 14
+
             - name: Run companion-contract tests
               run: pnpm test:skills
 
