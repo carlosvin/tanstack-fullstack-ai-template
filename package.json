@@ -20,6 +20,7 @@
 		"skills:plugin-check": "node ./scripts/skills/validatePlugin.mjs",
 		"skills:prepare": "pnpm skills:sync-plugin && pnpm skills:check && pnpm skills:plugin-check",
 		"skills:plugin-smoke": "node ./scripts/skills/smokePluginInstall.mjs",
+		"skills:plugin-install": "bash ./scripts/skills/installPlugin.sh",
 		"skills:waza": "node ./scripts/skills/runWazaCheck.mjs"
 	},
 	"dependencies": {

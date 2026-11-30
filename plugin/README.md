@@ -4,9 +4,9 @@ Portable [Agent Plugins](https://agent-plugins.org/) package that ships **all** 
 
 Skill bodies are authored under `.agents/skills/` (source of truth). `plugin/skills/` is a synced mirror required by the Agent Plugins layout so existing `npx skills` installs, raw GitHub URLs, and in-repo agents keep working.
 
-## Unified install (any harness) — start here
+## Install commands
 
-For Cursor, Claude Code, Codex, Windsurf, and other Agent Skills clients, use one CLI command:
+**Skills (any harness)** — Cursor, Claude Code, Codex, Windsurf, …:
 
 ```bash
 npx skills add carlosvin/tanstack-fullstack-ai-template
@@ -14,7 +14,13 @@ npx skills add carlosvin/tanstack-fullstack-ai-template
 
 Pin harnesses with `-a` (for example `-a cursor -a claude-code`). `--all` installs every skill to every supported agent without confirmation (and may create dirs for unused harnesses). Selective `--skill <id>` still works for debugging.
 
-That path is the simplest cross-harness install. The sections below are for Agent Plugins / Cursor marketplace clients that want this package (and its optional MCP) as a plugin unit.
+**Plugin (Cursor)** — this package (`plugin/`), including optional architecture MCP:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/scripts/skills/installPlugin.sh | bash
+```
+
+From a checkout: `pnpm skills:plugin-install` or `./scripts/skills/installPlugin.sh`. Installs to `~/.cursor/plugins/local/tanstack-promptable-fullstack`, then **Developer: Reload Window**.
 
 ## Skills included
 
@@ -29,7 +35,7 @@ That path is the simplest cross-harness install. The sections below are for Agen
 
 With the full set installed you do **not** need per-skill companion installs.
 
-## Install as a Cursor / Agent Plugins package
+## Other Cursor / Agent Plugins install paths
 
 ### Team / repo marketplace
 
@@ -39,13 +45,15 @@ With the full set installed you do **not** need per-skill companion installs.
 
 ### Local development / smoke
 
+Prefer `pnpm skills:plugin-install` (or the curl one-liner above). Manual equivalent:
+
 ```bash
 mkdir -p ~/.cursor/plugins/local
 rm -rf ~/.cursor/plugins/local/tanstack-promptable-fullstack
 cp -R plugin ~/.cursor/plugins/local/tanstack-promptable-fullstack
 ```
 
-Then **Developer: Reload Window** and open Customize. From this repo you can also run the automated smoke (no UI required):
+Then **Developer: Reload Window** and open Customize. Packaging smoke (no UI required):
 
 ```bash
 pnpm skills:plugin-smoke

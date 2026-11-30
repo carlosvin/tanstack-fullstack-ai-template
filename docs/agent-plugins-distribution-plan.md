@@ -144,8 +144,8 @@ See `plugin/plugin.json`. Name: `tanstack-promptable-fullstack`. Keep `plugin/pl
 
 Consumer docs live in [`plugin/README.md`](../plugin/README.md) and the root README. Summary:
 
-- **Unified (any harness):** `npx skills add carlosvin/tanstack-fullstack-ai-template` (optional `-a` / `--all`).
-- **Optional plugin unit:** Agent Plugin `tanstack-promptable-fullstack` (Cursor marketplace import of this repo, or `~/.cursor/plugins/local/…`) — same skills + optional MCP.
+- **Skills (any harness):** `npx skills add carlosvin/tanstack-fullstack-ai-template` (optional `-a` / `--all`).
+- **Plugin (Cursor):** `curl -fsSL https://raw.githubusercontent.com/…/main/scripts/skills/installPlugin.sh | bash` or `pnpm skills:plugin-install` — Agent Plugin `tanstack-promptable-fullstack` → `~/.cursor/plugins/local/…` (marketplace import still available).
 - **This repo:** no install — use `.agents/skills/` as today.
 
 ---

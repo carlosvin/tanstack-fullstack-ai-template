@@ -80,9 +80,15 @@ Each `SKILL.md` includes a **Companion skills (install if missing)** section wit
 gh skill install carlosvin/tanstack-fullstack-ai-template
 ```
 
-### Optional: Cursor / Agent Plugins package
+### Plugin (Cursor): one-liner
 
-Same six skills as marketplace/local plugin `tanstack-promptable-fullstack` (plus optional architecture MCP): **[plugin/README.md](../plugin/README.md)**. Verify packaging without a Cursor UI: `pnpm skills:plugin-smoke`.
+Same six skills plus optional architecture MCP:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/scripts/skills/installPlugin.sh | bash
+```
+
+From a checkout: `pnpm skills:plugin-install`. Details: **[plugin/README.md](../plugin/README.md)**. Packaging smoke: `pnpm skills:plugin-smoke`.
 
 Using **this repo as-is:** agents that read `.agents/skills/` (Cursor, Codex, Windsurf, and other agentskills.io clients) already see the skills — no extra step.
 

@@ -60,15 +60,25 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000). Docker: `docker build -t my-app . && docker run --rm -p 3000:3000 my-app`.
 
-## Install agent skills (any harness)
+## Install agent skills / plugin
 
-One command installs **all six** companion skills into your coding agent(s) — Cursor, Claude Code, Codex, Windsurf, and other [Agent Skills](https://agentskills.io) clients:
+Two install commands — pick by what you need:
+
+**Skills (any harness)** — Cursor, Claude Code, Codex, Windsurf, and other [Agent Skills](https://agentskills.io) clients:
 
 ```bash
 npx skills add carlosvin/tanstack-fullstack-ai-template
 ```
 
-The CLI detects installed agents (or prompts you). Pin harnesses with `-a` / `--agent`:
+**Plugin (Cursor)** — same six skills plus optional architecture MCP (`tanstack-promptable-fullstack`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/scripts/skills/installPlugin.sh | bash
+```
+
+From a checkout of this repo: `pnpm skills:plugin-install` (copies `plugin/` → `~/.cursor/plugins/local/tanstack-promptable-fullstack`). Then **Developer: Reload Window**.
+
+Pin skill harnesses with `-a` / `--agent`:
 
 ```bash
 npx skills add carlosvin/tanstack-fullstack-ai-template -a cursor -a claude-code
@@ -76,9 +86,7 @@ npx skills add carlosvin/tanstack-fullstack-ai-template -a cursor -a claude-code
 npx skills add carlosvin/tanstack-fullstack-ai-template --all
 ```
 
-Source of truth: `.agents/skills/*/SKILL.md`. Using **this repo as the app** needs no install — agents that scan `.agents/skills/` already see them.
-
-**Optional — Cursor / Agent Plugins package:** same skills as plugin `tanstack-promptable-fullstack` (plus optional architecture MCP). Marketplace or local copy: **[plugin/README.md](./plugin/README.md)**.
+Source of truth: `.agents/skills/*/SKILL.md`. Using **this repo as the app** needs no install — agents that scan `.agents/skills/` already see them. Marketplace / more plugin detail: **[plugin/README.md](./plugin/README.md)**.
 
 Per-skill roles and selective `--skill` installs: **[skills/README.md](./skills/README.md)**. Ops handbook: **[AGENTS.md](./AGENTS.md)**. Architecture contract: the `tanstack-promptable-fullstack-app-template` skill.
 
@@ -329,8 +337,9 @@ pnpm test          # Unit tests (Vitest)
 pnpm test:e2e      # E2E tests (Playwright, seed data)
 pnpm lint          # Biome + typecheck + skill checks
 pnpm format        # Auto-format (Biome)
-pnpm skills:check  # Companion reciprocity + install commands
-pnpm skills:waza   # Waza skill readiness + mock evals
+pnpm skills:check          # Companion reciprocity + install commands
+pnpm skills:plugin-install # Install Cursor Agent Plugin locally
+pnpm skills:waza           # Waza skill readiness + mock evals
 ```
 
 ## Using This Template
