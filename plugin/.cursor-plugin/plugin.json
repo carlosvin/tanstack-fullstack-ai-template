@@ -1,0 +1,16 @@
+{
+	"name": "tanstack-promptable-fullstack",
+	"version": "0.3.0",
+	"description": "Architecture contract and companion skills for TanStack Start AI-promptable apps (schemas, repositories, loaders, prompt UX, agentic shell).",
+	"author": {
+		"name": "Carlos Martin-Sanchez",
+		"url": "https://github.com/carlosvin"
+	},
+	"homepage": "https://github.com/carlosvin/tanstack-fullstack-ai-template/tree/main/plugin",
+	"repository": "https://github.com/carlosvin/tanstack-fullstack-ai-template",
+	"license": "MIT",
+	"keywords": ["tanstack", "tanstack-start", "agent-skills", "promptable", "fullstack"],
+	"logo": "assets/logo.svg",
+	"skills": "./skills",
+	"mcpServers": "./mcp.json"
+}

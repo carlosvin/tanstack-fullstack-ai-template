@@ -3,8 +3,7 @@
 	"mcpServers": {
 		"tanstack-architecture": {
 			"type": "stdio",
-			"command": "./bin/architecture-helper.mjs",
-			"cwd": "${PLUGIN_ROOT}"
+			"command": "./bin/architecture-helper.mjs"
 		}
 	}
 }

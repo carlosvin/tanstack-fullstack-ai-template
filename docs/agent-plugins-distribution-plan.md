@@ -1,6 +1,6 @@
 # Plan: Agent Plugins distribution for template skills
 
-**Status:** Phase A + B done; Phase C (install smoke / marketplace) remaining  
+**Status:** Phase A + B + C done  
 **Spec:** [Agent Plugins 1.0.0](https://agent-plugins.org/specification)  
 **Skill format (unchanged):** [Agent Skills](https://agentskills.io) `SKILL.md`  
 **Goal:** Ship all six companion skills as **one** portable plugin, document install/use, and add optional abilities (scripts + MCP) without inventing a second skill format — **without breaking existing skill installs**.
@@ -65,7 +65,7 @@ That stays supported. The plugin adds:
 .agents/skills/                              # SOURCE OF TRUTH (do not delete / do not symlink away)
 ├── tanstack-promptable-fullstack-app-template/
 │   ├── SKILL.md
-│   └── references/tri-modal-ux.md
+│   └── references/
 ├── observability-and-env/
 ├── reference-tech-stack/
 ├── repository-architecture/
@@ -73,9 +73,14 @@ That stays supported. The plugin adds:
 └── agentic-ux/
 
 plugin/                                      # Agent Plugin root (distributable unit)
-├── plugin.json
+├── plugin.json                              # Agent Plugins 1.0.0
+├── .cursor-plugin/plugin.json               # Cursor dual manifest
+├── assets/logo.svg
 ├── README.md
+├── CHANGELOG.md
 ├── LICENSE
+├── mcp.json
+├── bin/architecture-helper.mjs
 └── skills/                                  # Mirrored trees (no outbound symlinks)
     └── <same six skill ids>/
 
@@ -84,18 +89,19 @@ plugin/                                      # Agent Plugin root (distributable 
 
 scripts/skills/
 ├── syncPluginSkills.mjs                     # .agents/skills → plugin/skills
-└── validatePlugin.mjs                       # schema + mirror + real .agents/skills dir
+├── validatePlugin.mjs                       # schema + mirror + real .agents/skills dir
+└── smokePluginInstall.mjs                   # local install stage + MCP smoke
 ```
 
 ### Manifest
 
-See `plugin/plugin.json`. Name: `tanstack-promptable-fullstack`. Version tracks the bundle (align with app/`package.json` or bump when any skill contract / plugin packaging changes).
+See `plugin/plugin.json`. Name: `tanstack-promptable-fullstack`. Keep `plugin/plugin.json`, `plugin/.cursor-plugin/plugin.json`, and `.cursor-plugin/marketplace.json` versions aligned (`pnpm skills:plugin-check`).
 
 ---
 
 ## 4. Phased implementation
 
-### Phase A — Package + docs (compat-first) — **this PR**
+### Phase A — Package + docs (compat-first) — **done**
 
 | Step | Work | Status |
 |------|------|--------|
@@ -108,9 +114,9 @@ See `plugin/plugin.json`. Name: `tanstack-promptable-fullstack`. Version tracks 
 | A7 | CI runs `skills:plugin-check` | Done |
 | A8 | Keep companion `npx skills` commands unchanged (compat) | Done |
 
-**Explicitly deferred:** rewriting companion headings to “load when relevant” in a way that drops install commands — that would break `skills:check` and selective-install docs. Optional later once plugin is the default install path.
+**Explicitly deferred:** rewriting companion headings to drop install commands — that would break `skills:check`. Softened to plugin-first wording while keeping command strings.
 
-### Phase B — Ability upgrades
+### Phase B — Ability upgrades — **done**
 
 | Step | Work | Status |
 |------|------|--------|
@@ -121,9 +127,16 @@ See `plugin/plugin.json`. Name: `tanstack-promptable-fullstack`. Version tracks 
 
 **Do not** bundle app `/api/mcp`. Skill scripts sync into the plugin mirror like any other skill files.
 
-### Phase C — Distribution
+### Phase C — Distribution — **done**
 
-Local plugin load, team marketplace smoke, optional public marketplace submit, README announce plugin-first while keeping `npx skills`.
+| Step | Work | Status |
+|------|------|--------|
+| C1 | Local install smoke (`pnpm skills:plugin-smoke`) + unit test | Done |
+| C2 | Cursor dual manifest + logo + marketplace version alignment | Done |
+| C3 | Plugin-first README / AGENTS / skills docs; `npx skills` fallback | Done |
+| C4 | MCP omit `cwd` (plugin-root default; Cursor `${PLUGIN_ROOT}` gap) | Done |
+| C5 | Author DX `pnpm skills:prepare`; `plugin/CHANGELOG.md` | Done |
+| C6 | Public marketplace submit | Manual — [cursor.com/marketplace/publish](https://cursor.com/marketplace/publish) after merge (docs checklist in `plugin/README.md`) |
 
 ---
 
@@ -131,7 +144,7 @@ Local plugin load, team marketplace smoke, optional public marketplace submit, R
 
 Consumer docs live in [`plugin/README.md`](../plugin/README.md). Summary:
 
-- **Primary (new):** install Agent Plugin `tanstack-promptable-fullstack` (Cursor marketplace import of this repo, or point any Agent Plugins client at `plugin/`).
+- **Primary:** install Agent Plugin `tanstack-promptable-fullstack` (Cursor marketplace import of this repo, or `~/.cursor/plugins/local/…`).
 - **Fallback (unchanged):** `npx skills add carlosvin/tanstack-fullstack-ai-template`.
 - **This repo:** no install — use `.agents/skills/` as today.
 
@@ -143,16 +156,18 @@ Consumer docs live in [`plugin/README.md`](../plugin/README.md). Summary:
 |---------|------|
 | `pnpm skills:check` | Companion reciprocity + `npx skills` install command strings |
 | `pnpm skills:sync-plugin` | Copy `.agents/skills` → `plugin/skills` |
-| `pnpm skills:plugin-check` | Agent Plugins manifest + mirror integrity + `.agents/skills` is a real directory |
+| `pnpm skills:plugin-check` | Agent Plugins manifest + mirror integrity + version alignment |
+| `pnpm skills:prepare` | sync + check + plugin-check |
+| `pnpm skills:plugin-smoke` | Local Cursor-style stage + MCP round-trip |
 | `pnpm skills:waza` | Unchanged; still reads `.agents/skills` |
-| `pnpm test:skills` | Includes `validatePlugin.test.ts` |
+| `pnpm test:skills` | Includes `validatePlugin` + `smokePluginInstall` tests |
 
 Author workflow after editing a skill:
 
 ```bash
 # edit .agents/skills/<id>/SKILL.md
-pnpm skills:sync-plugin
-pnpm skills:check && pnpm skills:plugin-check
+pnpm skills:prepare
+pnpm skills:plugin-smoke
 ```
 
 ---
@@ -165,6 +180,7 @@ pnpm skills:check && pnpm skills:plugin-check
 | Someone “simplifies” by symlinking `.agents/skills` → plugin | `assertAgentsSkillsIsRealDirectory` fails CI |
 | Someone symlinks `plugin/skills` → `.agents` | Plugin containment + validatePlugin rejects skill-tree symlinks |
 | Dual docs drift | Plugin README is consumer install; skills/README links here |
+| Cursor `${PLUGIN_ROOT}` gap | Omit MCP `cwd`; relative `./bin` command; documented in plugin README |
 
 ---
 
@@ -177,14 +193,15 @@ pnpm skills:check && pnpm skills:plugin-check
 - [x] `pnpm test:skill-evals` green locally; `pnpm skills:waza` when Waza CLI available / CI
 - [x] Consumer docs describe plugin + unchanged `npx skills` fallback
 - [x] (Phase B) Runnable helpers + optional MCP beyond prose
-- [ ] (Phase C) One verified Cursor install path
+- [x] (Phase C) One verified install path (`pnpm skills:plugin-smoke` + documented Cursor local/marketplace steps)
+- [ ] (Optional ops) Public Cursor marketplace listing after human submit
 
 ---
 
 ## 9. PR sequence
 
-1. **This PR** — Phase A + B (compat-first packaging, scripts, MCP, references trim).
-2. Phase C — marketplace verification + announce (separate follow-up OK).
+1. **This PR** — Phase A + B + C (packaging, abilities, install smoke, plugin-first docs).
+2. Optional follow-up — public marketplace listing once maintainers submit at cursor.com/marketplace/publish.
 
 ---
 
@@ -194,3 +211,4 @@ pnpm skills:check && pnpm skills:plugin-check
 - Merging six skills into one `SKILL.md`
 - Breaking or relocating away from `.agents/skills` as the CLI/raw URL source
 - Bundling Netlify app `/api/mcp` into the coding plugin
+- Automated public marketplace submission (requires human review at Cursor)

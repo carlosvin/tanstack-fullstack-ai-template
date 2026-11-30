@@ -123,12 +123,42 @@ export async function validatePluginManifest(rootDir = defaultRootDir) {
 		if (!validateMcp(mcpConfig)) {
 			throw new Error(`plugin/mcp.json failed Agent Plugins schema: ${formatAjvErrors(validateMcp)}`)
 		}
-		const helperCommand = mcpConfig.mcpServers?.['tanstack-architecture']?.command
+		const architectureServer = mcpConfig.mcpServers?.['tanstack-architecture']
+		const helperCommand = architectureServer?.command
 		if (helperCommand === './bin/architecture-helper.mjs') {
 			const helperPath = path.join(pluginDir, 'bin', 'architecture-helper.mjs')
 			if (!(await pathExists(helperPath))) {
 				throw new Error('plugin/mcp.json references ./bin/architecture-helper.mjs but the file is missing')
 			}
+		}
+		if (architectureServer?.cwd !== undefined) {
+			throw new Error(
+				'plugin/mcp.json tanstack-architecture must omit cwd (Agent Plugins clients default cwd to the plugin root; Cursor expands CURSOR_PLUGIN_ROOT only, not PLUGIN_ROOT)',
+			)
+		}
+	}
+
+	const cursorManifestPath = path.join(pluginDir, '.cursor-plugin', 'plugin.json')
+	if (await pathExists(cursorManifestPath)) {
+		const cursorManifest = JSON.parse(await fs.readFile(cursorManifestPath, 'utf8'))
+		if (cursorManifest.name !== manifest.name) {
+			throw new Error('plugin/.cursor-plugin/plugin.json name must match plugin/plugin.json')
+		}
+		if (cursorManifest.version !== manifest.version) {
+			throw new Error(
+				`Version drift: plugin/plugin.json=${manifest.version} vs plugin/.cursor-plugin/plugin.json=${cursorManifest.version}`,
+			)
+		}
+	}
+
+	const marketplacePath = path.join(rootDir, '.cursor-plugin', 'marketplace.json')
+	if (await pathExists(marketplacePath)) {
+		const marketplace = JSON.parse(await fs.readFile(marketplacePath, 'utf8'))
+		const entry = (marketplace.plugins ?? []).find((plugin) => plugin.name === manifest.name)
+		if (entry?.version && entry.version !== manifest.version) {
+			throw new Error(
+				`Version drift: plugin/plugin.json=${manifest.version} vs .cursor-plugin/marketplace.json=${entry.version}`,
+			)
 		}
 	}
 

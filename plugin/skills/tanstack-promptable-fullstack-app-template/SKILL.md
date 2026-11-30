@@ -21,13 +21,13 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "1.38.1"
+  version: "1.39.0"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
 ## Companion skills (install if missing)
 
-This template publishes **multiple** skills. If only **this** skill is installed, add companions **before** related work:
+Prefer the Agent Plugin `tanstack-promptable-fullstack` (all companions at once — see `plugin/README.md`). If only **this** skill is installed via `npx skills`, add companions **before** related work:
 
 - **`observability-and-env`** (companion) — Logging, error-tracking bootstrap, env schemas, webEnvMiddleware, and shellSession setup. Install when work touches observability, process.env, or browser runtime config.
   ```bash

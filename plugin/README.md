@@ -17,13 +17,33 @@ Skill bodies are the same contracts authored under `.agents/skills/` in this rep
 
 With the plugin installed you do **not** need per-skill companion installs.
 
-## Install (Cursor)
+## Install (Cursor) — preferred
 
-1. **Team marketplace:** Dashboard → Plugins & MCPs → Add Marketplace → Import from Repo → `https://github.com/carlosvin/tanstack-fullstack-ai-template`.
-2. **Customize** → find **tanstack-promptable-fullstack** → **Install** (project or user scope).
-3. Confirm six skills appear from this plugin.
+### Team / repo marketplace
 
-**Local test:** copy or clone this `plugin/` directory into your client’s local plugins folder so `plugin.json` is at that package root.
+1. Dashboard → Plugins & MCPs → Add Marketplace → Import from Repo → `https://github.com/carlosvin/tanstack-fullstack-ai-template`.
+2. Customize → find **tanstack-promptable-fullstack** → Install (project or user scope).
+3. Confirm six skills appear from this plugin (optional MCP: `tanstack-architecture`).
+
+### Local development / smoke
+
+```bash
+mkdir -p ~/.cursor/plugins/local
+rm -rf ~/.cursor/plugins/local/tanstack-promptable-fullstack
+cp -R plugin ~/.cursor/plugins/local/tanstack-promptable-fullstack
+```
+
+Then **Developer: Reload Window** and open Customize. From this repo you can also run the automated smoke (no UI required):
+
+```bash
+pnpm skills:plugin-smoke
+```
+
+That stages a temp local tree, checks dual manifests + marketplace version alignment, and round-trips the MCP helper with `cwd` = plugin root.
+
+### Public marketplace
+
+Optional listing: submit the repo at [cursor.com/marketplace/publish](https://cursor.com/marketplace/publish) after local smoke. Checklist: root `plugin/plugin.json` (Agent Plugins) + `plugin/.cursor-plugin/plugin.json` (Cursor dual), six skills, README, logo `plugin/assets/logo.svg`, marketplace entry `.cursor-plugin/marketplace.json`.
 
 ## Install (other Agent Plugins clients)
 
@@ -60,16 +80,19 @@ node skills/tanstack-promptable-fullstack-app-template/scripts/print-architectur
 node skills/tanstack-promptable-fullstack-app-template/scripts/check-companion-presence.mjs
 ```
 
-Optional MCP server (declared in `mcp.json`): `tanstack-architecture` via `./bin/architecture-helper.mjs` with tools `list_published_skills`, `architecture_checklist`, and `companion_presence`. Clients that do not load MCP still get all skills.
+Optional MCP server (declared in `mcp.json`): `tanstack-architecture` via `./bin/architecture-helper.mjs` with tools `list_published_skills`, `architecture_checklist`, and `companion_presence`.
+
+`cwd` is omitted on purpose — Agent Plugins clients must default the subprocess working directory to the plugin root. Cursor does not expand `${PLUGIN_ROOT}`; a relative `./bin/…` command with default cwd stays portable. Clients that do not load MCP still get all skills.
 
 ## Authors
 
-Edit `.agents/skills/<id>/SKILL.md`, then sync the plugin mirror:
+Edit `.agents/skills/<id>/SKILL.md`, then:
 
 ```bash
-pnpm skills:sync-plugin
-pnpm skills:check
-pnpm skills:plugin-check
+pnpm skills:prepare   # sync + skills:check + skills:plugin-check
+pnpm skills:plugin-smoke
 ```
+
+Version the plugin in `plugin/plugin.json`, `plugin/.cursor-plugin/plugin.json`, and `.cursor-plugin/marketplace.json` together (CI fails on drift). See `plugin/CHANGELOG.md`.
 
 Full distribution plan: [docs/agent-plugins-distribution-plan.md](../docs/agent-plugins-distribution-plan.md).

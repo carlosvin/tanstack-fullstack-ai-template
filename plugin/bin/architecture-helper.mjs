@@ -86,7 +86,7 @@ async function handleRequest(message) {
 			result: {
 				protocolVersion: params?.protocolVersion ?? '2024-11-05',
 				capabilities: { tools: {} },
-				serverInfo: { name: 'tanstack-architecture-helper', version: '0.2.0' },
+				serverInfo: { name: 'tanstack-architecture-helper', version: '0.3.0' },
 			},
 		}
 	}
