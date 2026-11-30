@@ -14,13 +14,14 @@ export async function confirmMantineDelete(page: Page) {
 }
 
 /**
- * Fire a single DOM click on the element. Prefer this for Mantine Menu targets,
- * the mobile AppShell burger, and the theme ActionIcon: Playwright's
- * `locator.click()` / `touchscreen.tap()` on `hasTouch` devices can synthesize
- * touch+click and toggle those widgets open then closed (or flip theme twice).
+ * Activate a header control with a real input sequence.
+ * Touch contexts (`hasTouch`, e.g. iPhone projects) use `locator.tap()` so the
+ * touch/outside-click path under test is exercised; desktop uses `locator.click()`.
  */
 export async function tapOrClick(_page: Page, locator: Locator) {
-	await locator.evaluate((el: HTMLElement) => {
-		el.click()
-	})
+	try {
+		await locator.tap()
+	} catch {
+		await locator.click()
+	}
 }

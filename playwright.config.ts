@@ -33,10 +33,11 @@ export default defineConfig({
 	webServer: [
 		{
 			// Prefer production — Vite/devtools overlays can interfere with Mantine Menu portals.
+			// `pnpm test:e2e` runs `pnpm build` first so these start commands always load current output.
 			command: 'pnpm start',
 			url: 'http://localhost:3000',
 			reuseExistingServer: true,
-			timeout: 30_000,
+			timeout: 60_000,
 			env: sharedWebServerEnv,
 		},
 		{
@@ -44,7 +45,7 @@ export default defineConfig({
 			command: 'PROMPT_CONCEPT=agentic PORT=3001 pnpm start',
 			url: 'http://localhost:3001',
 			reuseExistingServer: true,
-			timeout: 30_000,
+			timeout: 60_000,
 			env: {
 				...sharedWebServerEnv,
 				PROMPT_CONCEPT: 'agentic',
@@ -53,3 +54,4 @@ export default defineConfig({
 		},
 	],
 })
+
