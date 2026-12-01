@@ -16,7 +16,6 @@
 
 set -euo pipefail
 
-DEFAULT_REPO="carlosvin/tanstack-fullstack-ai-template"
 DEFAULT_REF="main"
 
 REPO_OVERRIDDEN=0
@@ -28,7 +27,7 @@ if [[ -n "${PLUGIN_INSTALL_REF:-}" ]]; then
 	REF_OVERRIDDEN=1
 fi
 
-REPO="${PLUGIN_INSTALL_REPO:-${DEFAULT_REPO}}"
+REPO="${PLUGIN_INSTALL_REPO:-carlosvin/tanstack-fullstack-ai-template}"
 REF="${PLUGIN_INSTALL_REF:-${DEFAULT_REF}}"
 PLUGIN_NAME="tanstack-promptable-fullstack"
 MARKETPLACE_NAME="tanstack-fullstack-marketplace"
@@ -50,6 +49,7 @@ fi
 
 STAGING_DIR=""
 PLUGIN_SOURCE=""
+PLUGIN_VERSION=""
 SOURCE_RESOLVED=0
 INSTALLED_COUNT=0
 FAILED=0
@@ -160,29 +160,18 @@ parse_args() {
 	done
 }
 
-require_home_for_default_targets() {
+resolve_stage_target() {
+	local override="$1"
+	local default_rel="$2"
+	if [[ -n "${override}" ]]; then
+		printf '%s\n' "${override}"
+		return 0
+	fi
 	if [[ -z "${HOME:-}" ]]; then
 		echo "Error: HOME is not set; set HOME or PLUGIN_INSTALL_DIR / PLUGIN_INSTALL_AGENTS_DIR." >&2
 		exit 1
 	fi
-}
-
-get_cursor_target() {
-	if [[ -n "${PLUGIN_INSTALL_DIR:-}" ]]; then
-		printf '%s\n' "${PLUGIN_INSTALL_DIR}"
-		return 0
-	fi
-	require_home_for_default_targets
-	printf '%s\n' "${HOME}/.cursor/plugins/local/${PLUGIN_NAME}"
-}
-
-get_opencode_target() {
-	if [[ -n "${PLUGIN_INSTALL_AGENTS_DIR:-}" ]]; then
-		printf '%s\n' "${PLUGIN_INSTALL_AGENTS_DIR}"
-		return 0
-	fi
-	require_home_for_default_targets
-	printf '%s\n' "${HOME}/.agents/plugins/${PLUGIN_NAME}"
+	printf '%s\n' "${HOME}/${default_rel}/${PLUGIN_NAME}"
 }
 
 validate_stage_target() {
@@ -248,59 +237,6 @@ copy_plugin_tree() {
 	mv "${tmp_dest}" "${dest}"
 }
 
-resolve_git_remote_url() {
-	case "${REPO}" in
-		https://* | http://* | ssh://* | file://* | git@* | /*)
-			printf '%s\n' "${REPO}"
-			;;
-		*)
-			printf 'https://github.com/%s.git\n' "${REPO}"
-			;;
-	esac
-}
-
-resolve_plugin_source() {
-	if [[ "${SOURCE_RESOLVED}" -eq 1 ]]; then
-		return 0
-	fi
-
-	local can_use_local=0
-	if [[ -n "${LOCAL_PLUGIN_DIR}" && -f "${LOCAL_PLUGIN_DIR}/plugin.json" ]]; then
-		if [[ "${FORCE_CHECKOUT}" -eq 1 || ("${REPO_OVERRIDDEN}" -eq 0 && "${REF_OVERRIDDEN}" -eq 0) ]]; then
-			can_use_local=1
-		fi
-	fi
-
-	if [[ "${can_use_local}" -eq 1 ]]; then
-		PLUGIN_SOURCE="${LOCAL_PLUGIN_DIR}"
-		SOURCE_RESOLVED=1
-		return 0
-	fi
-
-	if ! have_cmd git; then
-		echo "Error: git is required to fetch ${REPO}@${REF}." >&2
-		exit 1
-	fi
-
-	local remote_url
-	remote_url="$(resolve_git_remote_url)"
-
-	STAGING_DIR="$(mktemp -d "${TMPDIR:-/tmp}/tanstack-plugin-install.XXXXXX")"
-	echo "Fetching ${REPO}@${REF} (sparse: plugin/)..." >&2
-	git clone --depth 1 --filter=blob:none --sparse "${remote_url}" "${STAGING_DIR}/repo" >&2
-	git -C "${STAGING_DIR}/repo" sparse-checkout set plugin >&2
-	git -C "${STAGING_DIR}/repo" fetch --depth 1 origin "${REF}" >&2
-	git -C "${STAGING_DIR}/repo" checkout --detach FETCH_HEAD >&2
-
-	if [[ ! -f "${STAGING_DIR}/repo/plugin/plugin.json" ]]; then
-		echo "Error: plugin/plugin.json missing after sparse clone of ${REPO}@${REF}." >&2
-		exit 1
-	fi
-
-	PLUGIN_SOURCE="${STAGING_DIR}/repo/plugin"
-	SOURCE_RESOLVED=1
-}
-
 read_plugin_version() {
 	local plugin_json="$1"
 	if have_cmd node; then
@@ -312,85 +248,84 @@ read_plugin_version() {
 	printf '%s' "${v:-unknown}"
 }
 
-reject_custom_ref_for_cli() {
-	local harness="$1"
-	if [[ "${REF_OVERRIDDEN}" -eq 1 && "${REF}" != "${DEFAULT_REF}" ]]; then
-		echo "Error: ${harness} marketplace CLI does not support PLUGIN_INSTALL_REF='${REF}' (only default branch '${DEFAULT_REF}')." >&2
-		return 1
+resolve_plugin_source() {
+	if [[ "${SOURCE_RESOLVED}" -eq 1 ]]; then
+		return 0
 	fi
-	return 0
+
+	if [[ -n "${LOCAL_PLUGIN_DIR}" && -f "${LOCAL_PLUGIN_DIR}/plugin.json" ]] &&
+		[[ "${FORCE_CHECKOUT}" -eq 1 || ("${REPO_OVERRIDDEN}" -eq 0 && "${REF_OVERRIDDEN}" -eq 0) ]]; then
+		PLUGIN_SOURCE="${LOCAL_PLUGIN_DIR}"
+		PLUGIN_VERSION="$(read_plugin_version "${PLUGIN_SOURCE}/plugin.json")"
+		SOURCE_RESOLVED=1
+		return 0
+	fi
+
+	if ! have_cmd git; then
+		echo "Error: git is required to fetch ${REPO}@${REF}." >&2
+		exit 1
+	fi
+
+	local remote_url
+	case "${REPO}" in
+		https://* | http://* | ssh://* | file://* | git@* | /*)
+			remote_url="${REPO}"
+			;;
+		*)
+			remote_url="https://github.com/${REPO}.git"
+			;;
+	esac
+
+	STAGING_DIR="$(mktemp -d "${TMPDIR:-/tmp}/tanstack-plugin-install.XXXXXX")"
+	echo "Fetching ${REPO}@${REF} (sparse: plugin/)..." >&2
+	git init -q "${STAGING_DIR}/repo" >&2
+	git -C "${STAGING_DIR}/repo" remote add origin "${remote_url}" >&2
+	git -C "${STAGING_DIR}/repo" sparse-checkout set plugin >&2
+	git -C "${STAGING_DIR}/repo" fetch --depth 1 --filter=blob:none origin "${REF}" >&2
+	git -C "${STAGING_DIR}/repo" checkout -q --detach FETCH_HEAD >&2
+
+	if [[ ! -f "${STAGING_DIR}/repo/plugin/plugin.json" ]]; then
+		echo "Error: plugin/plugin.json missing after sparse fetch of ${REPO}@${REF}." >&2
+		exit 1
+	fi
+
+	PLUGIN_SOURCE="${STAGING_DIR}/repo/plugin"
+	PLUGIN_VERSION="$(read_plugin_version "${PLUGIN_SOURCE}/plugin.json")"
+	SOURCE_RESOLVED=1
 }
 
-install_claude() {
-	local explicit="$1"
-	if ! have_cmd claude; then
+run_cli_harness() {
+	local cmd="$1" label="$2" explicit="$3" skip_note="$4"
+	shift 4
+	if ! have_cmd "${cmd}"; then
 		if [[ "${explicit}" -eq 1 ]]; then
-			echo "Error: claude CLI not found on PATH." >&2
+			echo "Error: ${cmd} CLI not found on PATH." >&2
 			FAILED=1
 		else
-			echo "Skipping Claude Code (claude CLI not on PATH)."
+			echo "Skipping ${label} (${cmd} CLI not on PATH).${skip_note}"
 		fi
 		return 0
 	fi
-	if ! reject_custom_ref_for_cli "claude"; then
+	if [[ "${REF}" != "${DEFAULT_REF}" ]]; then
+		echo "Error: ${cmd} marketplace CLI does not support PLUGIN_INSTALL_REF='${REF}' (only default branch '${DEFAULT_REF}')." >&2
 		FAILED=1
 		return 0
 	fi
-	echo "Installing via Claude Code plugin CLI..."
-	if claude plugin install "${PLUGIN_NAME}" --marketplace "${REPO}"; then
+	echo "Installing via ${label} plugin CLI..."
+	if "$@"; then
 		INSTALLED_COUNT=$((INSTALLED_COUNT + 1))
 	else
-		echo "Error: Claude Code plugin install failed." >&2
+		echo "Error: ${label} plugin install failed." >&2
 		FAILED=1
 	fi
 }
 
-install_codex() {
-	local explicit="$1"
-	if ! have_cmd codex; then
-		if [[ "${explicit}" -eq 1 ]]; then
-			echo "Error: codex CLI not found on PATH." >&2
-			FAILED=1
-		else
-			echo "Skipping Codex (codex CLI not on PATH)."
-		fi
-		return 0
-	fi
-	if ! reject_custom_ref_for_cli "codex"; then
-		FAILED=1
-		return 0
-	fi
-	echo "Installing via Codex plugin CLI..."
-	if codex plugin marketplace add "${REPO}" && codex plugin add "${PLUGIN_NAME}@${MARKETPLACE_NAME}"; then
-		INSTALLED_COUNT=$((INSTALLED_COUNT + 1))
-	else
-		echo "Error: Codex plugin install failed." >&2
-		FAILED=1
-	fi
+install_marketplace_cli() {
+	"$1" plugin marketplace add "${REPO}" && "$1" plugin "$2" "${PLUGIN_NAME}@${MARKETPLACE_NAME}"
 }
 
-install_copilot() {
-	local explicit="$1"
-	if ! have_cmd copilot; then
-		if [[ "${explicit}" -eq 1 ]]; then
-			echo "Error: copilot CLI not found on PATH." >&2
-			FAILED=1
-		else
-			echo "Skipping Copilot CLI (copilot not on PATH). VS Code: Chat: Open Customizations → Plugins → add marketplace ${REPO}."
-		fi
-		return 0
-	fi
-	if ! reject_custom_ref_for_cli "copilot"; then
-		FAILED=1
-		return 0
-	fi
-	echo "Installing via Copilot CLI..."
-	if copilot plugin marketplace add "${REPO}" && copilot plugin install "${PLUGIN_NAME}@${MARKETPLACE_NAME}"; then
-		INSTALLED_COUNT=$((INSTALLED_COUNT + 1))
-	else
-		echo "Error: Copilot plugin install failed." >&2
-		FAILED=1
-	fi
+install_claude_cmd() {
+	claude plugin install "${PLUGIN_NAME}" --marketplace "${REPO}"
 }
 
 stage_local_plugin() {
@@ -399,9 +334,7 @@ stage_local_plugin() {
 	resolve_plugin_source
 	echo "Staging ${label} Agent Plugin '${PLUGIN_NAME}' → ${dest}"
 	copy_plugin_tree "${PLUGIN_SOURCE}" "${dest}"
-	local version
-	version="$(read_plugin_version "${dest}/plugin.json")"
-	echo "Staged ${label} plugin ${PLUGIN_NAME} (${version})."
+	echo "Staged ${label} plugin ${PLUGIN_NAME} (${PLUGIN_VERSION})."
 	INSTALLED_COUNT=$((INSTALLED_COUNT + 1))
 }
 
@@ -426,7 +359,7 @@ install_cursor_local() {
 		return 0
 	fi
 	local target
-	target="$(get_cursor_target)"
+	target="$(resolve_stage_target "${PLUGIN_INSTALL_DIR:-}" ".cursor/plugins/local")"
 	stage_local_plugin "${target}" "Cursor local"
 	echo "Reload Cursor (Developer: Reload Window), or import marketplace ${REPO} in Customize → Plugins."
 }
@@ -438,7 +371,7 @@ install_opencode_local() {
 		return 0
 	fi
 	local target
-	target="$(get_opencode_target)"
+	target="$(resolve_stage_target "${PLUGIN_INSTALL_AGENTS_DIR:-}" ".agents/plugins")"
 	stage_local_plugin "${target}" "OpenCode (~/.agents/plugins)"
 	echo "Note: stock OpenCode does not auto-load Agent Plugins marketplaces. Next step:"
 	echo "  1) Load ~/.agents/plugins via a community client (e.g. @hamzaibili/opencode-agent-plugins), or"
@@ -448,18 +381,23 @@ install_opencode_local() {
 main() {
 	parse_args "$@"
 
-	if [[ "${FILTER_SET}" -eq 1 ]]; then
-		[[ "${WANT_CLAUDE}" -eq 1 ]] && install_claude 1
-		[[ "${WANT_CODEX}" -eq 1 ]] && install_codex 1
-		[[ "${WANT_COPILOT}" -eq 1 ]] && install_copilot 1
-		[[ "${WANT_CURSOR}" -eq 1 ]] && install_cursor_local 1
-		[[ "${WANT_OPENCODE}" -eq 1 ]] && install_opencode_local 1
-	else
-		install_claude 0
-		install_codex 0
-		install_copilot 0
-		install_cursor_local 0
-		install_opencode_local 0
+	local explicit="${FILTER_SET}"
+	if [[ "${FILTER_SET}" -eq 0 || "${WANT_CLAUDE}" -eq 1 ]]; then
+		run_cli_harness claude "Claude Code" "${explicit}" "" install_claude_cmd
+	fi
+	if [[ "${FILTER_SET}" -eq 0 || "${WANT_CODEX}" -eq 1 ]]; then
+		run_cli_harness codex "Codex" "${explicit}" "" install_marketplace_cli codex add
+	fi
+	if [[ "${FILTER_SET}" -eq 0 || "${WANT_COPILOT}" -eq 1 ]]; then
+		run_cli_harness copilot "Copilot CLI" "${explicit}" \
+			" VS Code: Chat: Open Customizations → Plugins → add marketplace ${REPO}." \
+			install_marketplace_cli copilot install
+	fi
+	if [[ "${FILTER_SET}" -eq 0 || "${WANT_CURSOR}" -eq 1 ]]; then
+		install_cursor_local "${explicit}"
+	fi
+	if [[ "${FILTER_SET}" -eq 0 || "${WANT_OPENCODE}" -eq 1 ]]; then
+		install_opencode_local "${explicit}"
 	fi
 
 	if [[ "${FAILED}" -ne 0 ]]; then
