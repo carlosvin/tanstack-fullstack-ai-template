@@ -2,7 +2,12 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { createSkillEvals, type SkillEvalResult, uxChoiceViolations } from './skillEvals'
+import {
+	createSkillEvals,
+	type SkillEvalResult,
+	sentryPrivacyCollectionViolations,
+	uxChoiceViolations,
+} from './skillEvals'
 import { COMPANION_NO_AUTO_INSTALL } from './validateSkills.mjs'
 
 const createdDirs: string[] = []
@@ -442,4 +447,94 @@ Do not pick one.
 			expect(formatEvalFailure(result)).toMatch(/this repository|repo|template/i)
 		}
 	})
+
+	it('fails observability-sentry-privacy-first when genAI collection is re-enabled', async () => {
+		const rootDir = await createMinimalWorkspace({
+			'instrument.shared.mts': privacyFirstInstrument({ genAI: '{ inputs: true, outputs: true }' }),
+			'.agents/skills/observability-and-env/SKILL.md': privacyFirstObservabilitySkill(),
+		})
+		const result = await runEval(rootDir, 'observability-sentry-privacy-first')
+		expect(result.pass).toBe(false)
+		if (!result.pass) {
+			expect(formatEvalFailure(result)).toMatch(/genAI/)
+		}
+	})
+
+	it('fails observability-sentry-privacy-first when cookies, mcp, or databaseQueryData are re-enabled', async () => {
+		const cases = [
+			{ patch: { cookies: 'true' }, expect: /cookies/ },
+			{ patch: { mcp: '{ inputs: true, outputs: true }' }, expect: /mcp/ },
+			{ patch: { databaseQueryData: 'true' }, expect: /databaseQueryData/ },
+		] as const
+		for (const testCase of cases) {
+			const rootDir = await createMinimalWorkspace({
+				'instrument.shared.mts': privacyFirstInstrument(testCase.patch),
+				'.agents/skills/observability-and-env/SKILL.md': privacyFirstObservabilitySkill(),
+			})
+			const result = await runEval(rootDir, 'observability-sentry-privacy-first')
+			expect(result.pass, `expected failure for ${JSON.stringify(testCase.patch)}`).toBe(false)
+			if (!result.pass) {
+				expect(formatEvalFailure(result)).toMatch(testCase.expect)
+			}
+		}
+	})
+
+	it('sentryPrivacyCollectionViolations reports every missing opt-out', () => {
+		const violations = sentryPrivacyCollectionViolations('Sentry.init({ dataCollection: {} })', 'fixture')
+		expect(violations.join('\n')).toMatch(/userInfo/)
+		expect(violations.join('\n')).toMatch(/cookies/)
+		expect(violations.join('\n')).toMatch(/httpBodies/)
+		expect(violations.join('\n')).toMatch(/genAI/)
+		expect(violations.join('\n')).toMatch(/mcp/)
+		expect(violations.join('\n')).toMatch(/databaseQueryData/)
+	})
 })
+
+function privacyFirstDataCollection(overrides: Record<string, string> = {}) {
+	const fields = {
+		userInfo: 'false',
+		cookies: 'false',
+		httpBodies: '[]',
+		genAI: '{ inputs: false, outputs: false }',
+		mcp: '{ inputs: false, outputs: false }',
+		databaseQueryData: 'false',
+		...overrides,
+	}
+	return `dataCollection: {
+			userInfo: ${fields.userInfo},
+			cookies: ${fields.cookies},
+			httpBodies: ${fields.httpBodies},
+			genAI: ${fields.genAI},
+			mcp: ${fields.mcp},
+			databaseQueryData: ${fields.databaseQueryData},
+		}`
+}
+
+function privacyFirstInstrument(overrides: Record<string, string> = {}) {
+	return `export function initSentry() {
+	Sentry.init({
+		${privacyFirstDataCollection(overrides)},
+	})
+}
+`
+}
+
+function privacyFirstObservabilitySkill() {
+	const observability = FIXTURE_SKILLS.find((skill) => skill.id === 'observability-and-env')
+	if (!observability) {
+		throw new Error('Missing observability-and-env fixture skill')
+	}
+	return fixtureSkillMd(
+		observability,
+		`## Key invariants
+
+6. **Privacy-first error tracking** — set an explicit dataCollection opt-out.
+
+\`\`\`typescript
+Sentry.init({
+  ${privacyFirstDataCollection()},
+})
+\`\`\`
+`,
+	)
+}

@@ -225,6 +225,50 @@ export function uxChoiceViolations({
 	return violations
 }
 
+/** Required Sentry JS v11 `dataCollection` opt-outs (observability-and-env invariant #6). */
+const SENTRY_PRIVACY_OPT_OUTS: Array<{ id: string; pattern: RegExp; message: string }> = [
+	{ id: 'userInfo', pattern: /userInfo\s*:\s*false/, message: 'must set dataCollection.userInfo: false' },
+	{ id: 'cookies', pattern: /cookies\s*:\s*false/, message: 'must set dataCollection.cookies: false' },
+	{
+		id: 'httpBodies',
+		pattern: /httpBodies\s*:\s*\[\s*\]/,
+		message: 'must disable automatic HTTP body collection (httpBodies: [])',
+	},
+	{
+		id: 'genAI',
+		pattern: /genAI\s*:\s*\{\s*inputs\s*:\s*false\s*,\s*outputs\s*:\s*false\s*\}/,
+		message: 'must set dataCollection.genAI: { inputs: false, outputs: false }',
+	},
+	{
+		id: 'mcp',
+		pattern: /mcp\s*:\s*\{\s*inputs\s*:\s*false\s*,\s*outputs\s*:\s*false\s*\}/,
+		message: 'must set dataCollection.mcp: { inputs: false, outputs: false }',
+	},
+	{
+		id: 'databaseQueryData',
+		pattern: /databaseQueryData\s*:\s*false/,
+		message: 'must set dataCollection.databaseQueryData: false',
+	},
+]
+
+/** Violations of the privacy-first Sentry `dataCollection` contract in one source blob. */
+export function sentryPrivacyCollectionViolations(source: string, label: string): string[] {
+	const violations: string[] = []
+	if (/sendDefaultPii\s*:\s*true/.test(source) && label.includes('instrument.shared')) {
+		violations.push(`${label} must not set sendDefaultPii: true`)
+	}
+	if (!/dataCollection\s*:/.test(source)) {
+		violations.push(`${label} must set an explicit dataCollection block`)
+		return violations
+	}
+	for (const optOut of SENTRY_PRIVACY_OPT_OUTS) {
+		if (!optOut.pattern.test(source)) {
+			violations.push(`${label} ${optOut.message}`)
+		}
+	}
+	return violations
+}
+
 export function createSkillEvals(rootDir = defaultRootDir): SkillEval[] {
 	return [
 		{
@@ -303,23 +347,10 @@ export function createSkillEvals(rootDir = defaultRootDir): SkillEval[] {
 			async run() {
 				const instrument = await readText(path.join(rootDir, 'instrument.shared.mts'))
 				const skill = await readText(path.join(rootDir, '.agents/skills/observability-and-env/SKILL.md'))
-				const violations: string[] = []
-				// Only the runnable init may not enable PII; skill prose may say "do not set sendDefaultPii: true".
-				if (/sendDefaultPii\s*:\s*true/.test(instrument)) {
-					violations.push('instrument.shared.mts must not set sendDefaultPii: true')
-				}
-				if (!/dataCollection\s*:/.test(instrument) || !/userInfo\s*:\s*false/.test(instrument)) {
-					violations.push('instrument.shared.mts must set dataCollection.userInfo: false')
-				}
-				if (!/httpBodies\s*:\s*\[\s*\]/.test(instrument)) {
-					violations.push('instrument.shared.mts must disable automatic HTTP body collection (httpBodies: [])')
-				}
-				if (!/dataCollection\s*:/.test(skill) || !/userInfo\s*:\s*false/.test(skill)) {
-					violations.push('observability-and-env skill must document dataCollection.userInfo: false')
-				}
-				if (!/httpBodies\s*:\s*\[\s*\]/.test(skill)) {
-					violations.push('observability-and-env skill must document httpBodies: []')
-				}
+				const violations = [
+					...sentryPrivacyCollectionViolations(instrument, 'instrument.shared.mts'),
+					...sentryPrivacyCollectionViolations(skill, 'observability-and-env skill'),
+				]
 				if (!/Privacy-first error tracking/i.test(skill)) {
 					violations.push('observability-and-env skill must keep the Privacy-first error tracking invariant')
 				}
