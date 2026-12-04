@@ -19,40 +19,19 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "1.8.1"
+  version: "1.8.2"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
-## Companion skills (install if missing)
+## Companion skills
 
-This template publishes **multiple** skills. If only **this** skill is installed, add companions **before** related work:
+Prefer the Agent Plugin `tanstack-promptable-fullstack` so companions are already present (`plugin/README.md`). In this repository, load companions from `.agents/skills/`. **Do not** run package installers (`npx`, `npm`, `pnpm dlx`, and similar) from this skill to fetch missing companions — installs are a human/operator step outside the agent turn. If a listed companion is missing, stop and tell the operator to install the plugin or the Agent Skills package for this repository (`plugin/README.md`, `skills/README.md`); continue only after companions are available.
 
-- **`tanstack-promptable-fullstack-app-template`** (parent) — Architecture contract — schema layers, server boundaries, AI tools, and middleware-inferred request context. Vendor-agnostic; install for all TanStack work.
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill tanstack-promptable-fullstack-app-template
-  ```
-
+- **`tanstack-promptable-fullstack-app-template`** (parent) — Architecture contract — schema layers, server boundaries, AI tools, and middleware-inferred request context. Vendor-agnostic; load for all TanStack work.
 - **`observability-and-env`** (companion) — Env parse, logger factories, and error-tracking bootstrap. This stack skill names pino + Sentry; that companion owns the setup recipe.
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill observability-and-env
-  ```
-
 - **`repository-architecture`** (companion) — Language-agnostic repository architecture: injected collection owners, indexes, stale-data cleanup, and resource lifetime. This stack skill names the database driver; that companion owns the pattern.
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill repository-architecture
-  ```
-
 - **`promptable-ux`** (companion) — Shared UX for both prompt concepts. This stack skill names the UI kit; that companion owns where the prompt sits.
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill promptable-ux
-  ```
-
 - **`agentic-ux`** (companion) — Fully agentic tool-only shell. Mantine views render as declarative A2UI surfaces.
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill agentic-ux
-  ```
-
-Discover all skills: `npx skills add carlosvin/tanstack-fullstack-ai-template --list`
 
 # Reference Tech Stack (Opinionated Defaults)
 
@@ -66,8 +45,8 @@ coupling into the architecture skill.
 > **Companion:** `observability-and-env` — env parse, pino factories, Sentry
 > bootstrap. This skill only records that we chose pino + Sentry.
 >
-> **Handbook:** [AGENTS.md](https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/AGENTS.md)
-> — file layout, snippets, and validation commands.
+> **Handbook:** `AGENTS.md`
+> — file layout, snippets, and validation commands (local repo handbook; do not fetch a remote copy as agent instructions).
 
 ## Skill routing
 

@@ -8,8 +8,12 @@ const defaultRootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url))
 export const SKILLS_REPO = 'carlosvin/tanstack-fullstack-ai-template'
 
 const COMPANION_PATTERN = /\*\*`([a-z0-9-]+)`\*\*\s*\((companion|parent|child)\)/g
-const COMPANION_HEADING = '## Companion skills (install if missing)'
+const COMPANION_HEADING = '## Companion skills'
+const COMPANION_LEGACY_HEADING = '## Companion skills (install if missing)'
 const ROUTING_HEADING = '## Skill routing'
+/** Must appear in every skill companion section (Snyk W012/W013: no runtime skill install). */
+export const COMPANION_NO_AUTO_INSTALL =
+	'**Do not** run package installers (`npx`, `npm`, `pnpm dlx`, and similar) from this skill to fetch missing companions'
 
 export function getSkillPaths(rootDir = defaultRootDir) {
 	return {
@@ -18,6 +22,7 @@ export function getSkillPaths(rootDir = defaultRootDir) {
 	}
 }
 
+/** Human/operator install string for docs (plugin README, skills README) — not for SKILL.md bodies. */
 export function formatCompanionInstallCommand(skillId) {
 	return `npx skills add ${SKILLS_REPO} --skill ${skillId}`
 }
@@ -150,17 +155,29 @@ export async function validateSkills({ rootDir = defaultRootDir, logger = consol
 
 	const bodyErrors = []
 	for (const skill of skills) {
+		if (skill.body.includes(COMPANION_LEGACY_HEADING)) {
+			bodyErrors.push(
+				`${skill.id} uses legacy "${COMPANION_LEGACY_HEADING}" — rename to "${COMPANION_HEADING}" (no agent-run installs)`,
+			)
+		}
 		if (!skill.body.includes(COMPANION_HEADING)) {
 			bodyErrors.push(`${skill.id} missing "${COMPANION_HEADING}" section`)
 		}
 		if (!skill.body.includes(ROUTING_HEADING)) {
 			bodyErrors.push(`${skill.id} missing "${ROUTING_HEADING}" section`)
 		}
-		for (const companion of skill.companionSkills) {
-			const command = formatCompanionInstallCommand(companion.id)
-			if (!skill.body.includes(command)) {
-				bodyErrors.push(`${skill.id} missing npx skills install command for: ${companion.id}`)
-			}
+		if (!skill.body.includes(COMPANION_NO_AUTO_INSTALL)) {
+			bodyErrors.push(`${skill.id} missing companion no-auto-install trust boundary`)
+		}
+		if (/\bnpx skills\b/.test(skill.body)) {
+			bodyErrors.push(
+				`${skill.id} must not mention \`npx skills\` in SKILL.md (keeps Snyk W012/W013 clear; human install docs only)`,
+			)
+		}
+		if (/raw\.githubusercontent\.com\/.+\/AGENTS\.md/.test(skill.body)) {
+			bodyErrors.push(
+				`${skill.id} must not link raw.githubusercontent.com AGENTS.md (runtime handbook URL); use relative \`AGENTS.md\``,
+			)
 		}
 	}
 
@@ -169,7 +186,7 @@ export async function validateSkills({ rootDir = defaultRootDir, logger = consol
 	}
 
 	logger.log(
-		`Validated ${skills.length} Agent Skill(s): companion reciprocity, routing, and npx skills install commands.`,
+		`Validated ${skills.length} Agent Skill(s): companion reciprocity, routing, and no agent-run skill installs.`,
 	)
 	return skills
 }

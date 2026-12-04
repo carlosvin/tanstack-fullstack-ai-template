@@ -75,7 +75,7 @@ npx skills add carlosvin/tanstack-fullstack-ai-template -g
 
 Target a specific agent with `-a` / `--agent` (for example `cursor`, `claude-code`, `codex`). See `npx skills add --help`.
 
-Each `SKILL.md` includes a **Companion skills (install if missing)** section with `npx skills` commands if you only added one skill initially.
+Each `SKILL.md` lists **Companion skills** to load locally. If companions are missing, install the plugin or this package yourself — skill bodies do **not** tell agents to run `npx skills` (avoids skills.sh Snyk W012/W013).
 
 ### Similar installers
 

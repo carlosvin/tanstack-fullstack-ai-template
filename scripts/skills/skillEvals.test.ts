@@ -3,7 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createSkillEvals, type SkillEvalResult, uxChoiceViolations } from './skillEvals'
-import { formatCompanionInstallCommand } from './validateSkills.mjs'
+import { COMPANION_NO_AUTO_INSTALL } from './validateSkills.mjs'
 
 const createdDirs: string[] = []
 
@@ -50,14 +50,7 @@ const FIXTURE_SKILLS = [
 
 function fixtureSkillMd(skill: (typeof FIXTURE_SKILLS)[number], extraSections = '') {
 	const companions = skill.companionSkills
-		.map(
-			(companion) =>
-				`- **\`${companion.id}\`** (${companion.relationship}) — ${companion.summary}
-  \`\`\`bash
-  ${formatCompanionInstallCommand(companion.id)}
-  \`\`\`
-`,
-		)
+		.map((companion) => `- **\`${companion.id}\`** (${companion.relationship}) — ${companion.summary}`)
 		.join('\n')
 
 	return `---
@@ -66,7 +59,9 @@ description: "**WORKFLOW SKILL** - Fixture for ${skill.id}. USE FOR: ${skill.id}
 license: MIT
 ---
 
-## Companion skills (install if missing)
+## Companion skills
+
+Prefer the Agent Plugin. ${COMPANION_NO_AUTO_INSTALL} — installs are a human/operator step. If a listed companion is missing, stop and tell the operator.
 
 ${companions}
 

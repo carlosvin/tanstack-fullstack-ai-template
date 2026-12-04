@@ -18,7 +18,7 @@ Existing consumers must keep working after packaging. Treat these as release blo
 | `npx skills add … --skill <id>` | Selective install still resolves the same `SKILL.md` files. |
 | `gh skill install …` | Same source tree. |
 | Raw GitHub URLs | `https://raw.githubusercontent.com/…/main/.agents/skills/<id>/SKILL.md` (used by `scripts/skills/install.sh`). |
-| Companion install commands inside each `SKILL.md` | Keep `npx skills add … --skill <id>` strings; `pnpm skills:check` continues to enforce them. |
+| Human fallback install docs (`plugin/README.md`, `skills/README.md`) | Keep `npx skills add …` for operators. **Do not** put installer commands in `SKILL.md` (Snyk W012/W013); `skills:check` rejects them. |
 | Already-installed global skills | Copies already on disk under `~/.cursor/skills` (etc.) are unaffected by this repo change. |
 
 **Why not make `plugin/skills` the only physical tree?** Agent Plugins forbids package paths that resolve outside the plugin root, so `plugin/skills` cannot symlink to `.agents/skills`. If we *moved* files to `plugin/skills` and symlinked `.agents/skills` → plugin, **raw.githubusercontent.com and many CLI listers would break** (git stores the symlink blob; children are not at `.agents/skills/...` in the tree).
@@ -112,9 +112,9 @@ See `plugin/plugin.json`. Name: `tanstack-promptable-fullstack`. Keep `plugin/pl
 | A5 | Fix `install.sh` to include `agentic-ux`; keep `.agents/skills` raw URLs | Done |
 | A6 | Docs: plugin README + plan + skills README pointers | Done |
 | A7 | CI runs `skills:plugin-check` | Done |
-| A8 | Keep companion `npx skills` commands unchanged (compat) | Done |
+| A8 | Keep companion `npx skills` commands unchanged (compat) | Superseded — install commands moved out of `SKILL.md` (Snyk W012/W013); human docs retain fallback |
 
-**Explicitly deferred:** rewriting companion headings to drop install commands — that would break `skills:check`. Softened to plugin-first wording while keeping command strings.
+**Follow-up (security):** Companion sections no longer instruct agents to run `npx skills`. `skills:check` requires the no-auto-install trust boundary and rejects `npx skills` / raw `AGENTS.md` handbook URLs in skill bodies.
 
 ### Phase B — Ability upgrades — **done**
 

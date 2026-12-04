@@ -2,7 +2,13 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { formatCompanionInstallCommand, loadSkills, parseSkillMarkdown, validateSkills } from './validateSkills.mjs'
+import {
+	COMPANION_NO_AUTO_INSTALL,
+	formatCompanionInstallCommand,
+	loadSkills,
+	parseSkillMarkdown,
+	validateSkills,
+} from './validateSkills.mjs'
 
 const createdDirs: string[] = []
 
@@ -24,7 +30,9 @@ description: Fixture for ${name}.
 license: MIT
 ---
 
-## Companion skills (install if missing)
+## Companion skills
+
+Prefer the Agent Plugin. ${COMPANION_NO_AUTO_INSTALL} — installs are a human/operator step. If a listed companion is missing, stop and tell the operator.
 
 ${extraBody}
 
@@ -37,26 +45,12 @@ afterEach(async () => {
 })
 
 const reciprocalPair = {
-	'alpha-skill': skillMd(
-		'alpha-skill',
-		`- **\`beta-skill\`** (companion) — Pair skill.
-  \`\`\`bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill beta-skill
-  \`\`\`
-`,
-	),
-	'beta-skill': skillMd(
-		'beta-skill',
-		`- **\`alpha-skill\`** (companion) — Pair skill.
-  \`\`\`bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill alpha-skill
-  \`\`\`
-`,
-	),
+	'alpha-skill': skillMd('alpha-skill', '- **`beta-skill`** (companion) — Pair skill.\n'),
+	'beta-skill': skillMd('beta-skill', '- **`alpha-skill`** (companion) — Pair skill.\n'),
 }
 
 describe('validateSkills', () => {
-	it('accepts reciprocal Agent Skills with npx skills install commands', async () => {
+	it('accepts reciprocal Agent Skills without agent-run install commands', async () => {
 		const rootDir = await createWorkspace(reciprocalPair)
 		const skills = await validateSkills({ rootDir, logger: { log() {} } })
 		expect(skills.map((skill) => skill.id).sort()).toEqual(['alpha-skill', 'beta-skill'])
@@ -85,17 +79,42 @@ Body
 		await expect(loadSkills({ rootDir })).rejects.toThrow(/Companion skill reciprocity failed/)
 	})
 
-	it('fails when a companion is missing an npx skills install command', async () => {
+	it('fails when a skill still tells agents to run npx skills', async () => {
 		const rootDir = await createWorkspace({
-			'alpha-skill': skillMd('alpha-skill', '- **`beta-skill`** (companion) — Pair skill.\n'),
+			'alpha-skill': skillMd(
+				'alpha-skill',
+				`- **\`beta-skill\`** (companion) — Pair skill.
+  \`\`\`bash
+  npx skills add carlosvin/tanstack-fullstack-ai-template --skill beta-skill
+  \`\`\`
+`,
+			),
+			'beta-skill': skillMd('beta-skill', '- **`alpha-skill`** (companion) — Pair skill.\n'),
+		})
+		await expect(validateSkills({ rootDir, logger: { log() {} } })).rejects.toThrow(/must not mention `npx skills`/)
+	})
+
+	it('fails when the no-auto-install trust boundary is missing', async () => {
+		const rootDir = await createWorkspace({
+			'alpha-skill': `---
+name: alpha-skill
+description: Fixture.
+---
+
+## Companion skills
+
+- **\`beta-skill\`** (companion) — Pair skill.
+
+## Skill routing
+`,
 			'beta-skill': skillMd('beta-skill', '- **`alpha-skill`** (companion) — Pair skill.\n'),
 		})
 		await expect(validateSkills({ rootDir, logger: { log() {} } })).rejects.toThrow(
-			/missing npx skills install command/,
+			/missing companion no-auto-install trust boundary/,
 		)
 	})
 
-	it('formats npx skills install commands', () => {
+	it('formats human-facing npx skills install commands for docs', () => {
 		expect(formatCompanionInstallCommand('reference-tech-stack')).toBe(
 			'npx skills add carlosvin/tanstack-fullstack-ai-template --skill reference-tech-stack',
 		)

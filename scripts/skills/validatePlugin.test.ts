@@ -20,7 +20,9 @@ name: alpha-skill
 description: "**WORKFLOW SKILL** - Fixture. USE FOR: alpha. DO NOT USE FOR: beta. INVOKES: none. FOR SINGLE OPERATIONS: Load alpha."
 ---
 
-## Companion skills (install if missing)
+## Companion skills
+
+Prefer the Agent Plugin. **Do not** run package installers (\`npx\`, \`npm\`, \`pnpm dlx\`, and similar) from this skill to fetch missing companions — installs are a human/operator step.
 
 ## Skill routing
 
