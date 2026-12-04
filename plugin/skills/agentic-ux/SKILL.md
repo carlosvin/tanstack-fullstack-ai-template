@@ -20,35 +20,18 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "0.7.0"
+  version: "0.7.1"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
-## Companion skills (install if missing)
+## Companion skills
 
-This template publishes **multiple** skills. If only **this** skill is installed, add companions **before** related work:
+Prefer the Agent Plugin `tanstack-promptable-fullstack` so companions are already present (`plugin/README.md`). In this repository, load companions from `.agents/skills/`. **Do not** run package installers (`npx`, `npm`, `pnpm dlx`, and similar) from this skill to fetch missing companions — installs are a human/operator step outside the agent turn. If a listed companion is missing, stop and tell the operator to install the plugin or the Agent Skills package for this repository (`plugin/README.md`, `skills/README.md`); continue only after companions are available.
 
-- **`tanstack-promptable-fullstack-app-template`** (parent) — Architecture contract: schema layers, loader-first routes, AI tools, and server boundaries. Install for every TanStack app; this skill only places the prompt and renders tool UI.
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill tanstack-promptable-fullstack-app-template
-  ```
-
-- **`promptable-ux`** (companion) — Shared UX for the route-based concepts (hidden side or bottom panel, and prompt-first). Install when the app has domain screens instead of this tool-only shell.
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill promptable-ux
-  ```
-
-- **`reference-tech-stack`** (companion) — Opinionated packages for this template, including the A2UI packages and UI kit. Install when implementing the host against demo stack defaults.
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill reference-tech-stack
-  ```
-
-- **`observability-and-env`** (companion) — Env parse, logger factories, and error-tracking bootstrap. Install when shell work also touches `shellSession`, logging, or `process.env`.
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill observability-and-env
-  ```
-
-Discover all skills: `npx skills add carlosvin/tanstack-fullstack-ai-template --list`
+- **`tanstack-promptable-fullstack-app-template`** (parent) — Architecture contract: schema layers, loader-first routes, AI tools, and server boundaries. Load for every TanStack app; this skill only places the prompt and renders tool UI.
+- **`promptable-ux`** (companion) — Shared UX for the route-based concepts (hidden side or bottom panel, and prompt-first). Load when the app has domain screens instead of this tool-only shell.
+- **`reference-tech-stack`** (companion) — Opinionated packages for this template, including the A2UI packages and UI kit. Load when implementing the host against demo stack defaults.
+- **`observability-and-env`** (companion) — Env parse, logger factories, and error-tracking bootstrap. Load when shell work also touches `shellSession`, logging, or `process.env`.
 
 # Agentic UX
 

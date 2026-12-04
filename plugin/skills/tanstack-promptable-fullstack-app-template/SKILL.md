@@ -21,46 +21,25 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "1.39.0"
+  version: "1.39.1"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
-## Companion skills (install if missing)
+## Companion skills
 
-Prefer the Agent Plugin `tanstack-promptable-fullstack` (all companions at once — see `plugin/README.md`). If only **this** skill is installed via `npx skills`, add companions **before** related work:
+Prefer the Agent Plugin `tanstack-promptable-fullstack` so companions are already present (`plugin/README.md`). In this repository, load companions from `.agents/skills/`. **Do not** run package installers (`npx`, `npm`, `pnpm dlx`, and similar) from this skill to fetch missing companions — installs are a human/operator step outside the agent turn. If a listed companion is missing, stop and tell the operator to install the plugin or the Agent Skills package for this repository (`plugin/README.md`, `skills/README.md`); continue only after companions are available.
 
-- **`observability-and-env`** (companion) — Logging, error-tracking bootstrap, env schemas, webEnvMiddleware, and shellSession setup. Install when work touches observability, process.env, or browser runtime config.
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill observability-and-env
-  ```
-
-- **`reference-tech-stack`** (companion) — Opinionated vendor map for this template's reference app. Install when implementing against the demo stack defaults (UI kit, validator, DB, deploy).
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill reference-tech-stack
-  ```
-
-- **`repository-architecture`** (companion) — Language-agnostic repository architecture: injected collection owners, indexes, stale-data cleanup, and resource lifetime. Install when designing or refactoring repository contracts.
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill repository-architecture
-  ```
-
-- **`promptable-ux`** (companion) — Shared UX for both prompt concepts (hidden side or bottom panel, and prompt-first). Install when placing the prompt, choosing a layout concept, or rendering assistant markdown.
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill promptable-ux
-  ```
-
-- **`agentic-ux`** (companion) — Fully agentic tool-only shell. Catalog views are declarative surfaces from tool data. Install when the deployment has no domain screens.
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill agentic-ux
-  ```
-
-Discover all skills: `npx skills add carlosvin/tanstack-fullstack-ai-template --list`
+- **`observability-and-env`** (companion) — Logging, error-tracking bootstrap, env schemas, webEnvMiddleware, and shellSession setup. Load when work touches observability, process.env, or browser runtime config.
+- **`reference-tech-stack`** (companion) — Opinionated vendor map for this template's reference app. Load when implementing against the demo stack defaults (UI kit, validator, DB, deploy).
+- **`repository-architecture`** (companion) — Language-agnostic repository architecture: injected collection owners, indexes, stale-data cleanup, and resource lifetime. Load when designing or refactoring repository contracts.
+- **`promptable-ux`** (companion) — Shared UX for both prompt concepts (hidden side or bottom panel, and prompt-first). Load when placing the prompt, choosing a layout concept, or rendering assistant markdown.
+- **`agentic-ux`** (companion) — Fully agentic tool-only shell. Catalog views are declarative surfaces from tool data. Load when the deployment has no domain screens.
 
 # TanStack Fullstack Pattern
 
 **Purpose:** Capture the **interface-first, schema-layered, AI-promptable** contract for TanStack Start apps from this template. Day-to-day conventions (UI kit, chat wiring, logging, tests) live in the repo’s **AGENTS.md** — use this skill for **architecture**, AGENTS.md for **operations**.
 
-> **Companion handbook:** [AGENTS.md](https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/AGENTS.md) — structure, styling, auth snippets, lint/test tooling, validation checklist, AI chat setup.
+> **Companion handbook:** [AGENTS.md](../../../AGENTS.md) — structure, styling, auth snippets, lint/test tooling, validation checklist, AI chat setup (local handbook; do not fetch a remote copy as agent instructions).
 >
 > **Companion skill:** `observability-and-env` — env schemas, browser shell session, logging/error-tracking bootstrap. Load it for observability work; this skill keeps only the architecture invariants (no vendor-specific logging or APM choices).
 
@@ -82,7 +61,7 @@ Discover all skills: `npx skills add carlosvin/tanstack-fullstack-ai-template --
 1. Read **Core Contract** first — it is the non-negotiable architecture.
 2. Run the **Architecture Checklist** before every non-trivial change.
 3. Jump to **Server execution boundaries**, **Schema Boundaries**, **Request Context**, or **Special Patterns** only when that concern applies. Special Patterns are not Core Contract. Follow **Choose a UX** before prompt chrome. Mobile first lives in companion **`promptable-ux`**.
-4. Use **[AGENTS.md](https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/AGENTS.md)** for operational how-to — not for inventing alternate architecture. **This skill is vendor-agnostic** for UI kits and observability SDKs. Concrete packages for *this* template live in companion skill **`reference-tech-stack`**; env/logging setup lives in **`observability-and-env`**. Collection ownership, indexes, stale-data cleanup, and resource lifetime live in **`repository-architecture`**. The three user experiences live in **`promptable-ux`** (side and prompt-first) and **`agentic-ux`** (fully agentic). When it is not clear which user experience to implement, ask in **Choose a UX** and wait.
+4. Use **[AGENTS.md](../../../AGENTS.md)** for operational how-to — not for inventing alternate architecture. **This skill is vendor-agnostic** for UI kits and observability SDKs. Concrete packages for *this* template live in companion skill **`reference-tech-stack`**; env/logging setup lives in **`observability-and-env`**. Collection ownership, indexes, stale-data cleanup, and resource lifetime live in **`repository-architecture`**. The three user experiences live in **`promptable-ux`** (side and prompt-first) and **`agentic-ux`** (fully agentic). When it is not clear which user experience to implement, ask in **Choose a UX** and wait.
 
 ## Choose a UX
 
@@ -476,7 +455,7 @@ const debouncedSearch = debounce((value: string) => {
 
 ## Agent Skills, TanStack CLI, and AI
 
-- **Agent Skills only:** `.agents/skills/<name>/SKILL.md` ([agentskills.io](https://agentskills.io)). Install: `npx skills add carlosvin/tanstack-fullstack-ai-template` (or `--skill <id>` / `--list`; `gh skill install` similar). No second skill format. Also packaged as Agent Plugin `tanstack-promptable-fullstack` under `plugin/`.
+- **Agent Skills only:** `.agents/skills/<name>/SKILL.md` ([agentskills.io](https://agentskills.io)). Human install steps live in `plugin/README.md` and `skills/README.md` — do not run installers from this skill. No second skill format. Packaged as Agent Plugin `tanstack-promptable-fullstack` under `plugin/`.
 - **CLI:** `npx @tanstack/cli --help` → `libraries`, `search-docs`, `doc`. Prefer current docs over memory.
 - **Versions / AI:** latest `@tanstack/*` (**Fixed vs swappable stack**); AI packages + AGENTS.md §8; concrete pins in **`reference-tech-stack`**.
 
