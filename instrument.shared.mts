@@ -29,8 +29,25 @@ export function initSentry({ serverName, dsn, environment, release }: InitSentry
 		environment,
 		serverName,
 		...(release ? { release } : {}),
-		// v11 collects the same categories `sendDefaultPii: true` did. Leave
-		// `dataCollection` unset so that default stays in effect.
+		// Privacy-first: Sentry 11 defaults collect user identity, bodies, and
+		// GenAI content. Opt out of automatic PII categories; setUser() / tags
+		// you attach explicitly still send. Do not set sendDefaultPii (removed
+		// in v11) and do not leave dataCollection unset.
+		dataCollection: {
+			userInfo: false,
+			cookies: false,
+			httpHeaders: {
+				request: { deny: ['forwarded', '-ip', 'remote-', 'via', '-user'] },
+				response: { deny: ['forwarded', '-ip', 'remote-', 'via', '-user'] },
+			},
+			httpBodies: [],
+			urlQueryParams: { deny: ['forwarded', '-ip', 'remote-', 'via', '-user'] },
+			genAI: { inputs: false, outputs: false },
+			mcp: { inputs: false, outputs: false },
+			databaseQueryData: false,
+			graphQL: { document: false, variables: false },
+			queues: false,
+		},
 		tracesSampleRate: environment === 'production' ? 0.1 : 1.0,
 	})
 }

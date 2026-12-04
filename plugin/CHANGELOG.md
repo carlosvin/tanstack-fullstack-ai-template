@@ -2,6 +2,12 @@
 
 All notable changes to the Agent Plugin package under `plugin/`.
 
+## 0.3.2
+
+### Security
+
+- `observability-and-env` Sentry init is privacy-first: explicit `dataCollection` opts out of automatic PII (clears skills.sh Snyk **E004**); mirrors `instrument.shared.mts`
+
 ## 0.3.1
 
 ### Security

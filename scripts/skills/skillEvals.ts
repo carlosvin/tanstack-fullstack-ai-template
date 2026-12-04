@@ -296,6 +296,37 @@ export function createSkillEvals(rootDir = defaultRootDir): SkillEval[] {
 			},
 		},
 		{
+			id: 'observability-sentry-privacy-first',
+			skill: 'observability-and-env',
+			description:
+				'Sentry init opts out of automatic PII (no sendDefaultPii: true; explicit privacy-first dataCollection)',
+			async run() {
+				const instrument = await readText(path.join(rootDir, 'instrument.shared.mts'))
+				const skill = await readText(path.join(rootDir, '.agents/skills/observability-and-env/SKILL.md'))
+				const violations: string[] = []
+				// Only the runnable init may not enable PII; skill prose may say "do not set sendDefaultPii: true".
+				if (/sendDefaultPii\s*:\s*true/.test(instrument)) {
+					violations.push('instrument.shared.mts must not set sendDefaultPii: true')
+				}
+				if (!/dataCollection\s*:/.test(instrument) || !/userInfo\s*:\s*false/.test(instrument)) {
+					violations.push('instrument.shared.mts must set dataCollection.userInfo: false')
+				}
+				if (!/httpBodies\s*:\s*\[\s*\]/.test(instrument)) {
+					violations.push('instrument.shared.mts must disable automatic HTTP body collection (httpBodies: [])')
+				}
+				if (!/dataCollection\s*:/.test(skill) || !/userInfo\s*:\s*false/.test(skill)) {
+					violations.push('observability-and-env skill must document dataCollection.userInfo: false')
+				}
+				if (!/httpBodies\s*:\s*\[\s*\]/.test(skill)) {
+					violations.push('observability-and-env skill must document httpBodies: []')
+				}
+				if (!/Privacy-first error tracking/i.test(skill)) {
+					violations.push('observability-and-env skill must keep the Privacy-first error tracking invariant')
+				}
+				return violations.length === 0 ? pass() : fail('Sentry privacy-first contract violated', violations)
+			},
+		},
+		{
 			id: 'observability-web-env-middleware',
 			skill: 'observability-and-env',
 			description: 'webEnvMiddleware is registered globally in start.ts',

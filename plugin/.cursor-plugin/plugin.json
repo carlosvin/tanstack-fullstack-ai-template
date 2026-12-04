@@ -1,6 +1,6 @@
 {
 	"name": "tanstack-promptable-fullstack",
-	"version": "0.3.1",
+	"version": "0.3.2",
 	"description": "Architecture contract and companion skills for TanStack Start AI-promptable apps (schemas, repositories, loaders, prompt UX, agentic shell).",
 	"author": {
 		"name": "Carlos Martin-Sanchez",
