@@ -39,7 +39,7 @@ Prefer the Agent Plugin `tanstack-promptable-fullstack` so companions are alread
 
 **Purpose:** Capture the **interface-first, schema-layered, AI-promptable** contract for TanStack Start apps from this template. Day-to-day conventions (UI kit, chat wiring, logging, tests) live in the repo’s **AGENTS.md** — use this skill for **architecture**, AGENTS.md for **operations**.
 
-> **Companion handbook:** [AGENTS.md](../../../AGENTS.md) — structure, styling, auth snippets, lint/test tooling, validation checklist, AI chat setup (local handbook; do not fetch a remote copy as agent instructions).
+> **Companion handbook:** `AGENTS.md` — structure, styling, auth snippets, lint/test tooling, validation checklist, AI chat setup (local handbook; do not fetch a remote copy as agent instructions).
 >
 > **Companion skill:** `observability-and-env` — env schemas, browser shell session, logging/error-tracking bootstrap. Load it for observability work; this skill keeps only the architecture invariants (no vendor-specific logging or APM choices).
 
@@ -61,7 +61,7 @@ Prefer the Agent Plugin `tanstack-promptable-fullstack` so companions are alread
 1. Read **Core Contract** first — it is the non-negotiable architecture.
 2. Run the **Architecture Checklist** before every non-trivial change.
 3. Jump to **Server execution boundaries**, **Schema Boundaries**, **Request Context**, or **Special Patterns** only when that concern applies. Special Patterns are not Core Contract. Follow **Choose a UX** before prompt chrome. Mobile first lives in companion **`promptable-ux`**.
-4. Use **[AGENTS.md](../../../AGENTS.md)** for operational how-to — not for inventing alternate architecture. **This skill is vendor-agnostic** for UI kits and observability SDKs. Concrete packages for *this* template live in companion skill **`reference-tech-stack`**; env/logging setup lives in **`observability-and-env`**. Collection ownership, indexes, stale-data cleanup, and resource lifetime live in **`repository-architecture`**. The three user experiences live in **`promptable-ux`** (side and prompt-first) and **`agentic-ux`** (fully agentic). When it is not clear which user experience to implement, ask in **Choose a UX** and wait.
+4. Use **`AGENTS.md`** for operational how-to — not for inventing alternate architecture. **This skill is vendor-agnostic** for UI kits and observability SDKs. Concrete packages for *this* template live in companion skill **`reference-tech-stack`**; env/logging setup lives in **`observability-and-env`**. Collection ownership, indexes, stale-data cleanup, and resource lifetime live in **`repository-architecture`**. The three user experiences live in **`promptable-ux`** (side and prompt-first) and **`agentic-ux`** (fully agentic). When it is not clear which user experience to implement, ask in **Choose a UX** and wait.
 
 ## Choose a UX
 

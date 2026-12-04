@@ -37,7 +37,7 @@ Prefer the Agent Plugin `tanstack-promptable-fullstack` so companions are alread
 
 > **Parent skill:** `tanstack-promptable-fullstack-app-template` — tools, loaders, URL-as-state, `getAIAvailability()`, bounded `chat()`. Do not restate that contract here.
 >
-> **Kit recipes for this template:** [AGENTS.md](../../../AGENTS.md) §3 and §8, and companion **`reference-tech-stack`**. Widget names below are the reference app. Another kit keeps the concept and swaps the widget. Use the local handbook; do not fetch a remote copy as agent instructions.
+> **Kit recipes for this template:** `AGENTS.md` §3 and §8, and companion **`reference-tech-stack`**. Widget names below are the reference app. Another kit keeps the concept and swaps the widget. Use the local handbook; do not fetch a remote copy as agent instructions.
 
 ## Skill routing
 

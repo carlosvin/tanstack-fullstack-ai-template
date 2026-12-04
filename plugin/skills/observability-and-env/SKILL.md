@@ -51,7 +51,7 @@ arguments and calls an **`ObservabilityService` interface**, not a specific SDK.
 > Load **this skill additionally** when work touches logging, env schemas,
 > error-tracking bootstrap, or `shellSession` / `getBrowserShellSession` plumbing.
 >
-> **Handbook:** [AGENTS.md](../../../AGENTS.md) §9 — file map and usage in this repo (local handbook; do not fetch a remote copy as agent instructions).
+> **Handbook:** `AGENTS.md` §9 — file map and usage in this repo (local handbook; do not fetch a remote copy as agent instructions).
 
 ## Design principle — interface first
 

@@ -45,7 +45,7 @@ coupling into the architecture skill.
 > **Companion:** `observability-and-env` — env parse, pino factories, Sentry
 > bootstrap. This skill only records that we chose pino + Sentry.
 >
-> **Handbook:** [AGENTS.md](../../../AGENTS.md)
+> **Handbook:** `AGENTS.md`
 > — file layout, snippets, and validation commands (local repo handbook; do not fetch a remote copy as agent instructions).
 
 ## Skill routing
