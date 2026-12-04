@@ -22,10 +22,7 @@ async function writeExecutable(filePath: string, content: string) {
 }
 
 function runInstaller(args: string[], envOverrides: Record<string, string | undefined>) {
-	const env: Record<string, string> = {}
-	for (const [k, v] of Object.entries(process.env)) {
-		if (v !== undefined) env[k] = v
-	}
+	const env: NodeJS.ProcessEnv = { ...process.env }
 	for (const [k, v] of Object.entries(envOverrides)) {
 		if (v === undefined) delete env[k]
 		else env[k] = v
@@ -121,11 +118,10 @@ describe('installPlugin.sh', () => {
 		const workDir = await makeTempDir('install-git-work-')
 		const bareRepo = await makeTempDir('install-git-bare-')
 		const homeDir = await makeTempDir('install-home-')
+		const gitIdentity = ['-c', 'user.email=test@example.com', '-c', 'user.name=Test']
 
 		execFileSync('git', ['init', '--bare', bareRepo])
 		execFileSync('git', ['init', '-b', 'main', workDir])
-		execFileSync('git', ['-C', workDir, 'config', 'user.email', 'test@example.com'])
-		execFileSync('git', ['-C', workDir, 'config', 'user.name', 'Test'])
 
 		await fs.mkdir(path.join(workDir, 'plugin'), { recursive: true })
 		await fs.writeFile(
@@ -133,8 +129,7 @@ describe('installPlugin.sh', () => {
 			JSON.stringify({ name: 'tanstack-promptable-fullstack', version: '0.1.0' }),
 		)
 		execFileSync('git', ['-C', workDir, 'add', '.'])
-		execFileSync('git', ['-C', workDir, 'commit', '-m', 'init'])
-		execFileSync('git', ['-C', workDir, 'push', bareRepo, 'main'])
+		execFileSync('git', ['-C', workDir, ...gitIdentity, 'commit', '-m', 'init'])
 
 		execFileSync('git', ['-C', workDir, 'checkout', '-b', 'feature/test-ref'])
 		await fs.writeFile(
@@ -142,8 +137,8 @@ describe('installPlugin.sh', () => {
 			JSON.stringify({ name: 'tanstack-promptable-fullstack', version: '9.9.9' }),
 		)
 		execFileSync('git', ['-C', workDir, 'add', '.'])
-		execFileSync('git', ['-C', workDir, 'commit', '-m', 'bump on branch'])
-		execFileSync('git', ['-C', workDir, 'push', bareRepo, 'feature/test-ref'])
+		execFileSync('git', ['-C', workDir, ...gitIdentity, 'commit', '-m', 'bump on branch'])
+		execFileSync('git', ['-C', workDir, 'push', bareRepo, 'main', 'feature/test-ref'])
 
 		const result = runInstaller(['--cursor-only'], {
 			HOME: homeDir,
