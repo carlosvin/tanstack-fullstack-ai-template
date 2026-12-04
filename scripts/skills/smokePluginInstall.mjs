@@ -166,7 +166,7 @@ export async function smokePluginInstall({ rootDir = defaultRootDir, logger = co
 	const mcpPath = path.join(pluginDir, 'mcp.json')
 	const mcp = JSON.parse(await fs.readFile(mcpPath, 'utf8'))
 	const server = mcp.mcpServers?.['tanstack-architecture']
-	if (!server || server.command !== './bin/architecture-helper.mjs') {
+	if (server?.command !== './bin/architecture-helper.mjs') {
 		throw new Error(
 			'Expected tanstack-architecture MCP command ./bin/architecture-helper.mjs (plugin-relative; no cwd required)',
 		)
@@ -194,7 +194,7 @@ export async function smokePluginInstall({ rootDir = defaultRootDir, logger = co
 	const marketplacePath = path.join(rootDir, '.cursor-plugin', 'marketplace.json')
 	const marketplace = JSON.parse(await fs.readFile(marketplacePath, 'utf8'))
 	const entry = marketplace.plugins?.find((plugin) => plugin.name === manifest.manifest.name)
-	if (!entry || entry.source !== 'plugin') {
+	if (entry?.source !== 'plugin') {
 		throw new Error('marketplace.json must list tanstack-promptable-fullstack with source "plugin"')
 	}
 	if (entry.version !== manifest.manifest.version) {
