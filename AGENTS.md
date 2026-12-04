@@ -6,7 +6,7 @@ This repo publishes **[Agent Skills](https://agentskills.io)** as `.agents/skill
 
 Before substantial work:
 - Read the matching local skill under `.agents/skills/` (already in this repo; no extra install).
-- In another project, install the whole plugin ([`plugin/README.md`](plugin/README.md)), or skills-only via `npx skills` / `gh skill install`:
+- In another project, prefer installing the Agent Plugin once ([`plugin/README.md`](plugin/README.md)). Skills-only fallback via `npx skills` / `gh skill install` is documented in [`skills/README.md`](skills/README.md) for human/operator use — agents must not run installers to fetch companions:
 
 ```bash
 npx skills add carlosvin/tanstack-fullstack-ai-template --list
@@ -14,7 +14,7 @@ npx skills add carlosvin/tanstack-fullstack-ai-template
 npx skills add carlosvin/tanstack-fullstack-ai-template --skill <id>
 ```
 
-- Multiple matches: prefer the most specific local skill for the package or concern you are changing; load additional companion skills only when the task spans those concerns.
+- Multiple matches: prefer the most specific local skill for the package or concern you are changing; load additional companion skills only when the task spans those concerns. If a companion is missing, stop and tell the operator to install — do not auto-install from a skill turn.
 
 # Agent Instructions
 

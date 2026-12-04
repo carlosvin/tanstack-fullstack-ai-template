@@ -4,7 +4,7 @@
 
 1. Edit `.agents/skills/{skill-id}/SKILL.md`.
 2. Sync the Agent Plugin mirror: `pnpm skills:sync-plugin`.
-3. Run `pnpm skills:check` (companions / `npx skills` install commands).
+3. Run `pnpm skills:check` (companions / routing / no agent-run skill installs).
 4. Run `pnpm skills:plugin-check` (Agent Plugins mirror + schemas).
 5. Run `pnpm skills:waza` (Agent Skills spec; required in CI).
 

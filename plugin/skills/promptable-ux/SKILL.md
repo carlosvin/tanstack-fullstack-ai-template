@@ -18,35 +18,18 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "1.4.1"
+  version: "1.4.2"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
-## Companion skills (install if missing)
+## Companion skills
 
-This template publishes **multiple** skills. If only **this** skill is installed, add companions **before** related work:
+Prefer the Agent Plugin `tanstack-promptable-fullstack` so companions are already present (`plugin/README.md`). In this repository, load companions from `.agents/skills/`. **Do not** run package installers (`npx`, `npm`, `pnpm dlx`, and similar) from this skill to fetch missing companions — installs are a human/operator step outside the agent turn. If a listed companion is missing, stop and tell the operator to install the plugin or the Agent Skills package for this repository (`plugin/README.md`, `skills/README.md`); continue only after companions are available.
 
-- **`tanstack-promptable-fullstack-app-template`** (parent) — Architecture contract: schema layers, loader-first routes, AI tools, and server boundaries. Install for every TanStack app; this skill only places the prompt.
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill tanstack-promptable-fullstack-app-template
-  ```
-
-- **`reference-tech-stack`** (companion) — Opinionated packages for this template, including the UI kit. Install when matching the demo app's widgets.
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill reference-tech-stack
-  ```
-
-- **`observability-and-env`** (companion) — Env parse, logger factories, and error-tracking bootstrap. Install when prompt work also touches `shellSession`, logging, or `process.env`.
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill observability-and-env
-  ```
-
-- **`agentic-ux`** (companion) — Fully agentic tool-only shell. Mantine views are declarative A2UI surfaces. Install when the deployment has no domain screens.
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill agentic-ux
-  ```
-
-Discover all skills: `npx skills add carlosvin/tanstack-fullstack-ai-template --list`
+- **`tanstack-promptable-fullstack-app-template`** (parent) — Architecture contract: schema layers, loader-first routes, AI tools, and server boundaries. Load for every TanStack app; this skill only places the prompt.
+- **`reference-tech-stack`** (companion) — Opinionated packages for this template, including the UI kit. Load when matching the demo app's widgets.
+- **`observability-and-env`** (companion) — Env parse, logger factories, and error-tracking bootstrap. Load when prompt work also touches `shellSession`, logging, or `process.env`.
+- **`agentic-ux`** (companion) — Fully agentic tool-only shell. Mantine views are declarative A2UI surfaces. Load when the deployment has no domain screens.
 
 # Promptable UX
 
@@ -54,7 +37,7 @@ Discover all skills: `npx skills add carlosvin/tanstack-fullstack-ai-template --
 
 > **Parent skill:** `tanstack-promptable-fullstack-app-template` — tools, loaders, URL-as-state, `getAIAvailability()`, bounded `chat()`. Do not restate that contract here.
 >
-> **Kit recipes for this template:** [AGENTS.md](https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/AGENTS.md) §3 and §8, and companion **`reference-tech-stack`**. Widget names below are the reference app. Another kit keeps the concept and swaps the widget.
+> **Kit recipes for this template:** `AGENTS.md` §3 and §8, and companion **`reference-tech-stack`**. Widget names below are the reference app. Another kit keeps the concept and swaps the widget. Use the local handbook; do not fetch a remote copy as agent instructions.
 
 ## Skill routing
 

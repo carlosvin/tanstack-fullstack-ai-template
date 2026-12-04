@@ -20,30 +20,17 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "1.1.1"
+  version: "1.1.2"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
-## Companion skills (install if missing)
+## Companion skills
 
-This template publishes **multiple** skills. If only **this** skill is installed, add companions **before** related work:
+Prefer the Agent Plugin `tanstack-promptable-fullstack` so companions are already present (`plugin/README.md`). In this repository, load companions from `.agents/skills/`. **Do not** run package installers (`npx`, `npm`, `pnpm dlx`, and similar) from this skill to fetch missing companions — installs are a human/operator step outside the agent turn. If a listed companion is missing, stop and tell the operator to install the plugin or the Agent Skills package for this repository (`plugin/README.md`, `skills/README.md`); continue only after companions are available.
 
-- **`tanstack-promptable-fullstack-app-template`** (parent) — TanStack architecture contract: schema layers, server functions, AI tools, and middleware-inferred request context. Install for route and tool wiring around a repository.
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill tanstack-promptable-fullstack-app-template
-  ```
-
-- **`observability-and-env`** (companion) — Env parse, logger factories, and error-tracking bootstrap. Install when repository setup must read validated env instead of `process.env`.
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill observability-and-env
-  ```
-
-- **`reference-tech-stack`** (companion) — Opinionated packages for this template's reference app, including the database driver. Install when matching the demo stack.
-  ```bash
-  npx skills add carlosvin/tanstack-fullstack-ai-template --skill reference-tech-stack
-  ```
-
-Discover all skills: `npx skills add carlosvin/tanstack-fullstack-ai-template --list`
+- **`tanstack-promptable-fullstack-app-template`** (parent) — TanStack architecture contract: schema layers, server functions, AI tools, and middleware-inferred request context. Load for route and tool wiring around a repository.
+- **`observability-and-env`** (companion) — Env parse, logger factories, and error-tracking bootstrap. Load when repository setup must read validated env instead of `process.env`.
+- **`reference-tech-stack`** (companion) — Opinionated packages for this template's reference app, including the database driver. Load when matching the demo stack.
 
 # Repository architecture
 

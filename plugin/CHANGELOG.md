@@ -2,6 +2,13 @@
 
 All notable changes to the Agent Plugin package under `plugin/`.
 
+## 0.3.1
+
+### Security
+
+- Companion sections no longer instruct agents to run `npx skills` or fetch raw `AGENTS.md` as runtime instructions (skills.sh Snyk W012/W013)
+- `skills:check` requires the no-auto-install trust boundary and rejects installer commands in `SKILL.md` bodies
+
 ## 0.3.0
 
 ### Added
