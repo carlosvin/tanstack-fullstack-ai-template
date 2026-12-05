@@ -777,10 +777,9 @@ function statCard(
 	id: string,
 	label: string,
 	value: string,
-	icon: string | undefined,
+	icon: string,
 	color: string,
 	delta?: string,
-	ring?: number,
 ): ComponentInstance {
 	return {
 		id,
@@ -788,29 +787,22 @@ function statCard(
 			StatCard: {
 				label: boundString(label, MAX_BADGE),
 				value: boundString(value, MAX_BADGE),
-				...(icon ? { icon: boundString(icon, 40) } : {}),
+				icon: boundString(icon, 40),
 				color: boundString(color, 20),
 				...(delta ? { delta: boundString(delta, MAX_BADGE), deltaColor: boundString(color, 20) } : {}),
-				...(ring !== undefined ? { ring: boundNumber(ring) } : {}),
 			},
 		},
 	}
 }
 
-function barChartNode(
-	id: string,
-	rows: Array<[string, number]>,
-	color: string,
-	orientation: 'horizontal' | 'vertical' = 'horizontal',
-	height = 220,
-): ComponentInstance {
+function barChartNode(id: string, rows: Array<[string, number]>, color: string): ComponentInstance {
 	return {
 		id,
 		component: {
 			BarChart: {
 				dataKey: boundString('name', 20),
-				height: boundNumber(height),
-				orientation: boundString(orientation, 20),
+				height: boundNumber(220),
+				orientation: boundString('horizontal', 20),
 				series: [
 					{
 						name: boundString('count', 20),
@@ -827,57 +819,15 @@ function barChartNode(
 	}
 }
 
-function assigneeRows(tasks: Task[]): Array<[string, number]> {
-	const counts = new Map<string, number>()
-	for (const task of tasks) {
-		const name = task.assignee?.trim() || 'Unassigned'
-		counts.set(name, (counts.get(name) ?? 0) + 1)
-	}
-	const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-	const rows = sorted.slice(0, 8)
-	if (sorted.length > 8) {
-		rows.push(['Other', sorted.slice(8).reduce((total, [, count]) => total + count, 0)])
-	}
-	return rows
-}
-
-function dueMonthRows(tasks: Task[]): Array<[string, number]> {
-	const counts = new Map<string, number>()
-	for (const task of tasks) {
-		if (!task.dueDate) continue
-		const month = task.dueDate.slice(0, 7)
-		counts.set(month, (counts.get(month) ?? 0) + 1)
-	}
-	return [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]))
-}
-
-/** Totals, a status mix, and breakdown charts. Numbers come only from the task payload. */
+/** Lean chart surface: KPIs, status mix, and one priority breakdown. */
 function chartMessages(tasks: Task[], asOf: string | undefined): ServerToClientMessage[] {
 	const done = countStatus(tasks, 'done')
 	const inProgress = countStatus(tasks, 'in-progress')
 	const overdue = asOf ? tasks.filter((task) => isTaskOverdue(task, asOf)).length : null
 	const completion = tasks.length === 0 ? 0 : Math.round((done / tasks.length) * 100)
-	const childIds = ['heading']
-	const nodes: ComponentInstance[] = [titleNode('heading', tasks.length === 1 ? '1 task' : `${tasks.length} tasks`)]
-	if (overdue !== null && overdue > 0) {
-		childIds.push('overdue-alert')
-		nodes.push({
-			id: 'overdue-alert',
-			component: {
-				Alert: {
-					variant: boundString('warning', 20),
-					color: boundString('red', 20),
-					title: boundString(
-						overdue === 1 ? '1 overdue task needs attention' : `${overdue} overdue tasks need attention`,
-						MAX_TITLE,
-					),
-					message: boundString('Open tasks past their due date are flagged in red.', 160),
-				},
-			},
-		})
-	}
-	childIds.push('stats')
-	nodes.push(
+	const childIds = ['heading', 'stats']
+	const nodes: ComponentInstance[] = [
+		titleNode('heading', tasks.length === 1 ? '1 task' : `${tasks.length} tasks`),
 		{
 			id: 'stats',
 			component: {
@@ -888,7 +838,7 @@ function chartMessages(tasks: Task[], asOf: string | undefined): ServerToClientM
 			},
 		},
 		statCard('stat-total', 'Total', String(tasks.length), 'layers', 'teal'),
-		statCard('stat-done', 'Done', `${completion}%`, undefined, 'green', `${done} done`, completion),
+		statCard('stat-done', 'Done', `${completion}%`, 'checkcircle', 'green', `${done} done`),
 		statCard('stat-progress', 'In progress', String(inProgress), 'activity', 'blue'),
 		statCard(
 			'stat-overdue',
@@ -898,7 +848,7 @@ function chartMessages(tasks: Task[], asOf: string | undefined): ServerToClientM
 			'red',
 			overdue === null ? undefined : overdue === 1 ? '1 task' : `${overdue} tasks`,
 		),
-	)
+	]
 	if (tasks.length === 0) {
 		childIds.push('empty-title', 'empty-note')
 		nodes.push(
@@ -923,38 +873,8 @@ function chartMessages(tasks: Task[], asOf: string | undefined): ServerToClientM
 			},
 		]
 	})
-	const priorityCounts = TASK_PRIORITIES.map((priority) => ({
-		priority,
-		label: priorityLabel(priority),
-		count: tasks.filter((task) => task.priority === priority).length,
-	}))
-	const priorityRows: Array<[string, number]> = priorityCounts.map(({ label, count }) => [label, count])
-	const priorityBars = priorityCounts.flatMap(({ priority, label, count }) => {
-		if (count === 0) return []
-		return [
-			{
-				name: boundString(label, MAX_BADGE),
-				value: boundNumber(count),
-				color: boundString(priorityColor(priority), 20),
-			},
-		]
-	})
-	childIds.push('status-grid', 'priority-title', 'priority-chart')
+	childIds.push('status-title', 'mix', 'status-chart', 'priority-title', 'priority-chart')
 	nodes.push(
-		{
-			id: 'status-grid',
-			component: {
-				Grid: {
-					columns: { base: boundNumber(1), sm: boundNumber(2) },
-					children: { explicitList: ['status-card', 'completion-card'] },
-				},
-			},
-		},
-		{ id: 'status-card', component: { Card: { child: 'status-col' } } },
-		{
-			id: 'status-col',
-			component: { Column: { children: { explicitList: ['status-title', 'mix', 'status-chart'] } } },
-		},
 		titleNode('status-title', 'Status mix'),
 		{ id: 'mix', component: { DistributionBar: { segments: slices } } },
 		{
@@ -967,62 +887,16 @@ function chartMessages(tasks: Task[], asOf: string | undefined): ServerToClientM
 				},
 			},
 		},
-		{ id: 'completion-card', component: { Card: { child: 'completion-col' } } },
-		{
-			id: 'completion-col',
-			component: {
-				Column: {
-					children: {
-						explicitList:
-							priorityBars.length > 0
-								? ['completion-title', 'completion-gauge', 'priority-bars']
-								: ['completion-title', 'completion-gauge'],
-					},
-				},
-			},
-		},
-		titleNode('completion-title', 'Completion & urgency'),
-		{
-			id: 'completion-gauge',
-			component: {
-				GaugeChart: {
-					value: boundNumber(completion),
-					filledColor: boundString('green', 20),
-					label: boundString(`${completion}%`, 20),
-				},
-			},
-		},
-		...(priorityBars.length > 0
-			? [
-					{
-						id: 'priority-bars',
-						component: {
-							BarsList: {
-								data: priorityBars,
-								barsLabel: boundString('Urgency level', 20),
-								valueLabel: boundString('Tasks', 20),
-							},
-						},
-					},
-				]
-			: []),
 		titleNode('priority-title', 'Priority'),
-		barChartNode('priority-chart', priorityRows, 'teal'),
+		barChartNode(
+			'priority-chart',
+			TASK_PRIORITIES.map((priority) => [
+				priorityLabel(priority),
+				tasks.filter((task) => task.priority === priority).length,
+			]),
+			'teal',
+		),
 	)
-
-	const people = assigneeRows(tasks)
-	if (people.length > 0) {
-		childIds.push('people-title', 'people-chart')
-		nodes.push(
-			titleNode('people-title', 'Assignees'),
-			barChartNode('people-chart', people, 'blue', 'vertical', Math.max(180, people.length * 40)),
-		)
-	}
-	const dueMonths = dueMonthRows(tasks)
-	if (dueMonths.length > 0) {
-		childIds.push('due-title', 'due-chart')
-		nodes.push(titleNode('due-title', 'Due dates'), barChartNode('due-chart', dueMonths, 'orange'))
-	}
 	return buildSealedA2uiMessages([
 		{ id: 'root', component: { Column: { children: { explicitList: childIds } } } },
 		...nodes,
@@ -1081,10 +955,6 @@ export function buildTaskViewMessages(
 /** Map a catalog action to the next prompt. Unknown names are ignored. */
 export function promptFromA2uiAction(action: UserAction): string | null {
 	if (action.actionName === 'back-to-list') return 'Show my tasks'
-	if (action.actionName === 'send-prompt') {
-		const prompt = contextString(action, 'prompt')?.trim()
-		return prompt ? clip(prompt, 240) : null
-	}
 	if (action.actionName !== 'open-task') return null
 	const taskId = action.context?.taskId
 	if (typeof taskId !== 'string' || taskId.length === 0) return null

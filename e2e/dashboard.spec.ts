@@ -45,13 +45,6 @@ test.describe('Dashboard', () => {
 		await expect(taskCards.first()).toBeVisible()
 	})
 
-	test('shows analytics charts', async ({ page }) => {
-		await page.goto('/')
-		await expect(page.getByRole('region', { name: 'Task analytics' })).toBeVisible()
-		await expect(page.getByRole('heading', { name: 'Status & Completion' })).toBeVisible()
-		await expect(page.getByRole('heading', { name: 'Priority & Workload' })).toBeVisible()
-	})
-
 	test('"View all" link navigates to /tasks', async ({ page }) => {
 		await page.goto('/')
 		await page.getByText('View all →').click()

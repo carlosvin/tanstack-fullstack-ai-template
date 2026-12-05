@@ -260,7 +260,7 @@ This reference app’s `adapter.ts` selects the first configured provider: **Gem
 
 ### Server Tools
 
-Definitions in `src/services/ai/tools.ts` — each calls the same `serverFns.ts` exports as routes. When adding repository methods, add matching `toolDefinition` + `createSafeServerTool` entries (skill **Core Contract** #11). Task list views (`showTasksView`) take a `presentation` of `cards`, `table`, `kanban`, `timeline`, or `chart`. `chart` draws totals and breakdown charts from the same task payload. Custom Mantine + `@mantine/charts` compositions use `showCatalogView` (`catalogView.server.ts` + `catalogViewMessages.ts`).
+Definitions in `src/services/ai/tools.ts` — each calls the same `serverFns.ts` exports as routes. When adding repository methods, add matching `toolDefinition` + `createSafeServerTool` entries (skill **Core Contract** #11). Task list views (`showTasksView`) take a `presentation` of `cards`, `table`, `kanban`, `timeline`, or `chart`. `chart` draws lean totals, a status mix, and one priority breakdown from the same task payload.
 
 ### Client Tools
 
@@ -343,7 +343,7 @@ The chat endpoint is a TanStack Start file-based route at `/api/chat` with two s
 
 **POST handler flow:** check adapter → `chatParamsFromRequest` (messages, `threadId`, `forwardedProps`) → parse `browserContext` from `forwardedProps` → `buildSystemPrompt` → assemble tools → `chat({ …, threadId, agentLoopStrategy: maxIterations(N) })` → SSE via `toServerSentEventsResponse`. Set `maxIterations` explicitly (skill **Core Contract** #13).
 
-When modifying: add server tools to the `tools` array (including `showCatalogViewTool` for custom A2UI); add client tool defs and wire `.client()` in `PromptChatContext` for side/prompt-first; update the optional MCP tool list in `mcpServer.server.ts` when adding data tools (keep view tools out of MCP); update `AGENTIC_SYSTEM_PROMPT` and `navigationManifest.ts` when domain or routes change.
+When modifying: add server tools to the `tools` array; add client tool defs and wire `.client()` in `PromptChatContext` for side/prompt-first; update the optional MCP tool list in `mcpServer.server.ts` when adding data tools (keep view tools out of MCP); update `AGENTIC_SYSTEM_PROMPT` and `navigationManifest.ts` when domain or routes change.
 
 ## 9. Observability
 

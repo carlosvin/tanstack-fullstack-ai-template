@@ -1,5 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test'
-import { assistantSse, mockChatSse, toolCallSse } from './chatSse'
+import { mockChatSse, toolCallSse } from './chatSse'
 
 function chartToolSse(): string {
 	return toolCallSse({
@@ -36,35 +36,6 @@ function chartToolSse(): string {
 			asOf: '2026-10-17',
 		},
 		text: 'Here is the chart view.',
-	})
-}
-
-function catalogToolSse(): string {
-	return toolCallSse({
-		runId: 'run-catalog',
-		toolCallId: 'call-catalog',
-		toolCallName: 'showCatalogView',
-		messageId: 'a-catalog',
-		result: {
-			catalog: {
-				title: 'Custom snapshot',
-				root: 'root',
-				nodes: [
-					{ id: 'root', type: 'Column', children: ['kpi', 'ask'] },
-					{
-						id: 'kpi',
-						type: 'StatCard',
-						props: { label: 'Open tasks', value: '4', icon: 'layers', color: 'teal' },
-					},
-					{
-						id: 'ask',
-						type: 'Button',
-						props: { label: 'Show overdue next', actionPrompt: 'Show overdue tasks' },
-					},
-				],
-			},
-		},
-		text: 'Custom catalog ready.',
 	})
 }
 
@@ -114,21 +85,6 @@ for (const { name, baseURL, mode } of modes) {
 			await expect(scope.getByText('Status mix')).toBeVisible()
 			await expect(scope.getByText('Priority')).toBeVisible()
 			await expect(scope.getByText('Here is the chart view.')).toBeVisible()
-		})
-
-		test('renders showCatalogView composition and send-prompt action', async ({ page }) => {
-			const bodies = [catalogToolSse(), assistantSse('Showing overdue tasks next.', 'run-follow', 'a-follow')]
-			let index = 0
-			await mockChatSse(page, () => bodies[Math.min(index++, bodies.length - 1)] ?? bodies[0])
-
-			await page.goto('/')
-			const scope = await sendPrompt(page, mode, 'Build a custom KPI view')
-			await expect(scope.getByTestId('task-view')).toBeVisible({ timeout: 15_000 })
-			await expect(scope.getByText('Custom snapshot')).toBeVisible()
-			await expect(scope.getByText('Open tasks')).toBeVisible()
-			await scope.getByRole('button', { name: 'Show overdue next' }).click()
-			await expect(scope.getByText('Show overdue tasks')).toBeVisible()
-			await expect(scope.getByText('Showing overdue tasks next.')).toBeVisible()
 		})
 	})
 }

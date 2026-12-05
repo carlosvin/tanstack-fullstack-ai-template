@@ -813,7 +813,6 @@ export function createSkillEvals(rootDir = defaultRootDir): SkillEval[] {
 						!/SIDE_LAYOUT/.test(chatRoute) ||
 						!/AGENTIC_SYSTEM_PROMPT/.test(chatRoute) ||
 						!/showTasksViewTool/.test(chatRoute) ||
-						!/showCatalogViewTool/.test(chatRoute) ||
 						!/navigateToolDef/.test(chatRoute)
 					) {
 						return fail(
@@ -1424,21 +1423,13 @@ export function createSkillEvals(rootDir = defaultRootDir): SkillEval[] {
 				}
 				if (
 					!/BarChartAdapter/.test(catalog) ||
-					!/BarsListAdapter/.test(catalog) ||
-					!/GaugeChartAdapter/.test(catalog) ||
-					!/RadarChartAdapter/.test(catalog) ||
-					!/RadialBarChartAdapter/.test(catalog) ||
-					!/FunnelChartAdapter/.test(catalog) ||
 					!/DonutChartAdapter/.test(catalog) ||
 					!/StatCardAdapter/.test(catalog) ||
 					!/DistributionBarAdapter/.test(catalog)
 				) {
 					drift.push('the Mantine catalog must register chart primitives and custom visual components')
 				}
-				if (!/showCatalogViewTool/.test(chatRoute) || !/buildCatalogViewMessages/.test(thread)) {
-					drift.push('chat and thread must wire showCatalogView through the shared A2UI surface')
-				}
-				if (/emitMcpUiResource|showTasksViewTool|showCatalogViewTool/.test(tools)) {
+				if (/emitMcpUiResource|showTasksViewTool/.test(tools)) {
 					drift.push('tools.ts must not register the view tools')
 				}
 				if (/ChatDrawer|PromptBar|AppNavbar/.test(shell)) {

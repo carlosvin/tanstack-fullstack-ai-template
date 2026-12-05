@@ -120,7 +120,7 @@ async function createMinimalWorkspace(overrides: Record<string, string> = {}) {
 			'export function PromptChatProvider() { const { opened, handlePrompt } = useInlineDetailViews(messages, sendMessage, today); return null }\n',
 		'AGENTS.md': '## Skill alignment roadmap\nPhase 3 chat gating is done.\n',
 		'src/routes/api/chat.ts':
-			'promptConcept\nPROMPT_FIRST_LAYOUT\nSIDE_LAYOUT\nAGENTIC_SYSTEM_PROMPT\nshowTasksViewTool\nshowCatalogViewTool\nnavigateToolDef\nchat({ agentLoopStrategy: maxIterations(10) })\n',
+			'promptConcept\nPROMPT_FIRST_LAYOUT\nSIDE_LAYOUT\nAGENTIC_SYSTEM_PROMPT\nshowTasksViewTool\nnavigateToolDef\nchat({ agentLoopStrategy: maxIterations(10) })\n',
 		'vite.config.ts': "tanstackStart({ importProtection: { behavior: 'error' } })\n",
 		...skillFiles,
 		'instrument.env.shared.mts': 'export const DeploymentEnvSchema = {}\n',

@@ -10,7 +10,6 @@ import { AgenticPromptMarkdownLink } from '@/components/AgenticShell/AgenticProm
 import styles from '@/components/AgenticShell/AgenticThread.module.css'
 import { MessageBubble } from '@/components/PromptChat/MessageBubble'
 import { ScrollAnchor } from '@/components/ScrollAnchor/ScrollAnchor'
-import { buildCatalogViewMessages } from '@/services/a2ui/catalogViewMessages'
 import {
 	buildTaskViewMessages,
 	bulkStatusPrompt,
@@ -40,7 +39,7 @@ function toolResultText(part: ToolResultPart): string {
 	return part.content.map((block) => (block.type === 'text' ? block.content : '')).join('')
 }
 
-const TASK_VIEW_TOOLS = new Set(['showTasksView', 'showTaskView', 'showCatalogView'])
+const TASK_VIEW_TOOLS = new Set(['showTasksView', 'showTaskView'])
 
 function detailRetryPrompt(input: Record<string, unknown> | undefined): string | null {
 	const taskId = input && typeof input.taskId === 'string' ? input.taskId : ''
@@ -60,12 +59,11 @@ function taskViewResults(message: UIMessage) {
 		const call = calls.get(part.toolCallId)
 		if (!call) continue
 		const detailRetry = call.name === 'showTaskView' ? detailRetryPrompt(call.input) : null
-		const retryPrompt = detailRetry ?? (call.name === 'showCatalogView' ? 'Chart my tasks' : 'Show my tasks')
 		results.push({
 			callId: part.toolCallId,
 			toolName: call.name,
 			resultText: toolResultText(part),
-			retryPrompt,
+			retryPrompt: detailRetry ?? 'Show my tasks',
 		})
 	}
 	return results
@@ -73,7 +71,6 @@ function taskViewResults(message: UIMessage) {
 
 export function TaskViewResult({
 	resultText,
-	toolName,
 	asOf,
 	onPrompt,
 	onRetry,
@@ -85,16 +82,7 @@ export function TaskViewResult({
 	onRetry: () => void
 }) {
 	const [selected, setSelected] = useState<string[]>([])
-	const isCatalog = toolName === 'showCatalogView'
-	const catalogMessages = useMemo(
-		() => (isCatalog ? buildCatalogViewMessages(resultText) : null),
-		[isCatalog, resultText],
-	)
-	const taskMessages = useMemo(
-		() => (isCatalog ? null : buildTaskViewMessages(resultText, selected, asOf)),
-		[isCatalog, resultText, selected, asOf],
-	)
-	const messages = catalogMessages ?? taskMessages ?? []
+	const messages = useMemo(() => buildTaskViewMessages(resultText, selected, asOf), [resultText, selected, asOf])
 
 	function onAction(action: UserAction) {
 		const prompt = promptFromA2uiAction(action)

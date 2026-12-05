@@ -148,19 +148,15 @@ describe('buildTaskViewMessages', () => {
 		expect(text).toContain('2 tasks')
 		expect(text).toContain('Status mix')
 		expect(text).toContain('Priority')
-		expect(text).toContain('Assignees')
-		expect(text).toContain('Due dates')
 		const flat = JSON.stringify(messages)
 		expect(flat).toContain('StatCard')
 		expect(flat).toContain('DistributionBar')
 		expect(flat).toContain('DonutChart')
 		expect(flat).toContain('BarChart')
-		expect(flat).toContain('GaugeChart')
-		expect(flat).toContain('BarsList')
+		expect(flat).not.toContain('GaugeChart')
+		expect(flat).not.toContain('BarsList')
 		expect(flat).toContain('"base":{"literalNumber":1}')
 		expect(flat).toContain('"sm":{"literalNumber":2}')
-		expect(flat).toContain('ada@example.com')
-		expect(flat).toContain('2026-11')
 		expect(flat).not.toContain('Showing 20 of')
 		const processor = new A2uiMessageProcessor()
 		expect(() => processor.processMessages(messages)).not.toThrow()
@@ -171,26 +167,6 @@ describe('buildTaskViewMessages', () => {
 		const flat = JSON.stringify(buildTaskViewMessages({ tasks, presentation: 'chart' }))
 		expect(flat).toContain('21 tasks')
 		expect(flat).not.toContain('Showing 20 of 21')
-	})
-
-	it.each([1, 8, 9, 10])('preserves all task counts with %i assignees', (assignees) => {
-		const tasks = Array.from({ length: assignees * 2 }, (_, index) => ({
-			...task,
-			id: `task-${index}`,
-			assignee: `person-${Math.floor(index / 2)}@example.com`,
-		}))
-		const messages = buildTaskViewMessages({ tasks, presentation: 'chart' })
-		const components = messages.flatMap((message) => message.surfaceUpdate?.components ?? [])
-		const rows = Array.from({ length: Math.min(assignees, 8) }, (_, index) => ({
-			name: { literalString: `person-${index}@example.com` },
-			count: { literalNumber: 2 },
-		}))
-		if (assignees > 8) {
-			rows.push({ name: { literalString: 'Other' }, count: { literalNumber: (assignees - 8) * 2 } })
-		}
-		expect(components.map((instance) => instance.component)).toContainEqual({
-			BarChart: expect.objectContaining({ orientation: { literalString: 'vertical' }, data: rows }),
-		})
 	})
 
 	it.each([
@@ -274,14 +250,6 @@ describe('promptFromA2uiAction', () => {
 				timestamp: '2026-01-01T00:00:00.000Z',
 			}),
 		).toBeNull()
-		expect(
-			promptFromA2uiAction({
-				actionName: 'send-prompt',
-				sourceComponentId: 'ask',
-				timestamp: '2026-01-01T00:00:00.000Z',
-				context: { prompt: 'Chart my tasks' },
-			}),
-		).toBe('Chart my tasks')
 	})
 
 	it('turns a selected set into one status prompt and ignores an empty set', () => {

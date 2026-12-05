@@ -77,7 +77,7 @@ coupling into the architecture skill.
 | Unit tests | **Vitest** + Testing Library | jsdom; `renderWithProviders` | AGENTS.md §10 |
 | E2E | **Playwright** | Chromium; seed repo; auth via JWT headers | AGENTS.md §10 |
 | Deploy | **Netlify** | `@netlify/vite-plugin-tanstack-start`; Git deploy previews | AGENTS.md CI/CD; `netlify.toml` |
-| Agentic UI | **A2UI** | Mantine task views: `@a2ui-bridge/core` and `@a2ui-bridge/react` `Surface` with a varied local Mantine 9 catalog (`Column`, `Row`, `Card`, `Text`, `Title`, `Badge`, `Button`, `Table`, `Timeline`, `Tabs`, `Accordion`, `Alert`), `@mantine/charts` primitives (`BarChart`, `BarsList`, `DonutChart`, `PieChart`, `LineChart`, `AreaChart`, `GaugeChart`, `RadarChart`, `RadialBarChart`, `FunnelChart`, `Sparkline`), and custom visuals (`StatCard`, `DistributionBar`). Custom compositions use `showCatalogView`. Do not add `@a2ui-bridge/react-mantine` (Mantine 8 and Tabler). | **`agentic-ux`** |
+| Agentic UI | **A2UI** | Mantine task views: `@a2ui-bridge/core` and `@a2ui-bridge/react` `Surface` with a varied local Mantine 9 catalog (`Column`, `Row`, `Card`, `Text`, `Title`, `Badge`, `Button`, `Table`, `Timeline`, `Tabs`, `Accordion`, `Alert`), `@mantine/charts` primitives used by the lean `chart` presentation (`BarChart`, `DonutChart`, `PieChart`, `LineChart`, `AreaChart`, `Sparkline`), and custom visuals (`StatCard`, `DistributionBar`). Do not add `@a2ui-bridge/react-mantine` (Mantine 8 and Tabler). | **`agentic-ux`** |
 | Package manager | **pnpm** | Lockfile committed | AGENTS.md §12 / §15 |
 
 **Fixed (not listed as choices):** TanStack **Start**, **Router**, **AI**, and CLI — owned by the architecture skill.

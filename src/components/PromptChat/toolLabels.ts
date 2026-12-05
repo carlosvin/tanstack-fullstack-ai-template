@@ -18,7 +18,6 @@ export function getToolLabel(toolName: string): string {
 		deleteTask: 'deleting task',
 		showTasksView: 'showing tasks',
 		showTaskView: 'showing a task',
-		showCatalogView: 'rendering visual view',
 	}
 	return labels[toolName] ?? toolName
 }

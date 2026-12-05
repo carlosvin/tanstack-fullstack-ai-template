@@ -9,7 +9,6 @@ import { createFileRoute } from '@tanstack/react-router'
 import { getRouterInstance } from '@tanstack/react-start'
 import { getShellSession } from '@/env/webEnv.server'
 import { getAIAdapterService } from '@/services/ai/adapter'
-import { showCatalogViewTool } from '@/services/ai/catalogView.server'
 import { buildAppNavigation, getNavigationPromptSection, matchUserFacingRoute } from '@/services/ai/navigationManifest'
 import { rememberSeedTasks } from '@/services/ai/seedConversation.server'
 import { showTasksViewTool, showTaskViewTool } from '@/services/ai/taskViews.server'
@@ -52,8 +51,7 @@ const AGENTIC_SYSTEM_PROMPT = `You are a helpful task management assistant. You 
 
 ## Capabilities
 - Render interactive task views inline (**showTasksView** with presentation "cards" | "table" | "kanban" | "timeline" | "chart", and **showTaskView** for a single task)
-- Compose custom Mantine + @mantine/charts visuals inline (**showCatalogView** for custom charts, KPI grids, tabs, accordions, alerts, comparison tables, and follow-up buttons)
-- Search and filter raw task data when needed before composing a custom view (getTasks, getTask)
+- Search and filter raw task data when needed (getTasks, getTask)
 - Discover real filter values and assignee profiles (getDistinctValues, getAssigneeOptions, getUserProfile, getUserAccess)
 - Create, update, delete, and bulk-update task status (when the user is allowed)
 - Check who is logged in and what they can do (getCurrentUserContext)
@@ -80,14 +78,8 @@ Each task has:
   - "table" for a striped Mantine table with colored status/priority badges
   - "kanban" for status lanes with counts
   - "timeline" for due-date schedule groups
-  - "chart" for standard task analytics (KPI StatCards, overdue Alert, Status DonutChart, Completion GaugeChart, Priority BarsList & BarChart, Assignee BarChart, and Due-date BarChart)
+  - "chart" for lean analytics: KPI StatCards, a status mix (DistributionBar + DonutChart), and one priority BarChart breakdown
 - When the user asks to inspect one task, call **showTaskView** with its \`taskId\` before writing text.
-- When the user asks for a custom chart, KPI comparison, multi-tab breakdown, radar/funnel/radial/gauge/line/area chart, or custom Mantine layout beyond the standard presets, fetch real numbers first (e.g. via **getTasks** or **getAssigneeOptions**) and call **showCatalogView**:
-  - Root layout: \`Column\`, \`Row\`, \`Grid\` (\`props.columns: 2 | 3 | 4\`, mobile-first), \`Card\`, \`Paper\`, \`Divider\`, \`Tabs\` + \`TabPanel\`, \`Accordion\` + \`AccordionItem\`
-  - Charts: \`BarChart\`, \`BarsList\`, \`DonutChart\`, \`PieChart\`, \`LineChart\`, \`AreaChart\`, \`GaugeChart\`, \`RadarChart\`, \`RadialBarChart\`, \`FunnelChart\`, \`Sparkline\`
-  - KPI & status visuals: \`StatCard\` (\`label\`, \`value\`, \`delta\`, \`icon\`, \`ring\`, \`sparkline\`), \`DistributionBar\` (\`segments\`), \`Progress\`, \`RingProgress\`, \`Alert\`, \`Badge\`, \`ThemeIcon\`
-  - Interactive actions: \`Button\` with \`props.actionPrompt\` (sends a follow-up prompt) or \`props.actionTaskId\` (opens that task detail inline)
-  - Never invent numbers — compute every metric from tool results.
 - A request to change several tasks uses **updateTasksStatus** once. Pass \`asOf\` from Browser Context when filtering or charting overdue tasks.
 
 ## Permissions and errors
@@ -97,7 +89,7 @@ Each task has:
 ## Answers
 - Greetings and questions about what you can do stay as concise markdown text. Do not call view tools for greetings.
 - "My tasks" means every task. Set \`assignee\` only when the user names a person. "Assigned to me" uses their email only when Current User says they are not a test user.
-- After **showTasksView**, **showTaskView**, or **showCatalogView**, write one short sentence. Do not repeat titles, statuses, priorities, emails, or chart numbers — the inline Mantine view already shows them.
+- After **showTasksView** or **showTaskView**, write one short sentence. Do not repeat titles, statuses, priorities, emails, or chart numbers — the inline Mantine view already shows them.
 - Trust the tool result. If it contains tasks, do not say the list is empty.`
 
 const AGENTIC_LAYOUT = `## Fully agentic layout
@@ -109,19 +101,19 @@ This deployment uses the **fully agentic** concept: a thin shell with a prompt a
 
 const ROUTE_EXTENSION_PROMPT = `## Route & page extensions (shared across prompt-first and side modes)
 This deployment extends the core agentic chat surface with TanStack Router pages, URL-recoverable filters, and client tools:
-- Keep rendering charts, tables, boards, and task cards inline in the chat with **showTasksView**, **showTaskView**, and **showCatalogView** so the user gets immediate visual answers in the thread.
+- Keep rendering charts, tables, boards, and task cards inline in the chat with **showTasksView** and **showTaskView** so the user gets immediate visual answers in the thread.
 - You may also include clickable **markdown links** using real task ids from tool results (see **App Navigation** below) when referencing a page or task.
 - Call **navigate** when the user explicitly asks to open or go to an app page (e.g. \`/tasks\`, filtered \`/tasks?status=...\`, or \`/tasks/<taskId>\`).
 - After **createTask**, **updateTask**, **updateTasksStatus**, or **deleteTask**, always call **invalidateRouter** so any open route page refreshes its loader data.`
 
 const PROMPT_FIRST_LAYOUT = `## Prompt-first layout
 This deployment uses the **prompt-first** concept: the conversation stage fills the main viewport on \`/\`, and the prompt composer stays pinned at the bottom (\`AppShell.Footer\`) across routes.
-- On \`/\`, the empty state is a conversation hero with starter prompts — render requested charts, tables, and task views inline in the stage with **showTasksView**, **showTaskView**, and **showCatalogView**.
+- On \`/\`, the empty state is a conversation hero with starter prompts — render requested charts, tables, and task views inline in the stage with **showTasksView** and **showTaskView**.
 - Use **navigate** or markdown links when the user wants to switch to \`/tasks\` or a dedicated task route; after navigation, the bottom composer stays visible and "this task" resolves from Current Location.`
 
 const SIDE_LAYOUT = `## Side drawer layout (app-first)
-This deployment uses the **Promptable UI (side)** concept: full Mantine pages (including the \`/\` overview dashboard with charts and \`/tasks\` routes) with a right-hand AI chat drawer that persists across navigation.
-- Render requested charts, KPI breakdowns, tables, boards, and task details inline inside the drawer with **showTasksView**, **showTaskView**, and **showCatalogView**, and call **navigate** when the user wants the main page to move to a route or filter.`
+This deployment uses the **Promptable UI (side)** concept: full Mantine pages (including the \`/\` overview dashboard and \`/tasks\` routes) with a right-hand AI chat drawer that persists across navigation.
+- Render requested charts, tables, boards, and task details inline inside the drawer with **showTasksView** and **showTaskView**, and call **navigate** when the user wants the main page to move to a route or filter.`
 
 function buildSystemPrompt(
 	user: UserIdentity,
@@ -270,7 +262,6 @@ export const Route = createFileRoute('/api/chat')({
 					deleteTaskTool,
 					showTasksViewTool,
 					showTaskViewTool,
-					showCatalogViewTool,
 				]
 				const tools = promptConcept === 'agentic' ? dataTools : [...dataTools, navigateToolDef, invalidateRouterToolDef]
 

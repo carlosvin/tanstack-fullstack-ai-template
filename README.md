@@ -209,7 +209,7 @@ Same schemas, repositories, and tools. **Agentic** is the simplest foundational 
 flowchart TB
     subgraph SharedCore ["Shared Agentic Core (All 3 UX Modes)"]
         CorePrompt["AGENTIC_SYSTEM_PROMPT"]
-        ViewTools["showTasksView + showTaskView + showCatalogView"]
+        ViewTools["showTasksView + showTaskView"]
         Catalog["Mantine 9 + @mantine/charts A2UI catalog"]
         Thread["AgenticMessageItems + AgenticA2uiSurface"]
         CorePrompt --> ViewTools --> Catalog --> Thread
