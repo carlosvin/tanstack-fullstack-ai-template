@@ -322,12 +322,12 @@ This is the **Promptable UI (side)** recipe. The AI chat is a Mantine [`Drawer`]
 
 ### Chat Drawer Rendering
 
-Assistant messages are rendered with [`react-markdown`](https://github.com/remarkjs/react-markdown) + [`remark-gfm`](https://github.com/remarkjs/remark-gfm) inside a `div` with the `.markdown` CSS Module class from `PromptChat.module.css` (shared by `ChatDrawer` and `PromptBar`).
+The markdown contract is **Shared markdown** in the [promptable-ux skill](.agents/skills/promptable-ux/SKILL.md): one renderer for authored documents and assistant messages, elements mapped to the UI kit, the kit's code-highlight component when the library ships one, and `mermaid` fences as diagrams on both surfaces. Packages: [reference-tech-stack](.agents/skills/reference-tech-stack/SKILL.md) (`@mantine/code-highlight`, `mermaid`). Those packages are not installed yet.
 
-- **Tables**: GFM tables render as native `<table>` elements styled in the CSS Module with Mantine CSS variables (`--mantine-color-default-border`, `--mantine-color-default-hover`, `--mantine-font-size-xs`). Do **not** use Mantine `Table` components for markdown output — extend the `.markdown` CSS class instead.
-- **Code blocks**: `pre` and `code` elements are styled in the same CSS Module using `--mantine-font-family-monospace` and `--mantine-radius-md`. No syntax highlighting library is included by default.
+This repo still paints assistant text with [`react-markdown`](https://github.com/remarkjs/react-markdown) + [`remark-gfm`](https://github.com/remarkjs/remark-gfm) inside a `div` with the `.markdown` class from `PromptChat.module.css` (shared by `ChatDrawer` and `PromptBar`). `docs/help.md` is parsed for suggested prompts and is not rendered as a page. Native `pre`, `code`, and `table` elements are styled in that CSS module with Mantine CSS variables. Do not add a second markdown stylesheet for a document surface. The next document surface uses the shared renderer (reading density for documents, compact density for chat) instead of copying `.markdown`.
+
 - **Internal links**: A custom `MarkdownLink` component detects internal paths (starts with `/`, not `/api/`) and renders TanStack Router `Link` with `preload="intent"` and query param parsing. Clicking navigates the app via client-side routing without closing the drawer or losing chat history — the drawer is mounted at the root layout level (`AppLayout`) so its `useChat` message state survives route changes. External links render as `<a target="_blank" rel="noopener noreferrer">`.
-- **Adding markdown features**: To support new markdown elements (e.g. syntax highlighting, custom block renderers), add a `components` entry to the `Markdown` component in `ChatDrawer.tsx` and extend the `.markdown` CSS Module rules using Mantine CSS variables for theme consistency.
+- **Adding markdown features**: Extend the shared renderer (component map and fenced-block registry). A new document page and the chat thread call that same component.
 
 ### System Prompt Generation
 
