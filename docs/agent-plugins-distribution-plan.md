@@ -114,7 +114,7 @@ See `plugin/plugin.json`. Name: `tanstack-promptable-fullstack`. Keep `plugin/pl
 | A7 | CI runs `skills:plugin-check` | Done |
 | A8 | Keep companion `npx skills` commands unchanged (compat) | Superseded — install commands moved out of `SKILL.md` (Snyk W012/W013); human docs retain fallback |
 
-**Follow-up (security):** Companion sections no longer instruct agents to run `npx skills`. `skills:check` requires the no-auto-install trust boundary and rejects `npx skills` / raw `AGENTS.md` handbook URLs in skill bodies.
+**Follow-up (security):** Companion sections no longer instruct agents to run `npx skills`. `skills:check` requires the no-auto-install trust boundary and rejects `npx` run instructions and `raw.githubusercontent.com` links in skill bodies.
 
 ### Phase B — Ability upgrades — **done**
 
@@ -154,7 +154,7 @@ Consumer docs live in [`plugin/README.md`](../plugin/README.md). Summary:
 
 | Command | Role |
 |---------|------|
-| `pnpm skills:check` | Companion reciprocity + `npx skills` install command strings |
+| `pnpm skills:check` | Companion reciprocity; rejects `npx` run instructions and `raw.githubusercontent.com` links in skill bodies |
 | `pnpm skills:sync-plugin` | Copy `.agents/skills` → `plugin/skills` |
 | `pnpm skills:plugin-check` | Agent Plugins manifest + mirror integrity + version alignment |
 | `pnpm skills:prepare` | sync + check + plugin-check |
