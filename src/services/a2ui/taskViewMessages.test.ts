@@ -155,6 +155,8 @@ describe('buildTaskViewMessages', () => {
 		expect(flat).toContain('DistributionBar')
 		expect(flat).toContain('DonutChart')
 		expect(flat).toContain('BarChart')
+		expect(flat).toContain('GaugeChart')
+		expect(flat).toContain('BarsList')
 		expect(flat).toContain('"base":{"literalNumber":1}')
 		expect(flat).toContain('"sm":{"literalNumber":2}')
 		expect(flat).toContain('ada@example.com')
@@ -272,6 +274,14 @@ describe('promptFromA2uiAction', () => {
 				timestamp: '2026-01-01T00:00:00.000Z',
 			}),
 		).toBeNull()
+		expect(
+			promptFromA2uiAction({
+				actionName: 'send-prompt',
+				sourceComponentId: 'ask',
+				timestamp: '2026-01-01T00:00:00.000Z',
+				context: { prompt: 'Chart my tasks' },
+			}),
+		).toBe('Chart my tasks')
 	})
 
 	it('turns a selected set into one status prompt and ignores an empty set', () => {

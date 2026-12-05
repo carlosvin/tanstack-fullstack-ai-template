@@ -3,12 +3,17 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import {
 	BarChartAdapter,
+	BarsListAdapter,
 	DateTimeInputAdapter,
 	DistributionBarAdapter,
 	DonutChartAdapter,
+	FunnelChartAdapter,
+	GaugeChartAdapter,
 	PasswordInputAdapter,
 	PinInputAdapter,
 	PopoverAdapter,
+	RadarChartAdapter,
+	RadialBarChartAdapter,
 	StatCardAdapter,
 	TabsAdapter,
 } from '@/services/a2ui/mantineAdapters'
@@ -194,8 +199,79 @@ describe('chart and custom visual adapters', () => {
 					surfaceId="@default"
 					components={{}}
 				/>
+				<BarsListAdapter
+					node={{ id: 'empty-bars', type: 'BarsList', properties: { data: [] } }}
+					onAction={vi.fn()}
+					surfaceId="@default"
+					components={{}}
+				/>
+				<GaugeChartAdapter
+					node={{ id: 'empty-gauge', type: 'GaugeChart', properties: {} }}
+					onAction={vi.fn()}
+					surfaceId="@default"
+					components={{}}
+				/>
+				<RadarChartAdapter
+					node={{ id: 'empty-radar', type: 'RadarChart', properties: { data: [], series: [] } }}
+					onAction={vi.fn()}
+					surfaceId="@default"
+					components={{}}
+				/>
+				<RadialBarChartAdapter
+					node={{ id: 'empty-radial', type: 'RadialBarChart', properties: { data: [] } }}
+					onAction={vi.fn()}
+					surfaceId="@default"
+					components={{}}
+				/>
+				<FunnelChartAdapter
+					node={{ id: 'empty-funnel', type: 'FunnelChart', properties: { data: [] } }}
+					onAction={vi.fn()}
+					surfaceId="@default"
+					components={{}}
+				/>
 			</MantineProvider>,
 		)
-		expect(screen.getAllByText('No chart data')).toHaveLength(2)
+		expect(screen.getAllByText('No chart data')).toHaveLength(7)
+	})
+
+	it('renders BarsList and GaugeChart from labeled values', () => {
+		render(
+			<MantineProvider>
+				<BarsListAdapter
+					node={{
+						id: 'bars',
+						type: 'BarsList',
+						properties: {
+							barsLabel: { literalString: 'Priority' },
+							valueLabel: { literalString: 'Tasks' },
+							data: [
+								{ name: { literalString: 'High' }, value: { literalNumber: 3 }, color: { literalString: 'orange' } },
+								{ name: { literalString: 'Low' }, value: { literalNumber: 1 }, color: { literalString: 'gray' } },
+							],
+						},
+					}}
+					onAction={vi.fn()}
+					surfaceId="@default"
+					components={{}}
+				/>
+				<GaugeChartAdapter
+					node={{
+						id: 'gauge',
+						type: 'GaugeChart',
+						properties: {
+							value: { literalNumber: 75 },
+							label: { literalString: '75%' },
+							filledColor: { literalString: 'green' },
+						},
+					}}
+					onAction={vi.fn()}
+					surfaceId="@default"
+					components={{}}
+				/>
+			</MantineProvider>,
+		)
+		expect(screen.getByText('Priority')).toBeTruthy()
+		expect(screen.getByText('High')).toBeTruthy()
+		expect(screen.getByText('75%')).toBeTruthy()
 	})
 })

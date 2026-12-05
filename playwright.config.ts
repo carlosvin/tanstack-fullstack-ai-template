@@ -50,5 +50,16 @@ export default defineConfig({
 				PORT: '3001',
 			},
 		},
+		{
+			command: 'PROMPT_CONCEPT=prompt-first PORT=3002 pnpm start',
+			url: 'http://localhost:3002',
+			reuseExistingServer: true,
+			timeout: 60_000,
+			env: {
+				...sharedWebServerEnv,
+				PROMPT_CONCEPT: 'prompt-first',
+				PORT: '3002',
+			},
+		},
 	],
 })
