@@ -273,18 +273,28 @@ export function buildSealedA2uiMessages(components: ComponentInstance[], rootId 
 	])
 }
 
-function messages(components: ComponentInstance[]): ServerToClientMessage[] {
-	return buildSealedA2uiMessages(components)
-}
-
-function note(text: string): ServerToClientMessage[] {
-	return messages([
+/** Empty/error A2UI surface shared by task and catalog view builders. */
+export function buildNoteMessages(text: string): ServerToClientMessage[] {
+	return buildSealedA2uiMessages([
 		{
 			id: 'root',
 			component: { Column: { children: { explicitList: ['note'] } } },
 		},
 		textNode('note', text, 'body'),
 	])
+}
+
+/** Parse a tool payload string/object into a plain object, or null. */
+export function parseJsonObject(payload: unknown): object | null {
+	let data: unknown = payload
+	if (typeof payload === 'string') {
+		try {
+			data = JSON.parse(payload)
+		} catch {
+			return null
+		}
+	}
+	return typeof data === 'object' && data !== null && !Array.isArray(data) ? data : null
 }
 
 function dueLabel(task: Task, asOf?: string): string | null {
@@ -421,7 +431,10 @@ function listMessages(
 			textNode('overflow', `Showing ${shown.length} of ${tasks.length}. Ask for a narrower filter.`, 'caption'),
 		)
 	}
-	return messages([{ id: 'root', component: { Column: { children: { explicitList: childIds } } } }, ...nodes])
+	return buildSealedA2uiMessages([
+		{ id: 'root', component: { Column: { children: { explicitList: childIds } } } },
+		...nodes,
+	])
 }
 
 function tableCell(id: string, text: string, header = false): ComponentInstance[] {
@@ -555,7 +568,10 @@ function tableMessages(
 		childIds.push(...bulk.ids)
 		nodes.push(...bulk.nodes)
 	}
-	return messages([{ id: 'root', component: { Column: { children: { explicitList: childIds } } } }, ...nodes])
+	return buildSealedA2uiMessages([
+		{ id: 'root', component: { Column: { children: { explicitList: childIds } } } },
+		...nodes,
+	])
 }
 
 function appendCards(
@@ -632,7 +648,10 @@ function kanbanMessages(
 			textNode('overflow', `Showing ${shown.length} of ${tasks.length}. Ask for a narrower filter.`, 'caption'),
 		)
 	}
-	return messages([{ id: 'root', component: { Column: { children: { explicitList: childIds } } } }, ...nodes])
+	return buildSealedA2uiMessages([
+		{ id: 'root', component: { Column: { children: { explicitList: childIds } } } },
+		...nodes,
+	])
 }
 
 function timelineGroups(tasks: Task[]): Array<{ dueDate: string | null; tasks: Task[] }> {
@@ -711,7 +730,10 @@ function timelineMessages(
 			textNode('overflow', `Showing ${shown.length} of ${tasks.length}. Ask for a narrower filter.`, 'caption'),
 		)
 	}
-	return messages([{ id: 'root', component: { Column: { children: { explicitList: childIds } } } }, ...nodes])
+	return buildSealedA2uiMessages([
+		{ id: 'root', component: { Column: { children: { explicitList: childIds } } } },
+		...nodes,
+	])
 }
 
 function detailMessages(task: Task, asOf?: string): ServerToClientMessage[] {
@@ -744,7 +766,7 @@ function detailMessages(task: Task, asOf?: string): ServerToClientMessage[] {
 		},
 		textNode('back-label', 'All tasks', 'body', 40),
 	]
-	return messages(nodes)
+	return buildSealedA2uiMessages(nodes)
 }
 
 function countStatus(tasks: Task[], status: Task['status']): number {
@@ -883,7 +905,10 @@ function chartMessages(tasks: Task[], asOf: string | undefined): ServerToClientM
 			textNode('empty-title', 'No tasks match', 'h3', MAX_TITLE),
 			textNode('empty-note', 'Try another filter, or ask to see every task.', 'body'),
 		)
-		return messages([{ id: 'root', component: { Column: { children: { explicitList: childIds } } } }, ...nodes])
+		return buildSealedA2uiMessages([
+			{ id: 'root', component: { Column: { children: { explicitList: childIds } } } },
+			...nodes,
+		])
 	}
 
 	const slices = TASK_STATUSES.flatMap((status) => {
@@ -898,16 +923,17 @@ function chartMessages(tasks: Task[], asOf: string | undefined): ServerToClientM
 			},
 		]
 	})
-	const priorityRows = TASK_PRIORITIES.map(
-		(priority) =>
-			[priorityLabel(priority), tasks.filter((task) => task.priority === priority).length] as [string, number],
-	)
-	const priorityBars = TASK_PRIORITIES.flatMap((priority) => {
-		const count = tasks.filter((task) => task.priority === priority).length
+	const priorityCounts = TASK_PRIORITIES.map((priority) => ({
+		priority,
+		label: priorityLabel(priority),
+		count: tasks.filter((task) => task.priority === priority).length,
+	}))
+	const priorityRows: Array<[string, number]> = priorityCounts.map(({ label, count }) => [label, count])
+	const priorityBars = priorityCounts.flatMap(({ priority, label, count }) => {
 		if (count === 0) return []
 		return [
 			{
-				name: boundString(priorityLabel(priority), MAX_BADGE),
+				name: boundString(label, MAX_BADGE),
 				value: boundNumber(count),
 				color: boundString(priorityColor(priority), 20),
 			},
@@ -997,7 +1023,10 @@ function chartMessages(tasks: Task[], asOf: string | undefined): ServerToClientM
 		childIds.push('due-title', 'due-chart')
 		nodes.push(titleNode('due-title', 'Due dates'), barChartNode('due-chart', dueMonths, 'orange'))
 	}
-	return messages([{ id: 'root', component: { Column: { children: { explicitList: childIds } } } }, ...nodes])
+	return buildSealedA2uiMessages([
+		{ id: 'root', component: { Column: { children: { explicitList: childIds } } } },
+		...nodes,
+	])
 }
 
 function parseTasks(value: unknown): Task[] | null {
@@ -1015,29 +1044,17 @@ function readAsOf(data: object): string | undefined {
 	return data.asOf
 }
 
-function parseTaskViewPayload(payload: unknown): object | null {
-	let data: unknown = payload
-	if (typeof payload === 'string') {
-		try {
-			data = JSON.parse(payload)
-		} catch {
-			return null
-		}
-	}
-	return typeof data === 'object' && data !== null && !Array.isArray(data) ? data : null
-}
-
 export function buildTaskViewMessages(
 	payload: unknown,
 	selectedIds: readonly string[] = [],
 	fallbackAsOf?: string,
 ): ServerToClientMessage[] {
-	const data = parseTaskViewPayload(payload)
-	if (!data) return note('This view has no data yet.')
-	if ('error' in data && typeof data.error === 'string') return note(clip(data.error, 240))
+	const data = parseJsonObject(payload)
+	if (!data) return buildNoteMessages('This view has no data yet.')
+	if ('error' in data && typeof data.error === 'string') return buildNoteMessages(clip(data.error, 240))
 	if ('tasks' in data) {
 		const tasks = parseTasks(data.tasks)
-		if (!tasks) return note('This view has no data yet.')
+		if (!tasks) return buildNoteMessages('This view has no data yet.')
 		const presentation =
 			'presentation' in data &&
 			(data.presentation === 'table' ||
@@ -1055,10 +1072,10 @@ export function buildTaskViewMessages(
 	}
 	if ('task' in data) {
 		const parsed = TaskSchema.safeParse(data.task)
-		if (!parsed.success) return note('This view has no data yet.')
+		if (!parsed.success) return buildNoteMessages('This view has no data yet.')
 		return detailMessages(parsed.data, readAsOf(data) ?? fallbackAsOf)
 	}
-	return note('This view has no data yet.')
+	return buildNoteMessages('This view has no data yet.')
 }
 
 /** Map a catalog action to the next prompt. Unknown names are ignored. */
@@ -1103,7 +1120,7 @@ export function taskViewIntent(action: UserAction): TaskViewIntent {
 
 /** Follow-up the model turns into updateTasksStatus. Empty selection sends nothing. */
 export function bulkStatusPrompt(payload: unknown, selectedIds: readonly string[], status: TaskStatus): string | null {
-	const data = parseTaskViewPayload(payload)
+	const data = parseJsonObject(payload)
 	if (!data || !('tasks' in data)) return null
 	const tasks = parseTasks(data.tasks)
 	if (!tasks) return null

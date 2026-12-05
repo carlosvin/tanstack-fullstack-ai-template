@@ -1,14 +1,3 @@
-/**
- * Custom A2UI Mantine + Charts composition tool.
- *
- * Lets the AI compose custom Mantine visual layouts (StatCard grids, BarChart,
- * BarsList, DonutChart, PieChart, LineChart, AreaChart, GaugeChart, RadarChart,
- * RadialBarChart, FunnelChart, Tabs, Accordion, Alert, Timeline, Table, and
- * follow-up Buttons) across all three UX modes (`agentic`, `prompt-first`,
- * and `side`). The client normalizes and validates every node through the
- * allowlisted Mantine catalog before rendering.
- */
-
 import { toolDefinition } from '@tanstack/ai'
 import { createSafeServerTool } from '@/services/ai/serverTool'
 import { ShowCatalogViewInputSchema } from '@/services/schemas/schemas'

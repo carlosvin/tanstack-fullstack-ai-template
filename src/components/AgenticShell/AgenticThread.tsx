@@ -19,9 +19,8 @@ import {
 } from '@/services/a2ui/taskViewMessages'
 import { getTask } from '@/services/api/serverFns'
 import { findRememberedTask } from '@/services/repository/conversationTasks'
+import { suggestedPrompts } from '@/utils/suggestedPrompts'
 import { useCalendarToday } from '@/utils/useCalendarToday'
-
-const AGENTIC_STARTERS = ['Show my tasks', 'Chart my tasks', 'Show kanban board', 'Show overdue tasks']
 
 const DETAIL_PROMPT = /^Open the detail view for (.+)\. The task id is ([^\s.]+)\.$/
 
@@ -47,15 +46,6 @@ function detailRetryPrompt(input: Record<string, unknown> | undefined): string |
 	const taskId = input && typeof input.taskId === 'string' ? input.taskId : ''
 	if (!taskId || /[\s.]/.test(taskId)) return null
 	return `Open the detail view for Task. The task id is ${taskId}.`
-}
-
-function isCatalogPayload(resultText: string): boolean {
-	try {
-		const parsed: unknown = JSON.parse(resultText)
-		return isRecord(parsed) && 'catalog' in parsed
-	} catch {
-		return false
-	}
 }
 
 function taskViewResults(message: UIMessage) {
@@ -95,13 +85,16 @@ export function TaskViewResult({
 	onRetry: () => void
 }) {
 	const [selected, setSelected] = useState<string[]>([])
-	const messages = useMemo(
-		() =>
-			toolName === 'showCatalogView' || isCatalogPayload(resultText)
-				? buildCatalogViewMessages(resultText)
-				: buildTaskViewMessages(resultText, selected, asOf),
-		[resultText, toolName, selected, asOf],
+	const isCatalog = toolName === 'showCatalogView'
+	const catalogMessages = useMemo(
+		() => (isCatalog ? buildCatalogViewMessages(resultText) : null),
+		[isCatalog, resultText],
 	)
+	const taskMessages = useMemo(
+		() => (isCatalog ? null : buildTaskViewMessages(resultText, selected, asOf)),
+		[isCatalog, resultText, selected, asOf],
+	)
+	const messages = catalogMessages ?? taskMessages ?? []
 
 	function onAction(action: UserAction) {
 		const prompt = promptFromA2uiAction(action)
@@ -272,7 +265,7 @@ export function AgenticThread({ scrollHeight }: { scrollHeight?: string | number
 								</Text>
 							</Stack>
 							<SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm" w="100%">
-								{AGENTIC_STARTERS.map((prompt) => (
+								{suggestedPrompts.map((prompt) => (
 									<button key={prompt} type="button" className={styles.starter} onClick={() => handlePrompt(prompt)}>
 										<Text component="span" size="sm" fw={500}>
 											{prompt}

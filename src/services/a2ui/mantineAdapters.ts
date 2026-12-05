@@ -2297,7 +2297,6 @@ function BarsListView({
 	})
 }
 
-/** Ranked horizontal proportion bars with inline labels and counts. */
 export const BarsListAdapter = createAdapter(BarsListView, {
 	mapProps: (a2ui) => ({
 		data: barsListRows(a2ui.data ?? a2ui.bars),
@@ -2359,22 +2358,24 @@ function GaugeChartView({
 	})
 }
 
-/** Semicircular gauge for completion rate, SLA, or target progress. */
+function optionalFiniteNumber(value: unknown): number | undefined {
+	const unwrapped = unwrap(value)
+	if (typeof unwrapped === 'number' && Number.isFinite(unwrapped)) return unwrapped
+	if (typeof unwrapped === 'string' && unwrapped.trim().length > 0) {
+		const parsed = Number.parseFloat(unwrapped)
+		if (Number.isFinite(parsed)) return parsed
+	}
+	return undefined
+}
+
 export const GaugeChartAdapter = createAdapter(GaugeChartView, {
 	mapProps: (a2ui) => {
-		const rawValue = unwrap(a2ui.value ?? a2ui.numericValue ?? a2ui.progress)
-		const parsedValue =
-			typeof rawValue === 'number' && Number.isFinite(rawValue)
-				? rawValue
-				: typeof rawValue === 'string' && rawValue.trim().length > 0
-					? Number.parseFloat(rawValue)
-					: Number.NaN
-		const rawTarget = unwrap(a2ui.target)
+		const parsedValue = optionalFiniteNumber(a2ui.value ?? a2ui.numericValue ?? a2ui.progress)
 		return {
-			value: Number.isFinite(parsedValue) ? parsedValue : null,
+			value: parsedValue ?? null,
 			min: asNumber(a2ui.min, 0),
 			max: asNumber(a2ui.max, 100),
-			target: typeof rawTarget === 'number' && Number.isFinite(rawTarget) ? rawTarget : undefined,
+			target: optionalFiniteNumber(a2ui.target),
 			sections: gaugeSections(a2ui.sections ?? a2ui.segments),
 			size: asNumber(a2ui.size ?? a2ui.chartSize, 180),
 			thickness: asNumber(a2ui.thickness, 14),
@@ -2418,7 +2419,6 @@ function RadarChartView({
 	})
 }
 
-/** Multi-axis radar chart for comparing dimensions across one or more series. */
 export const RadarChartAdapter = createAdapter(RadarChartView, {
 	mapProps: (a2ui) => ({
 		data: barRows(a2ui.data),
@@ -2496,7 +2496,6 @@ function FunnelChartView({
 	})
 }
 
-/** Stage-to-stage funnel chart for workflow progression. */
 export const FunnelChartAdapter = createAdapter(FunnelChartView, {
 	mapProps: (a2ui) => ({
 		data: sliceData(a2ui.data),

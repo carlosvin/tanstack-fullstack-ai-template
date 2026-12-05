@@ -1,67 +1,73 @@
 /**
  * Normalizes compact `showCatalogView` payloads into sealed, allowlisted A2UI
- * messages rendered by `AgenticA2uiSurface` and `mantineTaskCatalog`.
- *
- * The AI supplies a flat node list (`{ id, type, props, child, children }`)
- * without `{ literalString }` or `{ explicitList }` boilerplate. Every output
- * message still passes through `buildSealedA2uiMessages` (`sealComponentIds`
- * + `acceptA2uiMessages`), so unknown types and dangling references are dropped.
+ * messages. The AI supplies a flat node list without `{ literalString }` /
+ * `{ explicitList }` boilerplate; output still goes through
+ * `buildSealedA2uiMessages` so unknown types and dangling refs are dropped.
  */
 
 import type { ServerToClientMessage } from '@a2ui-bridge/core'
 import { isAllowedA2uiComponent } from '@/services/a2ui/mantineCatalog'
-import { buildSealedA2uiMessages, type ComponentInstance } from '@/services/a2ui/taskViewMessages'
-import { type CatalogNode, ShowCatalogViewInputSchema } from '@/services/schemas/schemas'
+import {
+	buildNoteMessages,
+	buildSealedA2uiMessages,
+	type ComponentInstance,
+	parseJsonObject,
+} from '@/services/a2ui/taskViewMessages'
+import { type CatalogNode, type CatalogNodeProps, ShowCatalogViewInputSchema } from '@/services/schemas/schemas'
 
-const SERIES_CHARTS = new Set([
-	'BarChart',
-	'barChart',
-	'barchart',
-	'LineChart',
-	'lineChart',
-	'linechart',
-	'AreaChart',
-	'areaChart',
-	'areachart',
-	'RadarChart',
-	'radarChart',
-	'radarchart',
-])
-
+const SERIES_CHARTS = new Set(['barchart', 'linechart', 'areachart', 'radarchart'])
 const NUMERIC_VALUE_WIDGETS = new Set([
-	'GaugeChart',
-	'gaugeChart',
 	'gaugechart',
-	'Gauge',
 	'gauge',
-	'Progress',
 	'progress',
-	'ProgressBar',
-	'progressBar',
-	'RingProgress',
-	'ringProgress',
-	'CircularProgress',
-	'circularProgress',
-	'Slider',
+	'progressbar',
+	'ringprogress',
+	'circularprogress',
 	'slider',
 ])
+const LIST_CONTAINERS = new Set(['column', 'row', 'list', 'stack', 'group'])
 
-const LIST_CONTAINERS = new Set(['Column', 'column', 'Row', 'row', 'List', 'list', 'Stack', 'stack', 'Group', 'group'])
+const STRING_PROPS = [
+	'text',
+	'title',
+	'label',
+	'message',
+	'description',
+	'color',
+	'variant',
+	'size',
+	'icon',
+	'gap',
+	'align',
+	'justify',
+	'dataKey',
+	'orientation',
+	'chartLabel',
+	'barsLabel',
+	'valueLabel',
+	'defaultValue',
+	'delta',
+	'deltaColor',
+] as const satisfies ReadonlyArray<keyof CatalogNodeProps>
 
-function fallbackMessages(text: string): ServerToClientMessage[] {
-	return buildSealedA2uiMessages([
-		{ id: 'root', component: { Column: { children: { explicitList: ['fallback-note'] } } } },
-		{
-			id: 'fallback-note',
-			component: { Text: { text: { literalString: text.slice(0, 240) }, usageHint: 'body' } },
-		},
-	])
-}
+const NUMBER_PROPS = ['level', 'height', 'thickness', 'ring', 'min', 'max', 'target'] as const satisfies ReadonlyArray<
+	keyof CatalogNodeProps
+>
+
+const BOOL_PROPS = [
+	'grow',
+	'withBorder',
+	'striped',
+	'withLegend',
+	'withLabels',
+	'multiple',
+] as const satisfies ReadonlyArray<keyof CatalogNodeProps>
 
 function canonicalType(rawType: string): string {
-	if (rawType === 'Tabs' || rawType === 'tabs') return 'TabsNav'
-	if (rawType === 'Icon' || rawType === 'icon') return 'ThemeIcon'
-	if (rawType === 'Modal' || rawType === 'modal' || rawType === 'Dialog' || rawType === 'dialog') return 'Paper'
+	const lower = rawType.toLowerCase()
+	if (lower === 'tabs') return 'TabsNav'
+	if (lower === 'icon') return 'ThemeIcon'
+	if (lower === 'modal' || lower === 'dialog') return 'Paper'
 	return rawType
 }
 
@@ -100,13 +106,21 @@ function createIdAllocator(reserved: Set<string>): (preferred: string) => string
 	}
 }
 
-function sparklineNumericValues(props: NonNullable<CatalogNode['props']>): number[] | undefined {
-	if (props.sparkline !== undefined) return props.sparkline
-	if (props.data === undefined) return undefined
-	const values = props.data
-		.map((point) => point.value)
-		.filter((value): value is number => typeof value === 'number' && Number.isFinite(value))
-	return values.length > 0 ? values : undefined
+function assignLiteralProps(body: Record<string, unknown>, props: CatalogNodeProps) {
+	for (const key of STRING_PROPS) {
+		const value = props[key]
+		if (typeof value === 'string') body[key] = { literalString: value }
+	}
+	for (const key of NUMBER_PROPS) {
+		const value = props[key]
+		if (typeof value === 'number') body[key] = { literalNumber: value }
+	}
+	for (const key of BOOL_PROPS) {
+		const value = props[key]
+		if (typeof value === 'boolean') body[key] = { literalBool: value }
+	}
+	if (props.usageHint !== undefined) body.usageHint = props.usageHint
+	if (props.chartSize !== undefined) body.size = { literalNumber: props.chartSize }
 }
 
 function normalizeNode(node: CatalogNode, allocateId: (preferred: string) => string): ComponentInstance[] {
@@ -118,48 +132,15 @@ function normalizeNode(node: CatalogNode, allocateId: (preferred: string) => str
 	const props = node.props ?? {}
 	const extra: ComponentInstance[] = []
 	const body: Record<string, unknown> = {}
-	const isSparkline = type === 'Sparkline' || type === 'sparkline'
+	const kind = type.toLowerCase()
+	const isSparkline = kind === 'sparkline'
 
-	if (props.text !== undefined) body.text = { literalString: props.text }
-	if (props.title !== undefined) body.title = { literalString: props.title }
-	if (props.label !== undefined) body.label = { literalString: props.label }
-	if (props.message !== undefined) body.message = { literalString: props.message }
-	if (props.description !== undefined) body.description = { literalString: props.description }
-	if (props.color !== undefined) body.color = { literalString: props.color }
-	if (props.variant !== undefined) body.variant = { literalString: props.variant }
-	if (props.usageHint !== undefined) body.usageHint = props.usageHint
-	if (props.level !== undefined) body.level = { literalNumber: props.level }
-	if (props.size !== undefined) body.size = { literalString: props.size }
-	if (props.icon !== undefined) body.icon = { literalString: props.icon }
-	if (props.gap !== undefined) body.gap = { literalString: props.gap }
-	if (props.align !== undefined) body.align = { literalString: props.align }
-	if (props.justify !== undefined) body.justify = { literalString: props.justify }
-	if (props.grow !== undefined) body.grow = { literalBool: props.grow }
-	if (props.withBorder !== undefined) body.withBorder = { literalBool: props.withBorder }
-	if (props.striped !== undefined) body.striped = { literalBool: props.striped }
-	if (props.dataKey !== undefined) body.dataKey = { literalString: props.dataKey }
-	if (props.orientation !== undefined) body.orientation = { literalString: props.orientation }
-	if (props.chartLabel !== undefined) body.chartLabel = { literalString: props.chartLabel }
-	if (props.barsLabel !== undefined) body.barsLabel = { literalString: props.barsLabel }
-	if (props.valueLabel !== undefined) body.valueLabel = { literalString: props.valueLabel }
-	if (props.withLegend !== undefined) body.withLegend = { literalBool: props.withLegend }
-	if (props.withLabels !== undefined) body.withLabels = { literalBool: props.withLabels }
-	if (props.height !== undefined) body.height = { literalNumber: props.height }
-	if (props.chartSize !== undefined) body.size = { literalNumber: props.chartSize }
-	if (props.thickness !== undefined) body.thickness = { literalNumber: props.thickness }
-	if (props.defaultValue !== undefined) body.defaultValue = { literalString: props.defaultValue }
-	if (props.multiple !== undefined) body.multiple = { literalBool: props.multiple }
-	if (props.delta !== undefined) body.delta = { literalString: props.delta }
-	if (props.deltaColor !== undefined) body.deltaColor = { literalString: props.deltaColor }
-	if (props.ring !== undefined) body.ring = { literalNumber: props.ring }
-	if (props.min !== undefined) body.min = { literalNumber: props.min }
-	if (props.max !== undefined) body.max = { literalNumber: props.max }
-	if (props.target !== undefined) body.target = { literalNumber: props.target }
+	assignLiteralProps(body, props)
 
 	const cols = responsiveColumns(props.columns)
 	if (cols) body.columns = cols
 
-	if (NUMERIC_VALUE_WIDGETS.has(type)) {
+	if (NUMERIC_VALUE_WIDGETS.has(kind)) {
 		const numeric = parseNumericMetric(props.numericValue, props.value)
 		if (numeric !== undefined) body.value = { literalNumber: numeric }
 		if (props.color !== undefined) body.filledColor = { literalString: props.color }
@@ -170,17 +151,17 @@ function normalizeNode(node: CatalogNode, allocateId: (preferred: string) => str
 	}
 
 	// StatCard reads `sparkline`; SparklineAdapter reads numeric `data`.
-	if (props.sparkline !== undefined) {
-		body.sparkline = props.sparkline
-	}
+	if (props.sparkline !== undefined) body.sparkline = props.sparkline
 	if (isSparkline) {
-		const values = sparklineNumericValues(props)
-		if (values !== undefined) body.data = values
+		const values =
+			props.sparkline ??
+			props.data
+				?.map((point) => point.value)
+				.filter((value): value is number => typeof value === 'number' && Number.isFinite(value))
+		if (values && values.length > 0) body.data = values
 	}
 
-	if (props.tabs !== undefined) {
-		body.tabs = props.tabs
-	}
+	if (props.tabs !== undefined) body.tabs = props.tabs
 
 	if (props.segments !== undefined) {
 		const mappedSegments = props.segments.map((seg) => ({
@@ -193,15 +174,13 @@ function normalizeNode(node: CatalogNode, allocateId: (preferred: string) => str
 	}
 
 	if (props.data !== undefined && !isSparkline) {
-		if (SERIES_CHARTS.has(type)) {
+		if (SERIES_CHARTS.has(kind)) {
 			const categoryKey = props.dataKey ?? 'name'
 			body.data = props.data.map((point) => {
 				const row: Record<string, unknown> = {
 					[categoryKey]: { literalString: point.name },
 				}
-				if (categoryKey !== 'name') {
-					row.name = { literalString: point.name }
-				}
+				if (categoryKey !== 'name') row.name = { literalString: point.name }
 				if (point.value !== undefined) row.value = { literalNumber: point.value }
 				if (point.color !== undefined) row.color = { literalString: point.color }
 				for (const entry of point.values ?? []) {
@@ -245,12 +224,11 @@ function normalizeNode(node: CatalogNode, allocateId: (preferred: string) => str
 		}
 	}
 
-	if (type === 'Text' || type === 'text') {
-		const fallbackText = props.text ?? props.label ?? props.title ?? props.value ?? ''
-		body.text = { literalString: fallbackText }
+	if (kind === 'text') {
+		body.text = { literalString: props.text ?? props.label ?? props.title ?? props.value ?? '' }
 	}
 
-	if (type === 'Button' || type === 'button' || type === 'Btn' || type === 'btn') {
+	if (kind === 'button' || kind === 'btn') {
 		const labelText = props.label ?? props.text ?? props.title ?? 'Action'
 		const childId = node.child ?? allocateId(`${node.id}__label`)
 		if (!node.child) {
@@ -284,14 +262,14 @@ function normalizeNode(node: CatalogNode, allocateId: (preferred: string) => str
 	if (node.children && node.children.length > 0) {
 		body.children = { explicitList: node.children }
 	} else if (node.child) {
-		if (LIST_CONTAINERS.has(type)) {
+		if (LIST_CONTAINERS.has(kind)) {
 			body.children = { explicitList: [node.child] }
 		} else {
 			body.child = node.child
 		}
-	} else if (LIST_CONTAINERS.has(type)) {
+	} else if (LIST_CONTAINERS.has(kind)) {
 		body.children = { explicitList: [] }
-	} else if (type === 'Card' || type === 'card') {
+	} else if (kind === 'card') {
 		const syntheticId = allocateId(`${node.id}__body`)
 		const cardText = props.text ?? props.description ?? props.message ?? props.title ?? props.label ?? ''
 		extra.push({
@@ -304,29 +282,16 @@ function normalizeNode(node: CatalogNode, allocateId: (preferred: string) => str
 	return [{ id: node.id, component: { [type]: body } }, ...extra]
 }
 
-function unpackPayload(payload: unknown): unknown {
-	if (typeof payload !== 'string') return payload
-	try {
-		return JSON.parse(payload)
-	} catch {
-		return null
-	}
-}
-
 export function buildCatalogViewMessages(payload: unknown): ServerToClientMessage[] {
-	const raw = unpackPayload(payload)
-	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-		return fallbackMessages('This view has no data yet.')
-	}
+	const raw = parseJsonObject(payload)
+	if (!raw) return buildNoteMessages('This view has no data yet.')
 	if ('error' in raw && typeof raw.error === 'string') {
-		return fallbackMessages(raw.error)
+		return buildNoteMessages(raw.error.slice(0, 240))
 	}
 
 	const candidate = 'catalog' in raw && typeof raw.catalog === 'object' && raw.catalog !== null ? raw.catalog : raw
 	const parsed = ShowCatalogViewInputSchema.safeParse(candidate)
-	if (!parsed.success) {
-		return fallbackMessages('This view has no data yet.')
-	}
+	if (!parsed.success) return buildNoteMessages('This view has no data yet.')
 
 	const { title, root, nodes } = parsed.data
 	const allocateId = createIdAllocator(new Set(nodes.map((node) => node.id)))
@@ -361,7 +326,7 @@ export function buildCatalogViewMessages(payload: unknown): ServerToClientMessag
 	const begin = sealed.find((msg) => msg.beginRendering)?.beginRendering
 	const surface = sealed.find((msg) => msg.surfaceUpdate)?.surfaceUpdate
 	if (!begin || !surface?.components.some((item) => item.id === begin.root)) {
-		return fallbackMessages('This view has no data yet.')
+		return buildNoteMessages('This view has no data yet.')
 	}
 	return sealed
 }
