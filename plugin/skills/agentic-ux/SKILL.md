@@ -20,7 +20,7 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "0.7.2"
+  version: "0.7.3"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
@@ -63,7 +63,7 @@ Prefer the Agent Plugin `tanstack-promptable-fullstack` so companions are alread
 
 - One root layout per deployment. Conversation state lives there so scrolling never wipes the thread. Layout: app bar with **product identity** (app name in the bar; version in a tooltip) plus the signed-in **User Menu** (avatar / initials from `CurrentUser` — same account-only pattern as **`promptable-ux`**), a centered conversation column, and a bottom-pinned composer that stays reachable regardless of thread length. The column and the composer share one width: the space under the header, capped so a line stays readable on an ultra-wide monitor. A tool view fills that column. **Settings** from the User Menu opens an **in-shell modal** with the shared settings form — do not navigate to `/settings` or mount domain routes in `agentic` mode.
 - When empty, the stage is a centered hero: icon, welcome text, and starter controls that ask for inline views (`Show my tasks`, a status filter, a priority filter). Do not reuse `docs/help.md` bullets that point at dashboards or routes.
-- As the conversation progresses, the stage is the scrollable thread. Order inside one reply: one short markdown sentence, a sentence-case tool status (`showing tasks`, not the raw tool name), then the A2UI surface. Text-only replies stay markdown with GFM tables, code, links, and mermaid diagrams, through the shared renderer in **`promptable-ux`**. A mermaid fence is a diagram in that text. The A2UI surface beside it still comes from tool data.
+- As the conversation progresses, the stage is the scrollable thread. Order inside one reply: one short markdown sentence, a sentence-case tool status (`showing tasks`, not the raw tool name), then the A2UI surface. Text-only replies stay markdown with GFM tables, code, links, and mermaid diagrams, through the shared renderer in **`promptable-ux`**. A mermaid fence is a diagram in that text and uses the strict model-authored mode from that skill (no HTML labels, no script clicks). The A2UI surface beside it still comes from tool data.
 - Prompt behavior: Enter sends, Shift+Enter inserts a newline, stop while generating, clear once messages exist. Clearing the thread also clears a detail view opened from a card.
 - Errors render in an alert with a short sentence a person can act on. Never show a provider payload, a JSON blob, or an HTTP status dump. A busy model says to wait and try again.
 - This matches the prompt-first bottom-composer shape from `promptable-ux` (see `AppShell.Footer`, `ChatThread`, `ChatComposer`) but without its route surfaces: no `AppNavbar`, no drill-down routes, no stacked dashboard, no navigation manifest. The composer and thread patterns transfer; the route surfaces do not.

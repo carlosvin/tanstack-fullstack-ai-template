@@ -19,7 +19,7 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "1.5.0"
+  version: "1.5.1"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
@@ -113,9 +113,11 @@ Prefer a component the chosen library already ships when it does the job better 
 The fenced dispatcher is a registry keyed by language and owned by this renderer:
 
 - `mermaid` renders as a diagram on both call sites, through the same registry entry.
-- Every other language uses the kit's code-highlight component.
+- Every other language uses the kit's code-highlight component when the library ships one. When it does not, keep a theme-token styled code block. Do not invent a second highlighter.
 - A registered block that fails validation, including invalid mermaid source, renders as a plain code block plus a short notice.
 - A registered language renders only inside a fence that has a matching closer. An open fence stays text, including when a reply or document stops inside the block. The same gate applies to every registered language.
+
+Model-authored `mermaid` is untrusted diagram source. Render it in a strict mode: no HTML in labels, no script or `javascript:` click targets, and no click navigation that bypasses the link adapter. Ignore diagram clicks, or pass them through the same adapter the concept uses for markdown links. Authored documents may keep richer mermaid features when the source is trusted.
 
 Packages and the current file paths for this repo live in **`reference-tech-stack`** and AGENTS.md §8. Domain views stay A2UI surfaces built from tool data (**`agentic-ux`**). A mermaid fence is a diagram in the markdown.
 
@@ -131,6 +133,7 @@ Packages and the current file paths for this repo live in **`reference-tech-stac
 - **Hand-written highlight theme.** A copied syntax palette when the kit already ships a code-highlight component.
 - **Mermaid on one surface.** A `mermaid` fence drawn in chat and left as a code block in a document, or the reverse.
 - **Open-fence diagram.** Rendering mermaid, or any other registered fence, before the fence has closed.
+- **Loose mermaid from the model.** HTML labels, script URLs, or click targets that skip the link adapter on assistant mermaid.
 - **Raw HTML from the model.** Enabling an HTML plugin on assistant output.
 - **Disabled prompt.** Rendering a greyed-out chat when AI is not configured. Omit the prompt instead.
 
@@ -194,7 +197,7 @@ The two route-based concepts (`prompt-first` and `side`) are extensions of the *
 - Concept chosen with the developer. When it is not clear which user experience to implement, ask which of the three (side, prompt-first, or agentic) and wait. This repo's sites keep their declared `PROMPT_CONCEPT`.
 - `getAIAvailability()` gates the prompt. No disabled placeholder.
 - Chat state lives on the layout and survives navigation.
-- Authored markdown and assistant messages share one renderer (compact density in chat). Internal links use the concept's link adapter. `mermaid` fences render as diagrams on both surfaces once the fence is closed. Code blocks use the kit's highlighter when the library provides one. Model output stays GFM, with no raw HTML.
+- Shared markdown contract followed. Authored markdown and assistant messages share one renderer once a document surface exists (compact density in chat). Internal links use the concept's link adapter. Closed `mermaid` fences render as diagrams on both surfaces; model mermaid stays in strict mode. Code blocks use the kit's highlighter when the library provides one. Model output stays GFM, with no raw HTML. This reference app still paints chat with `PromptChat.module.css` and does not render `docs/help.md` as a page — that gap is recorded in AGENTS.md §8 until the shared renderer lands.
 - Navigation manifest covers every user-facing route, including "this item" on dynamic routes.
 - Filters and tabs use `validateSearch` and `loaderDeps`. Free-text search is debounced.
 - Overview and drill-down read the same loaders. No second fetch path.
