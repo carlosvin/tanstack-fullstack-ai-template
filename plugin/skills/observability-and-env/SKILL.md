@@ -19,7 +19,7 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "1.8.4"
+  version: "1.9.0"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
@@ -90,6 +90,13 @@ arguments and calls an **`ObservabilityService` interface**, not a specific SDK.
    Do not import `webEnv` from client-shared route files.
 5. The root pino logger is created **once** per process (lazy singleton); all
    module loggers are `child()` instances of it.
+6. **Privacy-first error tracking** — Sentry (or equivalent) init must not
+   enable automatic PII collection. On Sentry JS v11+, set an explicit
+   `dataCollection` that opts out of `userInfo`, request/response bodies,
+   cookies, GenAI/MCP payloads, and DB query data. Do **not** set
+   `sendDefaultPii: true` (removed in v11) and do **not** leave
+   `dataCollection` unset (v11 defaults collect those categories). Explicit
+   `setUser` / tags you attach yourself still send.
 
 ## File layout
 
@@ -339,8 +346,22 @@ export function initSentry({ serverName, dsn, environment, release }: InitSentry
     environment,
     serverName,
     ...(release ? { release } : {}),
-    // Sentry 11 collects the same categories `sendDefaultPii: true` did.
-    // Leave `dataCollection` unset so that default stays in effect.
+    // Privacy-first: opt out of v11 automatic PII categories (see Key invariants #6).
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: {
+        request: { deny: ['forwarded', '-ip', 'remote-', 'via', '-user'] },
+        response: { deny: ['forwarded', '-ip', 'remote-', 'via', '-user'] },
+      },
+      httpBodies: [],
+      urlQueryParams: { deny: ['forwarded', '-ip', 'remote-', 'via', '-user'] },
+      genAI: { inputs: false, outputs: false },
+      mcp: { inputs: false, outputs: false },
+      databaseQueryData: false,
+      graphQL: { document: false, variables: false },
+      queues: false,
+    },
     tracesSampleRate: environment === 'production' ? 0.1 : 1.0,
   })
 }
@@ -357,11 +378,11 @@ const { dsn, environment } = resolveSentryBootstrapEnv()
 initSentry({ serverName: 'my-app', release: pkg.version, dsn, environment })
 ```
 
-**Dev** — preload `tsx` then this file, e.g. `NODE_OPTIONS='--import tsx --import ./instrument.server.mts'`.
+**Dev** — the app `dev` script preloads `tsx` then this file via `NODE_OPTIONS` (see this template’s `package.json`).
 
-**Production** — `tsc -p tsconfig.instrument.json` emits `.mjs` beside the Vite server bundle; copy `package.json` into `.output/server` so the import above resolves.
+**Production** — `tsc -p tsconfig.instrument.json` emits `.mjs` beside the Vite server bundle; `package.json` is copied into `.output/server` so the import above resolves.
 
-Update the `build` script:
+App `package.json` `build` must compile the instrument modules (this template already does):
 ```json
 "build": "vite build && tsc -p tsconfig.instrument.json && cp package.json .output/server/package.json"
 ```
@@ -445,6 +466,7 @@ const AUTH_HEADER_NAME = webServerEnv.AUTH_HEADER_NAME ?? 'Authorization'
 - [ ] `createModuleLogger` / `createServerLogger` never call `process.env`
 - [ ] `instrument.server.mts` uses `resolveSentryBootstrapEnv()` + `initSentry()`, and `pnpm build` emits `.output/server/instrument.*.mjs`
 - [ ] `package.json` is copied next to the emitted instrument bundle so version import works
+- [ ] Sentry init sets privacy-first `dataCollection` (no `sendDefaultPii: true`; no unset v11 defaults that auto-collect PII)
 - [ ] `shellSession` is parsed once in `webEnv.server.ts` (public env + app from package.json)
 - [ ] Middleware injects `serverEnv` and `shellSession`; consumers chain middleware for inferred `context.*` types
 - [ ] Browser config uses `getBrowserShellSession` from route loaders (not `window.__ENV__`, not raw `serverEnv`)
