@@ -115,7 +115,7 @@ The fenced dispatcher is a registry keyed by language and owned by this renderer
 - `mermaid` renders as a diagram on both call sites, through the same registry entry.
 - Every other language uses the kit's code-highlight component.
 - A registered block that fails validation, including invalid mermaid source, renders as a plain code block plus a short notice.
-- An open fence stays text until the message or document is complete. The same gate applies to every registered language.
+- A registered language renders only inside a fence that has a matching closer. An open fence stays text, including when a reply or document stops inside the block. The same gate applies to every registered language.
 
 Packages and the current file paths for this repo live in **`reference-tech-stack`** and AGENTS.md §8. Domain views stay A2UI surfaces built from tool data (**`agentic-ux`**). A mermaid fence is a diagram in the markdown.
 
