@@ -19,7 +19,7 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "1.8.2"
+  version: "1.8.3"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
@@ -70,7 +70,7 @@ coupling into the architecture skill.
 | Auth | **JWT header** | `jose` verifies HS256 (`AUTH_JWT_SECRET`, min 32) or JWKS (`AUTH_JWKS_URL` + required `AUTH_JWT_ISSUER`); require `exp`; unsigned `alg:none` only when `AUTH_ALLOW_UNSIGNED_TOKENS=true` outside production | AGENTS.md §5 |
 | AI adapter | **This repository’s default:** Gemini → OpenAI/Gateway → Azure | `@tanstack/ai-gemini` + `@tanstack/ai-openai`; first configured wins (`GEMINI_API_KEY`, then `OPENAI_API_KEY` / Netlify AI Gateway, then Azure). Clones may pick any `@tanstack/ai-*` (see How to use #3). Keep `@tanstack/ai*` on the latest matching line. | AGENTS.md §8; `adapter.ts`; `AIAdapterService` |
 | Optional MCP | **`createMCPServer`** | `@tanstack/ai-mcp` — opt-in HTTP MCP for the same server tools (`/api/mcp`); not required by Core Contract #11 | Architecture skill **Special Patterns**; AGENTS.md §8 |
-| Chat markdown | **react-markdown + remark-gfm** | GFM tables/links/code in `ChatDrawer` | AGENTS.md §8 |
+| Chat markdown | **react-markdown + remark-gfm** | One renderer for authored markdown and assistant messages (**`promptable-ux`** Shared markdown). This template's kit highlighter is `@mantine/code-highlight` (`CodeHighlight`); `mermaid` fences use the `mermaid` package. Those two packages are the chosen implementations and stay uninstalled until the shared renderer lands. Today assistant text is `react-markdown` plus `PromptChat.module.css`. | AGENTS.md §8 |
 | Logging | **pino** (+ `pino-pretty` in TTY) | Via `createServerLogger` | **`observability-and-env`**; AGENTS.md §9 |
 | Error tracking | **Sentry** | `@sentry/tanstackstart-react`; `SENTRY_DSN` | **`observability-and-env`**; AGENTS.md §9 |
 | Lint / format | **Biome** | `@biomejs/biome` — not ESLint/Prettier | AGENTS.md §11 |

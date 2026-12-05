@@ -5,7 +5,8 @@ description: >-
   or bottom panel, and a prompt-first layout.
 
   USE FOR: promptable UI, side panel chat, prompt first app, chat drawer,
-  prompt bar, mobile first layout, assistant markdown, app navigation UX.
+  prompt bar, mobile first layout, assistant markdown, shared markdown,
+  mermaid diagrams, app navigation UX.
 
   DO NOT USE FOR: schema layers or server boundaries (use
   tanstack-promptable-fullstack-app-template), env parse or logging (use
@@ -18,7 +19,7 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "1.4.2"
+  version: "1.5.1"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
@@ -85,11 +86,40 @@ These rules apply to both concepts. The prompt stack does not change between the
 6. **URL and prompt describe the same recoverable view.** Filters, tabs, selections, bulk action status, and modal routes come from the URL path or validated search. Side-chat open state is transient chrome and starts closed. Discrete controls may navigate immediately. Debounce free-text search. Do not hide recoverable page state in `useState` or copy route state into it with `useEffect`.
 7. **App navigation UX.** Route and help context in the prompt comes from router introspection (`routesById`, route descriptions, `.describe()` on search fields), not a hand-maintained map. A new user-facing route is missing until it is in that manifest. Dynamic segments need a current-location rule so "this task" resolves to the id on screen.
 8. **Mobile first (default).** [Progressive enhancement from small viewports up](https://developer.mozilla.org/en-US/docs/Glossary/Mobile_First): a usable layout at the narrowest width, then richer layout as the viewport grows. This is the layout stance, not a widget. **Ask the developer** before leaving mobile first (desktop-first, a specialized layout). Do not silently switch. Both concepts stay mobile first. Kit tokens for *this* template live in AGENTS.md §3 and **`reference-tech-stack`**.
-9. **Assistant markdown.** Render assistant messages as Markdown, including GFM: lists, tables, fenced and inline code, and links. Internal paths such as `[Tasks](/tasks)` stay client-navigable through the project `Link` (`search: true`, `preload="intent"`). Do not flatten assistant output to plain text. The renderer package is project-specific (this repo: AGENTS.md §8).
+9. **Shared markdown.** Authored documents and assistant messages use one renderer: GFM lists, tables, fenced and inline code, links, and `mermaid` diagrams. See **Shared markdown** below.
 10. **Prompt behavior.** Show tool activity as short status labels, a thinking state while the model runs, and errors in an alert. Enter sends; Shift+Enter inserts a newline. Offer stop while generating, and clear once messages exist. Suggested prompts may come from the single help document (`docs/help.md`), which can also back the help route and a help tool. Filter choices and the prompt offer distinct values from the data, not a hardcoded list.
 11. **Both color schemes.** Every prompt surface and domain view works in light and dark, using theme tokens. Keep one icon library.
 12. **Auth stays on the server.** Hiding a button is not a guard. Mutations stay behind the auth ticket. Chat affordances follow `aiAvailable`.
 13. **User Menu (account menu) in the app bar.** Connect the signed-in identity from the root loader (`CurrentUser` / auth ticket) to a far-right utility control in the top bar. The industry pattern is a **User Menu** (also Account Menu / Global Profile): an **avatar** (photo from `profile.avatarUrl`, else initials from name or email) opens a dropdown that is **account-only** — not primary app navigation. Menu order: identity header (display name + email) → **Settings** (and Profile when the app has one) → divider → **Sign out** last when the app can clear a session. Omit Sign out when auth is header-only and no clearable session exists (this template). Place the control after theme / notifications / open-chat utilities. Identity and Settings live **only** in this User Menu — do not also put a display name or Settings `NavLink` in the side navbar footer. Kit widgets for *this* template: **`reference-tech-stack`** (Mantine `Avatar` + `Menu`). Settings destination: **`/settings`** route for side and prompt-first; see **`agentic-ux`** for the in-shell modal in agentic mode.
+
+### Shared markdown
+
+Help and other authored markdown, and assistant messages, go through one component. A second stylesheet that restyles `pre`, `code`, and tables is a duplicate path.
+
+The call sites differ only by options:
+
+| Option | Authored document | Assistant message |
+|--------|-------------------|-------------------|
+| Density | Reading | Compact |
+| Trust | Heading ids, autolinks, and sanitized HTML when the source is trusted | GFM only. The host does not inject raw HTML from the model |
+| Links | The concept's link adapter | The same adapter |
+
+Side and prompt-first render an internal path such as `[Tasks](/tasks)` with the project `Link` (`search: true`, `preload="intent"`). Agentic turns a route link into a follow-up prompt (**`agentic-ux`**). External links open in a new tab. Keep tables, code, diagrams, and internal links in the rendered message.
+
+Map elements through the renderer's component map onto the chosen UI kit: table, quote, inline code, separator, and the fenced dispatcher. Color, type, and radius come from the theme. Custom CSS covers heading rhythm, lists, and disclosure. Both color schemes use theme tokens.
+
+Prefer a component the chosen library already ships when it does the job better than a restyled native element. Syntax highlighting is the example: use the kit's code-highlight component — highlighting, a copy control, light and dark from the theme, grammars loaded when a block needs them — instead of a bare `pre`/`code` and a hand-written highlight palette. This template's component is Mantine `CodeHighlight` (**`reference-tech-stack`**). Another kit uses its own.
+
+The fenced dispatcher is a registry keyed by language and owned by this renderer:
+
+- `mermaid` renders as a diagram on both call sites, through the same registry entry.
+- Every other language uses the kit's code-highlight component when the library ships one. When it does not, keep a theme-token styled code block. Do not invent a second highlighter.
+- A registered block that fails validation, including invalid mermaid source, renders as a plain code block plus a short notice.
+- A registered language renders only inside a fence that has a matching closer. An open fence stays text, including when a reply or document stops inside the block. The same gate applies to every registered language.
+
+Model-authored `mermaid` is untrusted diagram source. Render it in a strict mode: no HTML in labels, no script or `javascript:` click targets, and no click navigation that bypasses the link adapter. Ignore diagram clicks, or pass them through the same adapter the concept uses for markdown links. Authored documents may keep richer mermaid features when the source is trusted.
+
+Packages and the current file paths for this repo live in **`reference-tech-stack`** and AGENTS.md §8. Domain views stay A2UI surfaces built from tool data (**`agentic-ux`**). A mermaid fence is a diagram in the markdown.
 
 ### Common failure modes
 
@@ -98,7 +128,13 @@ These rules apply to both concepts. The prompt stack does not change between the
 - **Chat-only views.** A section that exists only as markdown in the thread, with no route.
 - **A second data path.** Overview widgets that fetch beside the route loaders.
 - **Dashboard stacked under prompt.** Dumping the entire traditional dashboard/table directly below a mid-page prompt input instead of giving the agentic conversation the main surface with bottom-pinned composer.
-- **Plain-text replies.** Stripping tables, code, and internal links from assistant messages.
+- **Plain-text replies.** Stripping tables, code, diagrams, and internal links from assistant messages.
+- **Two markdown stylesheets.** Document CSS and chat CSS both styling `pre`, `code`, and tables.
+- **Hand-written highlight theme.** A copied syntax palette when the kit already ships a code-highlight component.
+- **Mermaid on one surface.** A `mermaid` fence drawn in chat and left as a code block in a document, or the reverse.
+- **Open-fence diagram.** Rendering mermaid, or any other registered fence, before the fence has closed.
+- **Loose mermaid from the model.** HTML labels, script URLs, or click targets that skip the link adapter on assistant mermaid.
+- **Raw HTML from the model.** Enabling an HTML plugin on assistant output.
 - **Disabled prompt.** Rendering a greyed-out chat when AI is not configured. Omit the prompt instead.
 
 ## Promptable UI (side)
@@ -161,7 +197,7 @@ The two route-based concepts (`prompt-first` and `side`) are extensions of the *
 - Concept chosen with the developer. When it is not clear which user experience to implement, ask which of the three (side, prompt-first, or agentic) and wait. This repo's sites keep their declared `PROMPT_CONCEPT`.
 - `getAIAvailability()` gates the prompt. No disabled placeholder.
 - Chat state lives on the layout and survives navigation.
-- Assistant output is GFM markdown. Internal links use the project `Link`.
+- Shared markdown contract followed. Authored markdown and assistant messages share one renderer once a document surface exists (compact density in chat). Internal links use the concept's link adapter. Closed `mermaid` fences render as diagrams on both surfaces; model mermaid stays in strict mode. Code blocks use the kit's highlighter when the library provides one. Model output stays GFM, with no raw HTML. This reference app still paints chat with `PromptChat.module.css` and does not render `docs/help.md` as a page — that gap is recorded in AGENTS.md §8 until the shared renderer lands.
 - Navigation manifest covers every user-facing route, including "this item" on dynamic routes.
 - Filters and tabs use `validateSearch` and `loaderDeps`. Free-text search is debounced.
 - Overview and drill-down read the same loaders. No second fetch path.
@@ -176,7 +212,7 @@ The two route-based concepts (`prompt-first` and `side`) are extensions of the *
 | `getAIAvailability()` gate, tool coverage, agent loop | Architecture Core Contract #11–#13 |
 | Routes, loaders, URL search, debounced search | Architecture Core Contract #7–#8 and Special Patterns |
 | Auth ticket / `getCurrentUser` / profile writes | Architecture Core Contract #10 |
-| Markdown package and CSS for this repo | AGENTS.md §8; **`reference-tech-stack`** |
+| Markdown packages for this repo | AGENTS.md §8; **`reference-tech-stack`** |
 | Breakpoint props / Avatar + Menu kit | AGENTS.md §3; **`reference-tech-stack`** |
 | Agentic in-shell Settings modal | **`agentic-ux`** |
 

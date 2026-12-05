@@ -1,9 +1,9 @@
 id: assistant-markdown
 name: Assistant markdown
-description: Covers USE FOR assistant markdown.
+description: Covers USE FOR assistant markdown, shared markdown, and mermaid diagrams.
 tags: [ux, trigger]
 inputs:
-  prompt: How should assistant markdown render tables, code, and internal links?
+  prompt: How should one markdown renderer serve authored documents and assistant replies, including tables, the kit code highlighter when the library has one, mermaid on both surfaces, and internal links?
 expected:
   outcomes:
     - type: task_completed
