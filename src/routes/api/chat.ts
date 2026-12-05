@@ -104,7 +104,7 @@ This deployment extends the core agentic chat surface with TanStack Router pages
 - Keep rendering charts, tables, boards, and task cards inline in the chat with **showTasksView** and **showTaskView** so the user gets immediate visual answers in the thread.
 - You may also include clickable **markdown links** using real task ids from tool results (see **App Navigation** below) when referencing a page or task.
 - Call **navigate** when the user explicitly asks to open or go to an app page (e.g. \`/tasks\`, filtered \`/tasks?status=...\`, or \`/tasks/<taskId>\`).
-- After **createTask**, **updateTask**, **updateTasksStatus**, or **deleteTask**, always call **invalidateRouter** so any open route page refreshes its loader data.`
+- After **createTask**, **updateTask**, **updateTasksStatus**, or **deleteTask**, always call **invalidateRouter** so any open route page refreshes its loader data, and call **showTasksView** or **showTaskView** again so the inline A2UI surface in the chat thread shows fresh data.`
 
 const PROMPT_FIRST_LAYOUT = `## Prompt-first layout
 This deployment uses the **prompt-first** concept: the conversation stage fills the main viewport on \`/\`, and the prompt composer stays pinned at the bottom (\`AppShell.Footer\`) across routes.

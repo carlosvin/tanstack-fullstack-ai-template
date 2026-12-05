@@ -166,7 +166,7 @@ The two route-based concepts (`prompt-first` and `side`) are extensions of the *
 - Filters and tabs use `validateSearch` and `loaderDeps`. Free-text search is debounced.
 - Overview and drill-down read the same loaders. No second fetch path.
 - Narrow layout and both color schemes checked.
-- Mutations stay server-guarded. `invalidateRouter` runs after writes.
+- Mutations stay server-guarded. After writes, call `invalidateRouter` (route loaders) and `showTasksView` / `showTaskView` again (inline A2UI in the thread).
 - App bar hosts a User Menu from `CurrentUser` (avatar / initials → Settings). Account menu is not used for primary nav.
 
 ## What stays on other skills
