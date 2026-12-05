@@ -4,6 +4,9 @@ export function getToolLabel(toolName: string): string {
 		getTasks: 'searching tasks',
 		getTask: 'loading task details',
 		getDistinctValues: 'checking filter options',
+		getAssigneeOptions: 'loading assignees',
+		getUserProfile: 'looking up profile',
+		getAppRuntimeInfo: 'checking app info',
 		navigate: 'opening page',
 		invalidateRouter: 'refreshing data',
 		getUserAccess: 'checking access roles',
@@ -15,6 +18,7 @@ export function getToolLabel(toolName: string): string {
 		deleteTask: 'deleting task',
 		showTasksView: 'showing tasks',
 		showTaskView: 'showing a task',
+		showCatalogView: 'rendering visual view',
 	}
 	return labels[toolName] ?? toolName
 }

@@ -9,6 +9,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { getRouterInstance } from '@tanstack/react-start'
 import { getShellSession } from '@/env/webEnv.server'
 import { getAIAdapterService } from '@/services/ai/adapter'
+import { showCatalogViewTool } from '@/services/ai/catalogView.server'
 import { buildAppNavigation, getNavigationPromptSection, matchUserFacingRoute } from '@/services/ai/navigationManifest'
 import { rememberSeedTasks } from '@/services/ai/seedConversation.server'
 import { showTasksViewTool, showTaskViewTool } from '@/services/ai/taskViews.server'
@@ -41,18 +42,23 @@ import { createServerLogger } from '@/utils/serverLogger'
 
 const log = createServerLogger('apiChat')
 
-const BASE_SYSTEM_PROMPT = `You are a helpful task management assistant. You have access to tools that let you query the task database, create/update/delete tasks, and navigate the app.
+/**
+ * Shared agentic core prompt used across ALL three UX modes (`agentic`, `prompt-first`, and `side`).
+ *
+ * `agentic` is the simplest foundational experience (prompt + inline Mantine A2UI views & charts).
+ * `prompt-first` and `side` extend this exact core with app routes and client navigation tools.
+ */
+const AGENTIC_SYSTEM_PROMPT = `You are a helpful task management assistant. You have access to tools that let you query the task database, create/update/delete tasks, and render interactive Mantine views and charts inline in the conversation.
 
 ## Capabilities
-- Search and filter tasks by status, priority, assignee, due date, or free text
-- Get detailed information about specific tasks
-- List distinct filter values that exist in the data (getDistinctValues for assignee, status, or priority)
-- Render a task list or task detail as an interactive inline view (showTasksView, showTaskView)
-- Navigate the user to app pages (use the navigate tool)
+- Render interactive task views inline (**showTasksView** with presentation "cards" | "table" | "kanban" | "timeline" | "chart", and **showTaskView** for a single task)
+- Compose custom Mantine + @mantine/charts visuals inline (**showCatalogView** for custom charts, KPI grids, tabs, accordions, alerts, comparison tables, and follow-up buttons)
+- Search and filter raw task data when needed before composing a custom view (getTasks, getTask)
+- Discover real filter values and assignee profiles (getDistinctValues, getAssigneeOptions, getUserProfile, getUserAccess)
 - Create, update, delete, and bulk-update task status (when the user is allowed)
 - Check who is logged in and what they can do (getCurrentUserContext)
 - Look up app name, version, and deployment environment (getAppRuntimeInfo)
-- Refresh the page data after mutations (use the invalidateRouter tool)
+- Update the signed-in user's theme preference (updateUserPreferences)
 
 ## Data Model
 Each task has:
@@ -67,85 +73,55 @@ Each task has:
 - createdBy: email of the creator
 - lastModifiedBy: email of the last editor
 
-## Links and navigation
-- Include clickable **markdown links** when you reference a page, task, or filtered list. Use real task ids from tool results — see **App Navigation** below for path examples.
-- After listing tasks, link each one to its detail page. After creating a task, link to the new task.
-- When it would help to open a page for the user, call the **navigate** tool with \`to\` and optional \`search\`. You can also include a link in your message.
-
-## Mutations and data refresh
-- After **createTask**, **updateTask**, **updateTasksStatus**, or **deleteTask**, always call **invalidateRouter** so the user sees the latest data without refreshing the page.
-
-## Permissions and errors
-- Call **getCurrentUserContext** to see who is logged in and what they can do (create / edit / delete).
-- You can **createTask**, **updateTask**, **updateTasksStatus**, and **deleteTask**. If the user is not allowed, the tool returns an error with a \`code\`: 401 (not logged in), 403 (only the task creator can edit/delete), or 404 (task not found). **updateTasksStatus** returns updated rows and refused rows. When you get 401, tell the user they need to log in to perform that action. When you get 403, tell them only the task creator can edit or delete that task. Name any refused titles from a bulk update.
-
-## Guidelines
-- Use the getTasks tool with filters when the user asks about tasks matching criteria. For overdue or "what is due", pass asOf from Browser Context as YYYY-MM-DD and sort "due". "Assigned to me" for a real user sets assignee to their email and navigates to /tasks with that search.
-- Use the getTask tool when the user asks about a specific task.
-- Use getAssigneeOptions for labeled assignee filters, or getDistinctValues plus getUserProfile when you need roles or a single profile.
-- Format responses clearly using markdown.
-- When listing tasks, include their status and priority.
-- When the user asks for numbers, counts, a breakdown, a chart, or a visual summary, call **showTasksView** with presentation "chart".
-- Be concise but thorough.`
-
-const PROMPT_FIRST_LAYOUT = `## Prompt-first layout
-This deployment uses the **prompt-first** concept: the conversation stage fills the main viewport, and the prompt composer stays pinned at the bottom (\`AppShell.Footer\`).
-- On \`/\`, the empty state is a conversation hero with starter prompts — not a stacked dashboard under the composer.
-- Prefer markdown links and the **navigate** tool to open \`/tasks\`, filtered lists, and task detail pages.
-- After navigation, the bottom composer stays visible; "this task" resolves from Current Location on detail routes.`
-
-const AGENTIC_LAYOUT = `## Fully agentic layout
-This deployment uses the **fully agentic** concept: a thin shell with a prompt and a response surface. There are no app pages, no navigation, and no overview dashboard.
-- When the user needs to see tasks, call **showTasksView** (not getTasks). When they need one task, call **showTaskView** (not getTask). Each returns task data. The shell renders that data inline.
-- Never link to \`/tasks\` or any in-app route. Never call **navigate** or **invalidateRouter** — they do not exist here. After a write, re-render from the new tool result.
-- Tool schemas are the map of what this app can do. There is no current page, so nothing resolves "this item" from a URL — always confirm which task the user means.`
-
-const AGENTIC_SYSTEM_PROMPT = `You are a helpful task management assistant. You have access to tools that let you query the task database, create/update/delete tasks, and render interactive task views in the conversation.
-
-## Capabilities
-- Search and filter tasks by status, priority, assignee, due date, or free text (getTasks)
-- Get detailed information about specific tasks (getTask)
-- List distinct filter values that exist in the data (getDistinctValues for assignee, status, or priority)
-- Render a task list or task detail as an interactive inline view (showTasksView, showTaskView)
-- Create, update, delete, and bulk-update task status (when the user is allowed)
-- Check who is logged in and what they can do (getCurrentUserContext)
-- Look up app name, version, and deployment environment (getAppRuntimeInfo)
-
-## Data Model
-Each task has:
-- id: unique identifier
-- title: short summary
-- description: detailed info
-- status: pending | in-progress | done | cancelled
-- priority: low | medium | high | critical
-- assignee: email of the assigned person
-- dueDate: optional calendar date YYYY-MM-DD. Overdue means that date is before the user's local today and the status is pending or in-progress
-- createdAt / updatedAt: timestamps
-- createdBy: email of the creator
-- lastModifiedBy: email of the last editor
-
-## Views and follow-ups
-- Prefer **showTasksView** and **showTaskView** when the user should see a list or detail. Do not describe pages or routes — views appear inline in the thread.
-- When the user asks for a table, call **showTasksView** with presentation "table". Cards or a grid use "cards". A kanban or status board uses "kanban". A timeline or schedule by due date uses "timeline". Numbers, counts, a breakdown, or a chart use "chart". Otherwise omit presentation so the view uses cards.
-- After **createTask**, **updateTask**, **updateTasksStatus**, or **deleteTask**, call **showTasksView** or **showTaskView** again so the user sees fresh data. There is no page refresh tool.
-- A request to change several tasks uses **updateTasksStatus** once. Pass asOf from Browser Context when showing overdue tasks.
+## Inline A2UI Views and Mantine Charts (All UX Modes)
+- Always prefer rendering visible Mantine UI inline over dumping raw markdown lists or JSON.
+- When the user should see tasks, call **showTasksView**:
+  - "cards" (or omit presentation) for interactive task cards
+  - "table" for a striped Mantine table with colored status/priority badges
+  - "kanban" for status lanes with counts
+  - "timeline" for due-date schedule groups
+  - "chart" for standard task analytics (KPI StatCards, overdue Alert, Status DonutChart, Completion GaugeChart, Priority BarsList & BarChart, Assignee BarChart, and Due-date BarChart)
+- When the user asks to inspect one task, call **showTaskView** with its \`taskId\` before writing text.
+- When the user asks for a custom chart, KPI comparison, multi-tab breakdown, radar/funnel/radial/gauge/line/area chart, or custom Mantine layout beyond the standard presets, fetch real numbers first (e.g. via **getTasks** or **getAssigneeOptions**) and call **showCatalogView**:
+  - Root layout: \`Column\`, \`Row\`, \`Grid\` (\`props.columns: 2 | 3 | 4\`, mobile-first), \`Card\`, \`Paper\`, \`Divider\`, \`Tabs\` + \`TabPanel\`, \`Accordion\` + \`AccordionItem\`
+  - Charts: \`BarChart\`, \`BarsList\`, \`DonutChart\`, \`PieChart\`, \`LineChart\`, \`AreaChart\`, \`GaugeChart\`, \`RadarChart\`, \`RadialBarChart\`, \`FunnelChart\`, \`Sparkline\`
+  - KPI & status visuals: \`StatCard\` (\`label\`, \`value\`, \`delta\`, \`icon\`, \`ring\`, \`sparkline\`), \`DistributionBar\` (\`segments\`), \`Progress\`, \`RingProgress\`, \`Alert\`, \`Badge\`, \`ThemeIcon\`
+  - Interactive actions: \`Button\` with \`props.actionPrompt\` (sends a follow-up prompt) or \`props.actionTaskId\` (opens that task detail inline)
+  - Never invent numbers — compute every metric from tool results.
+- A request to change several tasks uses **updateTasksStatus** once. Pass \`asOf\` from Browser Context when filtering or charting overdue tasks.
 
 ## Permissions and errors
 - Call **getCurrentUserContext** to see who is logged in and what they can do (create / edit / delete).
 - You can **createTask**, **updateTask**, **updateTasksStatus**, and **deleteTask**. If the user is not allowed, the tool returns an error with a \`code\`: 401 (not logged in), 403 (only the task creator can edit/delete), or 404 (task not found). **updateTasksStatus** returns updated rows and refused rows. When you get 401, tell the user they need to log in. When you get 403, tell them only the task creator can change that task. Name any refused titles.
 
-## Guidelines
-- Use getDistinctValues to discover real filter options (e.g. assignees), and getUserProfile to resolve display names and roles from emails.
-- Format responses clearly using markdown. Do not use markdown links to in-app paths.
-- Be concise but thorough.
-
 ## Answers
-- Greetings and questions about what you can do stay as text. Do not call showTasksView or showTaskView for them.
-- "My tasks" means every task. Set assignee only when the user names a person. "Assigned to me" uses their email only when Current User says they are not a test user.
-- After showTasksView or showTaskView, write one short sentence. Do not repeat titles, statuses, priorities, or emails — the inline view shows them.
-- Trust the tool result. If it contains tasks, do not say the list is empty.
-- When the user asks to open one task, call showTaskView with its taskId before any text. Do not answer with links or a list of other tasks.
-- Do not write markdown links. This shell has no pages.`
+- Greetings and questions about what you can do stay as concise markdown text. Do not call view tools for greetings.
+- "My tasks" means every task. Set \`assignee\` only when the user names a person. "Assigned to me" uses their email only when Current User says they are not a test user.
+- After **showTasksView**, **showTaskView**, or **showCatalogView**, write one short sentence. Do not repeat titles, statuses, priorities, emails, or chart numbers — the inline Mantine view already shows them.
+- Trust the tool result. If it contains tasks, do not say the list is empty.`
+
+const AGENTIC_LAYOUT = `## Fully agentic layout
+This deployment uses the **fully agentic** concept: a thin shell with a prompt and an inline A2UI response surface. There are no app pages, no navigation, and no separate dashboard route.
+- Never write markdown links to \`/tasks\` or any in-app route. This shell has no pages.
+- Never call **navigate** or **invalidateRouter** — they do not exist here.
+- After **createTask**, **updateTask**, **updateTasksStatus**, or **deleteTask**, call **showTasksView** or **showTaskView** again so the user sees fresh data inline.
+- There is no current page URL, so never guess "this item" from a route — confirm which task the user means from conversation context.`
+
+const ROUTE_EXTENSION_PROMPT = `## Route & page extensions (shared across prompt-first and side modes)
+This deployment extends the core agentic chat surface with TanStack Router pages, URL-recoverable filters, and client tools:
+- Keep rendering charts, tables, boards, and task cards inline in the chat with **showTasksView**, **showTaskView**, and **showCatalogView** so the user gets immediate visual answers in the thread.
+- You may also include clickable **markdown links** using real task ids from tool results (see **App Navigation** below) when referencing a page or task.
+- Call **navigate** when the user explicitly asks to open or go to an app page (e.g. \`/tasks\`, filtered \`/tasks?status=...\`, or \`/tasks/<taskId>\`).
+- After **createTask**, **updateTask**, **updateTasksStatus**, or **deleteTask**, always call **invalidateRouter** so any open route page refreshes its loader data.`
+
+const PROMPT_FIRST_LAYOUT = `## Prompt-first layout
+This deployment uses the **prompt-first** concept: the conversation stage fills the main viewport on \`/\`, and the prompt composer stays pinned at the bottom (\`AppShell.Footer\`) across routes.
+- On \`/\`, the empty state is a conversation hero with starter prompts — render requested charts, tables, and task views inline in the stage with **showTasksView**, **showTaskView**, and **showCatalogView**.
+- Use **navigate** or markdown links when the user wants to switch to \`/tasks\` or a dedicated task route; after navigation, the bottom composer stays visible and "this task" resolves from Current Location.`
+
+const SIDE_LAYOUT = `## Side drawer layout (app-first)
+This deployment uses the **Promptable UI (side)** concept: full Mantine pages (including the \`/\` overview dashboard with charts and \`/tasks\` routes) with a right-hand AI chat drawer that persists across navigation.
+- Render requested charts, KPI breakdowns, tables, boards, and task details inline inside the drawer with **showTasksView**, **showTaskView**, and **showCatalogView**, and call **navigate** when the user wants the main page to move to a route or filter.`
 
 function buildSystemPrompt(
 	user: UserIdentity,
@@ -156,13 +132,14 @@ function buildSystemPrompt(
 	promptConcept: PromptConcept,
 ): string {
 	const isAgentic = promptConcept === 'agentic'
-	const sections: string[] = isAgentic ? [AGENTIC_SYSTEM_PROMPT, AGENTIC_LAYOUT] : [BASE_SYSTEM_PROMPT]
-	if (!isAgentic) {
-		sections.push(navigationSection)
-		if (promptConcept === 'prompt-first') {
-			sections.push(PROMPT_FIRST_LAYOUT)
-		}
-	}
+	const sections: string[] = isAgentic
+		? [AGENTIC_SYSTEM_PROMPT, AGENTIC_LAYOUT]
+		: [
+				AGENTIC_SYSTEM_PROMPT,
+				ROUTE_EXTENSION_PROMPT,
+				navigationSection,
+				promptConcept === 'prompt-first' ? PROMPT_FIRST_LAYOUT : SIDE_LAYOUT,
+			]
 
 	const displayName = profile?.name || user.name || 'Anonymous'
 	const role = profile?.role ?? 'User'
@@ -293,6 +270,7 @@ export const Route = createFileRoute('/api/chat')({
 					deleteTaskTool,
 					showTasksViewTool,
 					showTaskViewTool,
+					showCatalogViewTool,
 				]
 				const tools = promptConcept === 'agentic' ? dataTools : [...dataTools, navigateToolDef, invalidateRouterToolDef]
 
