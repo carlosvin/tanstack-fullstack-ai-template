@@ -84,7 +84,32 @@ function responsiveColumns(columns: number | undefined): Record<string, unknown>
 	}
 }
 
-function normalizeNode(node: CatalogNode): ComponentInstance[] {
+function createIdAllocator(reserved: Set<string>): (preferred: string) => string {
+	return (preferred: string) => {
+		if (!reserved.has(preferred)) {
+			reserved.add(preferred)
+			return preferred
+		}
+		let suffix = 2
+		while (reserved.has(`${preferred}_${suffix}`)) {
+			suffix += 1
+		}
+		const next = `${preferred}_${suffix}`
+		reserved.add(next)
+		return next
+	}
+}
+
+function sparklineNumericValues(props: NonNullable<CatalogNode['props']>): number[] | undefined {
+	if (props.sparkline !== undefined) return props.sparkline
+	if (props.data === undefined) return undefined
+	const values = props.data
+		.map((point) => point.value)
+		.filter((value): value is number => typeof value === 'number' && Number.isFinite(value))
+	return values.length > 0 ? values : undefined
+}
+
+function normalizeNode(node: CatalogNode, allocateId: (preferred: string) => string): ComponentInstance[] {
 	const type = canonicalType(node.type)
 	if (!isAllowedA2uiComponent(type)) {
 		return [{ id: node.id, component: { [node.type]: {} } }]
@@ -93,6 +118,7 @@ function normalizeNode(node: CatalogNode): ComponentInstance[] {
 	const props = node.props ?? {}
 	const extra: ComponentInstance[] = []
 	const body: Record<string, unknown> = {}
+	const isSparkline = type === 'Sparkline' || type === 'sparkline'
 
 	if (props.text !== undefined) body.text = { literalString: props.text }
 	if (props.title !== undefined) body.title = { literalString: props.title }
@@ -143,8 +169,13 @@ function normalizeNode(node: CatalogNode): ComponentInstance[] {
 		body.value = { literalString: String(props.numericValue) }
 	}
 
+	// StatCard reads `sparkline`; SparklineAdapter reads numeric `data`.
 	if (props.sparkline !== undefined) {
 		body.sparkline = props.sparkline
+	}
+	if (isSparkline) {
+		const values = sparklineNumericValues(props)
+		if (values !== undefined) body.data = values
 	}
 
 	if (props.tabs !== undefined) {
@@ -161,11 +192,15 @@ function normalizeNode(node: CatalogNode): ComponentInstance[] {
 		body.sections = mappedSegments
 	}
 
-	if (props.data !== undefined) {
+	if (props.data !== undefined && !isSparkline) {
 		if (SERIES_CHARTS.has(type)) {
+			const categoryKey = props.dataKey ?? 'name'
 			body.data = props.data.map((point) => {
 				const row: Record<string, unknown> = {
-					name: { literalString: point.name },
+					[categoryKey]: { literalString: point.name },
+				}
+				if (categoryKey !== 'name') {
+					row.name = { literalString: point.name }
 				}
 				if (point.value !== undefined) row.value = { literalNumber: point.value }
 				if (point.color !== undefined) row.color = { literalString: point.color }
@@ -217,7 +252,7 @@ function normalizeNode(node: CatalogNode): ComponentInstance[] {
 
 	if (type === 'Button' || type === 'button' || type === 'Btn' || type === 'btn') {
 		const labelText = props.label ?? props.text ?? props.title ?? 'Action'
-		const childId = node.child ?? `${node.id}__label`
+		const childId = node.child ?? allocateId(`${node.id}__label`)
 		if (!node.child) {
 			extra.push({
 				id: childId,
@@ -257,7 +292,7 @@ function normalizeNode(node: CatalogNode): ComponentInstance[] {
 	} else if (LIST_CONTAINERS.has(type)) {
 		body.children = { explicitList: [] }
 	} else if (type === 'Card' || type === 'card') {
-		const syntheticId = `${node.id}__body`
+		const syntheticId = allocateId(`${node.id}__body`)
 		const cardText = props.text ?? props.description ?? props.message ?? props.title ?? props.label ?? ''
 		extra.push({
 			id: syntheticId,
@@ -294,26 +329,29 @@ export function buildCatalogViewMessages(payload: unknown): ServerToClientMessag
 	}
 
 	const { title, root, nodes } = parsed.data
+	const allocateId = createIdAllocator(new Set(nodes.map((node) => node.id)))
 	const components: ComponentInstance[] = []
 	for (const node of nodes) {
-		components.push(...normalizeNode(node))
+		components.push(...normalizeNode(node, allocateId))
 	}
 
 	let effectiveRoot = root
-	if (title && !nodes.some((node) => node.id === '__catalog_wrapper__')) {
-		effectiveRoot = '__catalog_wrapper__'
+	if (title) {
+		const wrapperId = allocateId('__catalog_wrapper__')
+		const headingId = allocateId('__catalog_heading__')
+		effectiveRoot = wrapperId
 		components.unshift(
 			{
-				id: '__catalog_wrapper__',
+				id: wrapperId,
 				component: {
 					Column: {
 						gap: { literalString: 'md' },
-						children: { explicitList: ['__catalog_heading__', root] },
+						children: { explicitList: [headingId, root] },
 					},
 				},
 			},
 			{
-				id: '__catalog_heading__',
+				id: headingId,
 				component: { Title: { text: { literalString: title }, level: { literalNumber: 4 } } },
 			},
 		)

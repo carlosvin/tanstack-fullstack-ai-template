@@ -102,4 +102,89 @@ describe('buildCatalogViewMessages', () => {
 			}),
 		).toBe('Chart my tasks')
 	})
+
+	it('normalizes Sparkline nodes to a numeric data array', () => {
+		const fromSparklineProp = buildCatalogViewMessages({
+			root: 'root',
+			nodes: [
+				{ id: 'root', type: 'Column', children: ['trend'] },
+				{
+					id: 'trend',
+					type: 'Sparkline',
+					props: { sparkline: [1, 3, 2, 5], color: 'teal' },
+				},
+			],
+		})
+		const sparkFlat = JSON.stringify(fromSparklineProp)
+		expect(sparkFlat).toContain('"data":[1,3,2,5]')
+		expect(sparkFlat).toContain('Sparkline')
+
+		const fromDataProp = buildCatalogViewMessages({
+			root: 'root',
+			nodes: [
+				{ id: 'root', type: 'Column', children: ['trend'] },
+				{
+					id: 'trend',
+					type: 'Sparkline',
+					props: {
+						data: [
+							{ name: 'a', value: 2 },
+							{ name: 'b', value: 4 },
+							{ name: 'c', value: 3 },
+						],
+					},
+				},
+			],
+		})
+		expect(JSON.stringify(fromDataProp)).toContain('"data":[2,4,3]')
+	})
+
+	it('emits series categories under the configured dataKey', () => {
+		const messages = buildCatalogViewMessages({
+			root: 'root',
+			nodes: [
+				{ id: 'root', type: 'Column', children: ['bars'] },
+				{
+					id: 'bars',
+					type: 'BarChart',
+					props: {
+						dataKey: 'month',
+						data: [
+							{ name: 'Jan', value: 4 },
+							{ name: 'Feb', value: 7 },
+						],
+					},
+				},
+			],
+		})
+		const flat = JSON.stringify(messages)
+		expect(flat).toContain('"dataKey":{"literalString":"month"}')
+		expect(flat).toContain('"month":{"literalString":"Jan"}')
+		expect(flat).toContain('"month":{"literalString":"Feb"}')
+	})
+
+	it('allocates collision-free IDs for generated button/card nodes', () => {
+		const messages = buildCatalogViewMessages({
+			root: 'root',
+			nodes: [
+				{ id: 'root', type: 'Column', children: ['ask', 'ask__label', 'card', 'card__body'] },
+				{
+					id: 'ask',
+					type: 'Button',
+					props: { label: 'Ask again', actionPrompt: 'Show overdue' },
+				},
+				{ id: 'ask__label', type: 'Text', props: { text: 'Supplied label node' } },
+				{ id: 'card', type: 'Card', props: { text: 'Card body copy' } },
+				{ id: 'card__body', type: 'Text', props: { text: 'Supplied card body' } },
+			],
+		})
+		const surface = messages.find((msg) => msg.surfaceUpdate)?.surfaceUpdate
+		expect(surface).toBeTruthy()
+		const ids = surface?.components.map((component) => component.id) ?? []
+		expect(new Set(ids).size).toBe(ids.length)
+		expect(JSON.stringify(messages)).toContain('Supplied label node')
+		expect(JSON.stringify(messages)).toContain('Ask again')
+		expect(JSON.stringify(messages)).toContain('Card body copy')
+		expect(JSON.stringify(messages)).toContain('Supplied card body')
+	})
 })
