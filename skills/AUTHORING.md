@@ -21,7 +21,7 @@ pnpm skills:prepare       # sync + check + plugin-check (preferred)
 # or: pnpm skills:sync-plugin
 ```
 
-Consumer install is **plugin-first** (`plugin/README.md`). **Do not** put `npx skills` (or other installer) commands in `SKILL.md` bodies — that triggers skills.sh Snyk W012/W013. Human install commands live in `plugin/README.md` and `skills/README.md`. Each companion section must include the no-auto-install trust boundary checked by `skills:check`.
+Consumer install is **plugin-first** (`plugin/README.md`). **Do not** put installer commands (`npx skills`, `npx @scope/pkg`, or similar) or `raw.githubusercontent.com` links in `SKILL.md` bodies — that triggers skills.sh Snyk W012/W013. Human install commands live in `plugin/README.md` and `skills/README.md`. Each companion section must include the no-auto-install trust boundary checked by `skills:check`. The trust-boundary sentence may name `npx` to forbid it.
 
 ## Commands
 

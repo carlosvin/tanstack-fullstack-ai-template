@@ -94,6 +94,37 @@ Body
 		await expect(validateSkills({ rootDir, logger: { log() {} } })).rejects.toThrow(/must not mention `npx skills`/)
 	})
 
+	it('fails when a skill tells agents to run an unpinned npx package', async () => {
+		const rootDir = await createWorkspace({
+			'alpha-skill': skillMd(
+				'alpha-skill',
+				'- **`beta-skill`** (companion) — Pair skill.\nDocs: `npx @tanstack/cli search-docs "import protection"`.\n',
+			),
+			'beta-skill': skillMd('beta-skill', '- **`alpha-skill`** (companion) — Pair skill.\n'),
+		})
+		await expect(validateSkills({ rootDir, logger: { log() {} } })).rejects.toThrow(
+			/must not instruct agents to run `npx`/,
+		)
+	})
+
+	it('fails when a skill links raw.githubusercontent.com', async () => {
+		const rootDir = await createWorkspace({
+			'alpha-skill': skillMd(
+				'alpha-skill',
+				'- **`beta-skill`** (companion) — Pair skill.\nSee [serverFns.ts](https://raw.githubusercontent.com/example/repo/main/src/serverFns.ts).\n',
+			),
+			'beta-skill': skillMd('beta-skill', '- **`alpha-skill`** (companion) — Pair skill.\n'),
+		})
+		await expect(validateSkills({ rootDir, logger: { log() {} } })).rejects.toThrow(
+			/must not link raw\.githubusercontent\.com/,
+		)
+	})
+
+	it('allows the no-auto-install sentence to name npx without a run instruction', async () => {
+		const rootDir = await createWorkspace(reciprocalPair)
+		await expect(validateSkills({ rootDir, logger: { log() {} } })).resolves.toHaveLength(2)
+	})
+
 	it('fails when the no-auto-install trust boundary is missing', async () => {
 		const rootDir = await createWorkspace({
 			'alpha-skill': `---

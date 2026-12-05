@@ -2,6 +2,13 @@
 
 All notable changes to the Agent Plugin package under `plugin/`.
 
+## 0.3.3
+
+### Security
+
+- Architecture skill no longer points agents at raw `main` source URLs or an unpinned `npx @tanstack/cli` (skills.sh Snyk W012 follow-up). Skill `metadata.version` 1.39.2.
+- `skills:check` rejects any `raw.githubusercontent.com` link and any `npx <package>` run instruction in `SKILL.md` bodies. The no-auto-install sentence may still name `npx` to forbid it.
+
 ## 0.3.2
 
 ### Security

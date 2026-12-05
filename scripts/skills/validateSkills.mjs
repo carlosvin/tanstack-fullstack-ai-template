@@ -173,11 +173,13 @@ export async function validateSkills({ rootDir = defaultRootDir, logger = consol
 			bodyErrors.push(
 				`${skill.id} must not mention \`npx skills\` in SKILL.md (keeps Snyk W012/W013 clear; human install docs only)`,
 			)
-		}
-		if (/raw\.githubusercontent\.com\/.+\/AGENTS\.md/.test(skill.body)) {
+		} else if (/\bnpx\s+\S/.test(skill.body)) {
 			bodyErrors.push(
-				`${skill.id} must not link raw.githubusercontent.com AGENTS.md (runtime handbook URL); use relative \`AGENTS.md\``,
+				`${skill.id} must not instruct agents to run \`npx\` in SKILL.md (keeps Snyk W012 clear; name the docs URL instead)`,
 			)
+		}
+		if (/raw\.githubusercontent\.com/.test(skill.body)) {
+			bodyErrors.push(`${skill.id} must not link raw.githubusercontent.com (runtime URL); use a repo-relative path`)
 		}
 	}
 

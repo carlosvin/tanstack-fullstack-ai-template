@@ -21,7 +21,7 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "1.39.1"
+  version: "1.39.2"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
@@ -90,9 +90,9 @@ Full seam notes: [references/tri-modal-ux.md](./references/tri-modal-ux.md). Aut
 
 ## Fixed vs swappable stack
 
-**Fixed by this skill (TanStack):** TanStack **Start**, **Router**, and **AI** (server functions, middleware, file routes, `validateSearch`, loaders, `chat()` / tools / SSE). Use **`@tanstack/cli`** for current library docs. This repo’s architecture lives in Agent Skills (`.agents/skills/*/SKILL.md`) only.
+**Fixed by this skill (TanStack):** TanStack **Start**, **Router**, and **AI** (server functions, middleware, file routes, `validateSearch`, loaders, `chat()` / tools / SSE). Current library docs: [TanStack Start](https://tanstack.com/start/latest). This repo’s architecture lives in Agent Skills (`.agents/skills/*/SKILL.md`) only.
 
-**Always prefer latest `@tanstack/*`:** Before Start/Router/AI/MCP work, check published versions (`pnpm outdated`, registry, `@tanstack/cli`). Prefer the newest compatible release; bump related `@tanstack/ai*` together, apply migrations, then `pnpm format && pnpm lint && pnpm test && pnpm build`. Do not skip known-recommended upgrades without a recorded incompatibility.
+**Always prefer latest `@tanstack/*`:** Before Start/Router/AI/MCP work, check published versions (`pnpm outdated`, the package registry). Prefer the newest compatible release; bump related `@tanstack/ai*` together, apply migrations, then `pnpm format && pnpm lint && pnpm test && pnpm build`. Do not skip known-recommended upgrades without a recorded incompatibility.
 
 **Swappable (not prescribed here):** runtime validation, database, auth mechanism, AI provider, observability vendors, UI kit, markdown renderer, lint/test/deploy tooling. Patterns stay interface-first (`Schema.parse()`, repository interfaces, `AIAdapterService`, `ObservabilityService`).
 
@@ -167,7 +167,7 @@ TanStack route **loaders are isomorphic** — they run during SSR **and** on cli
 
 ### Required pattern
 
-Define reads/writes in [`src/services/api/serverFns.ts`](https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/src/services/api/serverFns.ts). Route loaders only invoke them:
+Define reads/writes in `src/services/api/serverFns.ts`. Route loaders only invoke them:
 
 ```typescript
 // src/routes/tasks/index.tsx — thin route
@@ -220,7 +220,7 @@ Do **not** define new `createServerFn` inline in route files — keep RPC entry 
 
 ### Import protection (Vite)
 
-When adding node-only packages, extend [`vite.config.ts`](https://raw.githubusercontent.com/carlosvin/tanstack-fullstack-ai-template/main/vite.config.ts):
+When adding node-only packages, extend `vite.config.ts`:
 
 ```typescript
 tanstackStart({
@@ -235,7 +235,7 @@ tanstackStart({
 })
 ```
 
-Add your DB driver and auth/crypto libraries when they are not isolated in `*.server.ts`. Set `ignoreImporters: ['**/*.test.ts']` if unit tests import server modules in jsdom. Verify with your build command. Docs: `npx @tanstack/cli search-docs "import protection" --library start`.
+Add your DB driver and auth/crypto libraries when they are not isolated in `*.server.ts`. Set `ignoreImporters: ['**/*.test.ts']` if unit tests import server modules in jsdom. Verify with your build command. Import protection: [TanStack Start](https://tanstack.com/start/latest/docs/framework/react/guide/import-protection).
 
 ### If the user asks for DB/secrets in a component or route config
 
@@ -456,7 +456,7 @@ const debouncedSearch = debounce((value: string) => {
 ## Agent Skills, TanStack CLI, and AI
 
 - **Agent Skills only:** `.agents/skills/<name>/SKILL.md` ([agentskills.io](https://agentskills.io)). Human install steps live in `plugin/README.md` and `skills/README.md` — do not run installers from this skill. No second skill format. Packaged as Agent Plugin `tanstack-promptable-fullstack` under `plugin/`.
-- **CLI:** `npx @tanstack/cli --help` → `libraries`, `search-docs`, `doc`. Prefer current docs over memory.
+- **Docs:** Prefer the published TanStack docs over memory: [TanStack Start](https://tanstack.com/start/latest).
 - **Versions / AI:** latest `@tanstack/*` (**Fixed vs swappable stack**); AI packages + AGENTS.md §8; concrete pins in **`reference-tech-stack`**.
 
 ## Use the handbook (AGENTS.md)
