@@ -203,15 +203,21 @@ flowchart TB
 
 ### Three UX modes, one stack
 
-Same schemas, repositories, and tools; only the prompt chrome changes per `PROMPT_CONCEPT`.
+Same schemas, repositories, and tools. **Agentic** is the simplest foundational chat + A2UI surface; **prompt-first** and **side** extend that exact core with routes and navigation tools (`PROMPT_CONCEPT`).
 
 ```mermaid
-flowchart LR
-    Core["Schemas + Repository<br/>Server Functions + AI Tools"]
+flowchart TB
+    subgraph SharedCore ["Shared Agentic Core (All 3 UX Modes)"]
+        CorePrompt["AGENTIC_SYSTEM_PROMPT"]
+        ViewTools["showTasksView + showTaskView"]
+        Catalog["Mantine 9 + @mantine/charts A2UI catalog"]
+        Thread["AgenticMessageItems + AgenticA2uiSurface"]
+        CorePrompt --> ViewTools --> Catalog --> Thread
+    end
 
-    Core --> Side["side<br/>routes + right chat drawer"]
-    Core --> PromptFirst["prompt-first<br/>bottom prompt bar + stage"]
-    Core --> Agentic["agentic<br/>thin shell + A2UI views"]
+    SharedCore --> Agentic["agentic<br/>thin shell + Settings modal"]
+    SharedCore --> PromptFirst["prompt-first<br/>conversation stage + routes"]
+    SharedCore --> Side["side / app-first<br/>chart dashboard + drawer"]
 ```
 
 ### Swappable Layers

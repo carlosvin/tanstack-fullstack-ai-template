@@ -149,7 +149,7 @@ This template implements prompt-first when `PROMPT_CONCEPT=prompt-first` (see `s
 
 The two route-based concepts (`prompt-first` and `side`) are extensions of the **fully agentic** dynamic chat component (companion **`agentic-ux`**). Every AI chat panel in the codebase renders dynamic A2UI surfaces (`AgenticA2uiSurface`) alongside assistant markdown:
 
-- **Shared dynamic chat rendering (`src/components/AgenticShell/AgenticThread.tsx`, `src/components/PromptChat/ChatThread.tsx`):** `ChatThread` reuses `AgenticMessageItems` from `AgenticThread`, so `showTasksView` and `showTaskView` render interactive cards, tables, kanban lanes, timelines, and single-click detail views inside both `ChatDrawer` (`side`) and `PromptFirstLanding` (`prompt-first`).
+- **Shared dynamic chat rendering (`src/components/AgenticShell/AgenticThread.tsx`, `src/components/PromptChat/ChatThread.tsx`):** `ChatThread` reuses `AgenticMessageItems` from `AgenticThread`, so `showTasksView` and `showTaskView` render interactive cards, tables, kanban lanes, timelines, and lean charts inside both `ChatDrawer` (`side`) and `PromptFirstLanding` (`prompt-first`). The chat endpoint shares the agentic system-prompt core across all three modes; route modes only add navigation tools and layout rules.
 - **Shared route-aware chat context (`src/components/PromptChat/PromptChatContext.tsx`):** Both `side` and `prompt-first` mount `PromptChatProvider` once in `AppLayout` when `aiAvailable` is true. It owns `useInlineDetailViews` (so opened details survive prompt-first remounts), router-aware `browserContext` capture, and client `navigate` / `invalidateRouter` tools.
 - **Shared composer & presentation (`src/components/PromptChat/`):** `ChatComposer` (using `friendlyChatError`), `ChatThread`, `MessageBubble`, `MarkdownLink`, `toolLabels`, and `PromptChat.module.css` are reused unchanged by both route-based shells.
 - **Concept-specific chrome only:**
@@ -166,7 +166,7 @@ The two route-based concepts (`prompt-first` and `side`) are extensions of the *
 - Filters and tabs use `validateSearch` and `loaderDeps`. Free-text search is debounced.
 - Overview and drill-down read the same loaders. No second fetch path.
 - Narrow layout and both color schemes checked.
-- Mutations stay server-guarded. `invalidateRouter` runs after writes.
+- Mutations stay server-guarded. After writes, call `invalidateRouter` (route loaders) and `showTasksView` / `showTaskView` again (inline A2UI in the thread).
 - App bar hosts a User Menu from `CurrentUser` (avatar / initials → Settings). Account menu is not used for primary nav.
 
 ## What stays on other skills

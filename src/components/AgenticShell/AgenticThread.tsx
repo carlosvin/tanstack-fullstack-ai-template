@@ -18,9 +18,8 @@ import {
 } from '@/services/a2ui/taskViewMessages'
 import { getTask } from '@/services/api/serverFns'
 import { findRememberedTask } from '@/services/repository/conversationTasks'
+import { suggestedPrompts } from '@/utils/suggestedPrompts'
 import { useCalendarToday } from '@/utils/useCalendarToday'
-
-const AGENTIC_STARTERS = ['Show my tasks', 'Show pending tasks', 'Show overdue tasks', 'Chart my tasks']
 
 const DETAIL_PROMPT = /^Open the detail view for (.+)\. The task id is ([^\s.]+)\.$/
 
@@ -54,7 +53,7 @@ function taskViewResults(message: UIMessage) {
 		if (part.type !== 'tool-call' || !TASK_VIEW_TOOLS.has(part.name)) continue
 		calls.set(part.id, { name: part.name, input: isRecord(part.input) ? part.input : undefined })
 	}
-	const results: Array<{ callId: string; resultText: string; retryPrompt: string }> = []
+	const results: Array<{ callId: string; toolName: string; resultText: string; retryPrompt: string }> = []
 	for (const part of message.parts) {
 		if (part.type !== 'tool-result') continue
 		const call = calls.get(part.toolCallId)
@@ -62,6 +61,7 @@ function taskViewResults(message: UIMessage) {
 		const detailRetry = call.name === 'showTaskView' ? detailRetryPrompt(call.input) : null
 		results.push({
 			callId: part.toolCallId,
+			toolName: call.name,
 			resultText: toolResultText(part),
 			retryPrompt: detailRetry ?? 'Show my tasks',
 		})
@@ -76,6 +76,7 @@ export function TaskViewResult({
 	onRetry,
 }: {
 	resultText: string
+	toolName?: string
 	asOf: string
 	onPrompt: (text: string) => void
 	onRetry: () => void
@@ -174,6 +175,7 @@ export function AgenticMessageItems({
 						{views.map((view) => (
 							<TaskViewResult
 								key={view.callId}
+								toolName={view.toolName}
 								resultText={view.resultText}
 								asOf={today}
 								onPrompt={onPrompt}
@@ -250,8 +252,8 @@ export function AgenticThread({ scrollHeight }: { scrollHeight?: string | number
 									Ask for a list, a filter, or one task. The view shows up here.
 								</Text>
 							</Stack>
-							<SimpleGrid cols={{ base: 1, sm: 3 }} spacing="sm" w="100%">
-								{AGENTIC_STARTERS.map((prompt) => (
+							<SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm" w="100%">
+								{suggestedPrompts.map((prompt) => (
 									<button key={prompt} type="button" className={styles.starter} onClick={() => handlePrompt(prompt)}>
 										<Text component="span" size="sm" fw={500}>
 											{prompt}

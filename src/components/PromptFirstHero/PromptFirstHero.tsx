@@ -2,15 +2,25 @@ import { Anchor, Badge, Container, Group, Paper, SimpleGrid, Stack, Text, ThemeI
 import { Bot, Sparkles } from 'lucide-react'
 import { Link } from '@/components/Link/Link'
 import { usePromptChat } from '@/components/PromptChat/PromptChatContext'
+import styles from '@/components/PromptFirstHero/PromptFirstHero.module.css'
 import type { Task } from '@/services/schemas/schemas'
 import { suggestedPrompts } from '@/utils/suggestedPrompts'
 
 interface PromptFirstHeroProps {
 	tasks?: Task[]
+	onPrompt?: (text: string) => void
 }
 
-export function PromptFirstHero({ tasks }: PromptFirstHeroProps) {
+export function PromptFirstHero({ tasks, onPrompt }: PromptFirstHeroProps) {
 	const { sendMessage } = usePromptChat()
+
+	function handlePrompt(prompt: string) {
+		if (onPrompt) {
+			onPrompt(prompt)
+			return
+		}
+		sendMessage(prompt)
+	}
 
 	return (
 		<Container size="sm" py={{ base: 'xl', sm: '3rem' }}>
@@ -24,7 +34,7 @@ export function PromptFirstHero({ tasks }: PromptFirstHeroProps) {
 						How can I help you today?
 					</Title>
 					<Text c="dimmed" ta="center" size="sm" maw={460}>
-						Ask questions about your tasks, request summaries, or trigger workspace actions with natural language.
+						Ask for charts, boards, filtered lists, or one task. Interactive views open right here in the conversation.
 					</Text>
 					{tasks && tasks.length > 0 ? (
 						<Badge variant="light" color="teal" size="sm" mt={4}>
@@ -33,7 +43,7 @@ export function PromptFirstHero({ tasks }: PromptFirstHeroProps) {
 					) : null}
 				</Stack>
 
-				<SimpleGrid cols={{ base: 1, sm: 3 }} spacing="sm" w="100%" mt="sm">
+				<SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm" w="100%" mt="sm">
 					{suggestedPrompts.map((prompt) => (
 						<Paper
 							key={prompt}
@@ -42,19 +52,14 @@ export function PromptFirstHero({ tasks }: PromptFirstHeroProps) {
 							radius="md"
 							component="button"
 							type="button"
-							onClick={() => sendMessage(prompt)}
-							style={{
-								cursor: 'pointer',
-								textAlign: 'left',
-								backgroundColor: 'var(--mantine-color-default)',
-								transition: 'border-color 150ms ease, background-color 150ms ease',
-							}}
+							onClick={() => handlePrompt(prompt)}
+							className={styles.starter}
 						>
 							<Group justify="space-between" align="flex-start" wrap="nowrap">
 								<Text size="sm" fw={500}>
 									{prompt}
 								</Text>
-								<Sparkles size={16} style={{ flexShrink: 0, opacity: 0.6 }} />
+								<Sparkles size={16} className={styles.sparkle} />
 							</Group>
 						</Paper>
 					))}

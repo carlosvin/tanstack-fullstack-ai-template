@@ -810,6 +810,7 @@ export function createSkillEvals(rootDir = defaultRootDir): SkillEval[] {
 					if (
 						!/promptConcept/.test(chatRoute) ||
 						!/PROMPT_FIRST_LAYOUT/.test(chatRoute) ||
+						!/SIDE_LAYOUT/.test(chatRoute) ||
 						!/AGENTIC_SYSTEM_PROMPT/.test(chatRoute) ||
 						!/showTasksViewTool/.test(chatRoute) ||
 						!/navigateToolDef/.test(chatRoute)
@@ -1439,6 +1440,22 @@ export function createSkillEvals(rootDir = defaultRootDir): SkillEval[] {
 				}
 				if (!/one short sentence/.test(chatRoute) || !/Never pass this email as an assignee filter/.test(chatRoute)) {
 					drift.push('agentic system prompt must keep answers short and must not filter my tasks by the demo email')
+				}
+				if (
+					!/Never call \*\*navigate\*\* or \*\*invalidateRouter\*\*[\s\S]*?call \*\*showTasksView\*\* or \*\*showTaskView\*\* again/.test(
+						chatRoute,
+					)
+				) {
+					drift.push('agentic layout must re-call showTasksView/showTaskView after writes')
+				}
+				if (
+					!/always call \*\*invalidateRouter\*\*[\s\S]*?call \*\*showTasksView\*\* or \*\*showTaskView\*\* again/.test(
+						chatRoute,
+					)
+				) {
+					drift.push(
+						'route extensions must invalidateRouter and re-call showTasksView/showTaskView after writes so inline A2UI stays fresh',
+					)
 				}
 				if (!/friendlyChatError/.test(composer)) {
 					drift.push('the composer must show a short alert, not the provider payload')

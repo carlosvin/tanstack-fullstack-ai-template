@@ -218,7 +218,7 @@ Routes live in `src/routes/`; tree is auto-generated in `routeTree.gen.ts`. Rout
 | `src/services/ai/serverTool.ts` | `createSafeServerTool` / `safeToolHandler` |
 | `src/services/ai/mcpServer.server.ts` | Optional MCP: `createMCPServer` reusing chat data tools |
 | `src/services/ai/navigationManifest.ts` | AI route matching + prompt section; `buildAppNavigation(router)` from `routesById` |
-| `src/routes/api/chat.ts` | SSE endpoint, `BASE_SYSTEM_PROMPT`, `buildSystemPrompt` |
+| `src/routes/api/chat.ts` | SSE endpoint, shared `AGENTIC_SYSTEM_PROMPT` core, `buildSystemPrompt` |
 | `src/routes/api/mcp.ts` | Optional MCP HTTP endpoint (`GET`/`POST`/`DELETE` → `handleMcp`) |
 | `src/components/PromptChat/PromptChatContext.tsx` | Side + prompt-first: `useChat`, client `navigate` / `invalidateRouter`, `browserContext` |
 | `src/components/AgenticChat/AgenticChatContext.tsx` | Agentic: `useChat` without route client tools |
@@ -260,7 +260,7 @@ This reference app’s `adapter.ts` selects the first configured provider: **Gem
 
 ### Server Tools
 
-Definitions in `src/services/ai/tools.ts` — each calls the same `serverFns.ts` exports as routes. When adding repository methods, add matching `toolDefinition` + `createSafeServerTool` entries (skill **Core Contract** #11). Task list views (`showTasksView`) take a `presentation` of `cards`, `table`, `kanban`, `timeline`, or `chart`. `chart` draws totals and breakdown charts from the same task payload.
+Definitions in `src/services/ai/tools.ts` — each calls the same `serverFns.ts` exports as routes. When adding repository methods, add matching `toolDefinition` + `createSafeServerTool` entries (skill **Core Contract** #11). Task list views (`showTasksView`) take a `presentation` of `cards`, `table`, `kanban`, `timeline`, or `chart`. `chart` draws lean totals, a status mix, and one priority breakdown from the same task payload.
 
 ### Client Tools
 
@@ -312,7 +312,7 @@ When routes or `validateSearch` schemas change, set `staticData.description` on 
 
 ### AI System Prompt Context
 
-`buildSystemPrompt()` in `src/routes/api/chat.ts` merges `BASE_SYSTEM_PROMPT`, navigation manifest, and dynamic blocks (Current User, Browser Context, Current Location). Clients send `browserContext` via the chat connection body (AG-UI `forwardedProps`) from `PromptChatContext` / `AgenticChatContext` (agentic sets `surface: 'agentic'` and omits path fields); server validates with `BrowserContextSchema` in `schemas.ts`.
+`buildSystemPrompt()` in `src/routes/api/chat.ts` starts from the shared `AGENTIC_SYSTEM_PROMPT` core for all three UX modes, then adds `AGENTIC_LAYOUT` (agentic) or route extensions + navigation + `PROMPT_FIRST_LAYOUT` / `SIDE_LAYOUT` (prompt-first / side), plus dynamic blocks (Current User, Browser Context, Current Location). Clients send `browserContext` via the chat connection body (AG-UI `forwardedProps`) from `PromptChatContext` / `AgenticChatContext` (agentic sets `surface: 'agentic'` and omits path fields); server validates with `BrowserContextSchema` in `schemas.ts`.
 
 When adding dynamic route segments, add pattern-matching in `buildSystemPrompt()` so the AI can resolve "this task" to the current id.
 
@@ -331,19 +331,19 @@ Assistant messages are rendered with [`react-markdown`](https://github.com/remar
 
 ### System Prompt Generation
 
-For new projects, ask the user about domain entities and permissions, then tailor `BASE_SYSTEM_PROMPT` in `src/routes/api/chat.ts` (do not copy the template task prompt verbatim). Section structure: skill **Implementation Flow** #7.
+For new projects, ask the user about domain entities and permissions, then tailor `AGENTIC_SYSTEM_PROMPT` in `src/routes/api/chat.ts` (do not copy the template task prompt verbatim). Section structure: skill **Implementation Flow** #7.
 
 ### Chat Endpoint (`src/routes/api/chat.ts`)
 
 The chat endpoint is a TanStack Start file-based route at `/api/chat` with two server handlers. It is the central wiring point that connects the AI adapter, system prompt, tools, and auth context.
 
-**File structure:** `BASE_SYSTEM_PROMPT` (domain-specific static prompt) → `buildSystemPrompt()` (composes base + manifest + dynamic context) → GET handler (`{ available }`) + POST handler (SSE stream).
+**File structure:** `AGENTIC_SYSTEM_PROMPT` (shared domain core) → mode layouts (`AGENTIC_LAYOUT` / route extensions) → `buildSystemPrompt()` (composes core + layout + manifest + dynamic context) → GET handler (`{ available }`) + POST handler (SSE stream).
 
 **GET handler** — `{ available: boolean }` from `getAIAdapterService().isConfigured()`.
 
 **POST handler flow:** check adapter → `chatParamsFromRequest` (messages, `threadId`, `forwardedProps`) → parse `browserContext` from `forwardedProps` → `buildSystemPrompt` → assemble tools → `chat({ …, threadId, agentLoopStrategy: maxIterations(N) })` → SSE via `toServerSentEventsResponse`. Set `maxIterations` explicitly (skill **Core Contract** #13).
 
-When modifying: add server tools to the `tools` array; add client tool defs and wire `.client()` in `PromptChatContext` for side/prompt-first; update the optional MCP tool list in `mcpServer.server.ts` when adding data tools; update `BASE_SYSTEM_PROMPT` and `navigationManifest.ts` when domain or routes change.
+When modifying: add server tools to the `tools` array; add client tool defs and wire `.client()` in `PromptChatContext` for side/prompt-first; update the optional MCP tool list in `mcpServer.server.ts` when adding data tools (keep view tools out of MCP); update `AGENTIC_SYSTEM_PROMPT` and `navigationManifest.ts` when domain or routes change.
 
 ## 9. Observability
 

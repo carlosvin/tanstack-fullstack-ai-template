@@ -50,7 +50,7 @@ const A2uiMessageSchema = z
 
 const A2uiMessageListSchema = z.array(A2uiMessageSchema).max(4)
 
-type ComponentInstance = z.infer<typeof ComponentInstanceSchema>
+export type ComponentInstance = z.infer<typeof ComponentInstanceSchema>
 
 function clip(value: string, max: number): string {
 	if (value.length <= max) return value
@@ -226,7 +226,10 @@ function stripIdMark(value: unknown): unknown {
  * The processor treats any string equal to a component id as a child, including
  * text inside `literalString`. Ids use a private-use prefix that literals cannot contain.
  */
-function sealComponentIds(components: ComponentInstance[]): { components: ComponentInstance[]; rootId: string } {
+function sealComponentIds(
+	components: ComponentInstance[],
+	rootId = 'root',
+): { components: ComponentInstance[]; rootId: string } {
 	const ids = new Map(components.map((instance, index) => [instance.id, `${ID_MARK}${index}`]))
 	const ref = (id: string) => ids.get(id) ?? id
 	const sealed = components.map((instance) => {
@@ -255,11 +258,11 @@ function sealComponentIds(components: ComponentInstance[]): { components: Compon
 		}
 		return { id: ref(instance.id), component: { [type]: next } }
 	})
-	return { components: sealed, rootId: ref('root') }
+	return { components: sealed, rootId: ref(rootId) }
 }
 
-function messages(components: ComponentInstance[]): ServerToClientMessage[] {
-	const sealed = sealComponentIds(components)
+export function buildSealedA2uiMessages(components: ComponentInstance[], rootId = 'root'): ServerToClientMessage[] {
+	const sealed = sealComponentIds(components, rootId)
 	return acceptA2uiMessages([
 		{
 			surfaceUpdate: { surfaceId: SURFACE_ID, components: sealed.components },
@@ -270,14 +273,28 @@ function messages(components: ComponentInstance[]): ServerToClientMessage[] {
 	])
 }
 
-function note(text: string): ServerToClientMessage[] {
-	return messages([
+/** Empty/error A2UI surface shared by task and catalog view builders. */
+export function buildNoteMessages(text: string): ServerToClientMessage[] {
+	return buildSealedA2uiMessages([
 		{
 			id: 'root',
 			component: { Column: { children: { explicitList: ['note'] } } },
 		},
 		textNode('note', text, 'body'),
 	])
+}
+
+/** Parse a tool payload string/object into a plain object, or null. */
+export function parseJsonObject(payload: unknown): object | null {
+	let data: unknown = payload
+	if (typeof payload === 'string') {
+		try {
+			data = JSON.parse(payload)
+		} catch {
+			return null
+		}
+	}
+	return typeof data === 'object' && data !== null && !Array.isArray(data) ? data : null
 }
 
 function dueLabel(task: Task, asOf?: string): string | null {
@@ -414,7 +431,10 @@ function listMessages(
 			textNode('overflow', `Showing ${shown.length} of ${tasks.length}. Ask for a narrower filter.`, 'caption'),
 		)
 	}
-	return messages([{ id: 'root', component: { Column: { children: { explicitList: childIds } } } }, ...nodes])
+	return buildSealedA2uiMessages([
+		{ id: 'root', component: { Column: { children: { explicitList: childIds } } } },
+		...nodes,
+	])
 }
 
 function tableCell(id: string, text: string, header = false): ComponentInstance[] {
@@ -429,8 +449,21 @@ function tableCell(id: string, text: string, header = false): ComponentInstance[
 	]
 }
 
+function tableBadgeCell(id: string, text: string, color: string): ComponentInstance[] {
+	return [
+		{
+			id,
+			component: {
+				TableCell: { child: `${id}-badge` },
+			},
+		},
+		badgeNode(`${id}-badge`, text, color),
+	]
+}
+
 function tableRow(task: Task, index: number, asOf: string | undefined, selectedIds: readonly string[]) {
 	const base = `t${index}`
+	const due = dueLabel(task, asOf)
 	const cellIds = [
 		`${base}-title`,
 		`${base}-due`,
@@ -461,9 +494,9 @@ function tableRow(task: Task, index: number, asOf: string | undefined, selectedI
 			},
 		},
 		textNode(`${base}-label`, task.title, 'body', MAX_TITLE),
-		...tableCell(`${base}-due`, dueLabel(task, asOf) ?? '—'),
-		...tableCell(`${base}-status`, task.status),
-		...tableCell(`${base}-priority`, task.priority),
+		...(due?.startsWith('Overdue') ? tableBadgeCell(`${base}-due`, due, 'red') : tableCell(`${base}-due`, due ?? '—')),
+		...tableBadgeCell(`${base}-status`, task.status, statusColor(task.status)),
+		...tableBadgeCell(`${base}-priority`, task.priority, priorityColor(task.priority)),
 		...tableCell(`${base}-assignee`, task.assignee ?? '—'),
 		{
 			id: `${base}-pick`,
@@ -492,7 +525,13 @@ function tableMessages(
 		titleNode('heading', tasks.length === 1 ? '1 task' : `${tasks.length} tasks`),
 		{
 			id: 'table',
-			component: { Table: { children: { explicitList: ['thead', 'tbody'] } } },
+			component: {
+				Table: {
+					striped: { literalBool: true },
+					highlightOnHover: { literalBool: true },
+					children: { explicitList: ['thead', 'tbody'] },
+				},
+			},
 		},
 		{
 			id: 'thead',
@@ -529,7 +568,10 @@ function tableMessages(
 		childIds.push(...bulk.ids)
 		nodes.push(...bulk.nodes)
 	}
-	return messages([{ id: 'root', component: { Column: { children: { explicitList: childIds } } } }, ...nodes])
+	return buildSealedA2uiMessages([
+		{ id: 'root', component: { Column: { children: { explicitList: childIds } } } },
+		...nodes,
+	])
 }
 
 function appendCards(
@@ -573,8 +615,20 @@ function kanbanMessages(
 	for (const status of TASK_STATUSES) {
 		const laneId = `lane-${status}`
 		const laneTasks = shown.filter((task) => task.status === status)
-		const laneChildIds = [`${laneId}-title`]
-		const laneNodes: ComponentInstance[] = [titleNode(`${laneId}-title`, statusLabel(status))]
+		const laneChildIds = [`${laneId}-header`]
+		const laneNodes: ComponentInstance[] = [
+			{
+				id: `${laneId}-header`,
+				component: {
+					Row: {
+						justify: boundString('space-between', 20),
+						children: { explicitList: [`${laneId}-title`, `${laneId}-count`] },
+					},
+				},
+			},
+			titleNode(`${laneId}-title`, statusLabel(status)),
+			badgeNode(`${laneId}-count`, String(laneTasks.length), statusColor(status)),
+		]
 		if (laneTasks.length === 0) {
 			laneChildIds.push(`${laneId}-empty`)
 			laneNodes.push(textNode(`${laneId}-empty`, 'None', 'caption', 20))
@@ -594,7 +648,10 @@ function kanbanMessages(
 			textNode('overflow', `Showing ${shown.length} of ${tasks.length}. Ask for a narrower filter.`, 'caption'),
 		)
 	}
-	return messages([{ id: 'root', component: { Column: { children: { explicitList: childIds } } } }, ...nodes])
+	return buildSealedA2uiMessages([
+		{ id: 'root', component: { Column: { children: { explicitList: childIds } } } },
+		...nodes,
+	])
 }
 
 function timelineGroups(tasks: Task[]): Array<{ dueDate: string | null; tasks: Task[] }> {
@@ -673,7 +730,10 @@ function timelineMessages(
 			textNode('overflow', `Showing ${shown.length} of ${tasks.length}. Ask for a narrower filter.`, 'caption'),
 		)
 	}
-	return messages([{ id: 'root', component: { Column: { children: { explicitList: childIds } } } }, ...nodes])
+	return buildSealedA2uiMessages([
+		{ id: 'root', component: { Column: { children: { explicitList: childIds } } } },
+		...nodes,
+	])
 }
 
 function detailMessages(task: Task, asOf?: string): ServerToClientMessage[] {
@@ -681,7 +741,7 @@ function detailMessages(task: Task, asOf?: string): ServerToClientMessage[] {
 	const badgeIds = ['status', 'priority']
 	if (due) badgeIds.push('due')
 	if (task.assignee) badgeIds.push('assignee')
-	const bodyIds = ['title', 'badges', 'description', 'back']
+	const bodyIds = ['title', 'badges', 'description', 'detail-divider', 'back']
 	const nodes: ComponentInstance[] = [
 		{ id: 'root', component: { Card: { child: 'detail' } } },
 		{ id: 'detail', component: { Column: { children: { explicitList: bodyIds } } } },
@@ -692,18 +752,21 @@ function detailMessages(task: Task, asOf?: string): ServerToClientMessage[] {
 		...(due ? [badgeNode('due', due, due.startsWith('Overdue') ? 'red' : 'gray')] : []),
 		...(task.assignee ? [badgeNode('assignee', task.assignee, 'gray')] : []),
 		textNode('description', task.description || 'No description.', 'body'),
+		{ id: 'detail-divider', component: { Divider: { margin: boundString('xs', 10) } } },
 		{
 			id: 'back',
 			component: {
 				Button: {
 					child: 'back-label',
+					variant: boundString('secondary', 20),
+					icon: boundString('arrowleft', 20),
 					action: { name: 'back-to-list' },
 				},
 			},
 		},
 		textNode('back-label', 'All tasks', 'body', 40),
 	]
-	return messages(nodes)
+	return buildSealedA2uiMessages(nodes)
 }
 
 function countStatus(tasks: Task[], status: Task['status']): number {
@@ -732,20 +795,14 @@ function statCard(
 	}
 }
 
-function barChartNode(
-	id: string,
-	rows: Array<[string, number]>,
-	color: string,
-	orientation: 'horizontal' | 'vertical' = 'horizontal',
-	height = 220,
-): ComponentInstance {
+function barChartNode(id: string, rows: Array<[string, number]>, color: string): ComponentInstance {
 	return {
 		id,
 		component: {
 			BarChart: {
 				dataKey: boundString('name', 20),
-				height: boundNumber(height),
-				orientation: boundString(orientation, 20),
+				height: boundNumber(220),
+				orientation: boundString('horizontal', 20),
 				series: [
 					{
 						name: boundString('count', 20),
@@ -762,31 +819,7 @@ function barChartNode(
 	}
 }
 
-function assigneeRows(tasks: Task[]): Array<[string, number]> {
-	const counts = new Map<string, number>()
-	for (const task of tasks) {
-		const name = task.assignee?.trim() || 'Unassigned'
-		counts.set(name, (counts.get(name) ?? 0) + 1)
-	}
-	const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-	const rows = sorted.slice(0, 8)
-	if (sorted.length > 8) {
-		rows.push(['Other', sorted.slice(8).reduce((total, [, count]) => total + count, 0)])
-	}
-	return rows
-}
-
-function dueMonthRows(tasks: Task[]): Array<[string, number]> {
-	const counts = new Map<string, number>()
-	for (const task of tasks) {
-		if (!task.dueDate) continue
-		const month = task.dueDate.slice(0, 7)
-		counts.set(month, (counts.get(month) ?? 0) + 1)
-	}
-	return [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]))
-}
-
-/** Totals, a status mix, and breakdown charts. Numbers come only from the task payload. */
+/** Lean chart surface: KPIs, status mix, and one priority breakdown. */
 function chartMessages(tasks: Task[], asOf: string | undefined): ServerToClientMessage[] {
 	const done = countStatus(tasks, 'done')
 	const inProgress = countStatus(tasks, 'in-progress')
@@ -822,7 +855,10 @@ function chartMessages(tasks: Task[], asOf: string | undefined): ServerToClientM
 			textNode('empty-title', 'No tasks match', 'h3', MAX_TITLE),
 			textNode('empty-note', 'Try another filter, or ask to see every task.', 'body'),
 		)
-		return messages([{ id: 'root', component: { Column: { children: { explicitList: childIds } } } }, ...nodes])
+		return buildSealedA2uiMessages([
+			{ id: 'root', component: { Column: { children: { explicitList: childIds } } } },
+			...nodes,
+		])
 	}
 
 	const slices = TASK_STATUSES.flatMap((status) => {
@@ -861,21 +897,10 @@ function chartMessages(tasks: Task[], asOf: string | undefined): ServerToClientM
 			'teal',
 		),
 	)
-
-	const people = assigneeRows(tasks)
-	if (people.length > 0) {
-		childIds.push('people-title', 'people-chart')
-		nodes.push(
-			titleNode('people-title', 'Assignees'),
-			barChartNode('people-chart', people, 'blue', 'vertical', Math.max(180, people.length * 40)),
-		)
-	}
-	const dueMonths = dueMonthRows(tasks)
-	if (dueMonths.length > 0) {
-		childIds.push('due-title', 'due-chart')
-		nodes.push(titleNode('due-title', 'Due dates'), barChartNode('due-chart', dueMonths, 'orange'))
-	}
-	return messages([{ id: 'root', component: { Column: { children: { explicitList: childIds } } } }, ...nodes])
+	return buildSealedA2uiMessages([
+		{ id: 'root', component: { Column: { children: { explicitList: childIds } } } },
+		...nodes,
+	])
 }
 
 function parseTasks(value: unknown): Task[] | null {
@@ -893,29 +918,17 @@ function readAsOf(data: object): string | undefined {
 	return data.asOf
 }
 
-function parseTaskViewPayload(payload: unknown): object | null {
-	let data: unknown = payload
-	if (typeof payload === 'string') {
-		try {
-			data = JSON.parse(payload)
-		} catch {
-			return null
-		}
-	}
-	return typeof data === 'object' && data !== null && !Array.isArray(data) ? data : null
-}
-
 export function buildTaskViewMessages(
 	payload: unknown,
 	selectedIds: readonly string[] = [],
 	fallbackAsOf?: string,
 ): ServerToClientMessage[] {
-	const data = parseTaskViewPayload(payload)
-	if (!data) return note('This view has no data yet.')
-	if ('error' in data && typeof data.error === 'string') return note(clip(data.error, 240))
+	const data = parseJsonObject(payload)
+	if (!data) return buildNoteMessages('This view has no data yet.')
+	if ('error' in data && typeof data.error === 'string') return buildNoteMessages(clip(data.error, 240))
 	if ('tasks' in data) {
 		const tasks = parseTasks(data.tasks)
-		if (!tasks) return note('This view has no data yet.')
+		if (!tasks) return buildNoteMessages('This view has no data yet.')
 		const presentation =
 			'presentation' in data &&
 			(data.presentation === 'table' ||
@@ -933,10 +946,10 @@ export function buildTaskViewMessages(
 	}
 	if ('task' in data) {
 		const parsed = TaskSchema.safeParse(data.task)
-		if (!parsed.success) return note('This view has no data yet.')
+		if (!parsed.success) return buildNoteMessages('This view has no data yet.')
 		return detailMessages(parsed.data, readAsOf(data) ?? fallbackAsOf)
 	}
-	return note('This view has no data yet.')
+	return buildNoteMessages('This view has no data yet.')
 }
 
 /** Map a catalog action to the next prompt. Unknown names are ignored. */
@@ -977,7 +990,7 @@ export function taskViewIntent(action: UserAction): TaskViewIntent {
 
 /** Follow-up the model turns into updateTasksStatus. Empty selection sends nothing. */
 export function bulkStatusPrompt(payload: unknown, selectedIds: readonly string[], status: TaskStatus): string | null {
-	const data = parseTaskViewPayload(payload)
+	const data = parseJsonObject(payload)
 	if (!data || !('tasks' in data)) return null
 	const tasks = parseTasks(data.tasks)
 	if (!tasks) return null

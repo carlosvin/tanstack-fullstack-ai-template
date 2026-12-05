@@ -4,8 +4,9 @@ Quick reference for the task management demo and suggested prompts for the AI as
 
 ## Suggested prompts
 
-- "Summarize my task overview"
-- "Show me pending tasks"
+- "Show my tasks"
+- "Chart my tasks"
+- "Show kanban board"
 - "What is overdue?"
 
 ## Areas

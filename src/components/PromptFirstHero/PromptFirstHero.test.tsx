@@ -34,16 +34,27 @@ describe('PromptFirstHero', () => {
 
 		expect(screen.getByRole('heading', { name: /how can i help you today/i })).toBeTruthy()
 		expect(screen.getByText('1 tasks in workspace')).toBeTruthy()
-		expect(screen.getByText('Summarize my task overview')).toBeTruthy()
+		expect(screen.getByText('Chart my tasks')).toBeTruthy()
+		expect(screen.getByText('Show kanban board')).toBeTruthy()
 	})
 
 	it('calls sendMessage when a suggestion prompt is clicked', () => {
 		renderWithProviders(<PromptFirstHero tasks={sampleTasks} />)
 
-		const promptButton = screen.getByText('Summarize my task overview')
+		const promptButton = screen.getByText('Chart my tasks')
 		fireEvent.click(promptButton)
 
-		expect(mockSendMessage).toHaveBeenCalledWith('Summarize my task overview')
+		expect(mockSendMessage).toHaveBeenCalledWith('Chart my tasks')
+	})
+
+	it('prefers onPrompt over sendMessage when provided', () => {
+		const onPrompt = vi.fn()
+		renderWithProviders(<PromptFirstHero tasks={sampleTasks} onPrompt={onPrompt} />)
+
+		fireEvent.click(screen.getByText('Show my tasks'))
+
+		expect(onPrompt).toHaveBeenCalledWith('Show my tasks')
+		expect(mockSendMessage).not.toHaveBeenCalled()
 	})
 
 	it('renders a link to browse tasks directly', () => {
