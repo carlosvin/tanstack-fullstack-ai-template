@@ -21,7 +21,7 @@ import { getTask } from '@/services/api/serverFns'
 import { findRememberedTask } from '@/services/repository/conversationTasks'
 import { useCalendarToday } from '@/utils/useCalendarToday'
 
-const AGENTIC_STARTERS = ['Show my tasks', 'Show pending tasks', 'Show overdue tasks', 'Chart my tasks']
+const AGENTIC_STARTERS = ['Show my tasks', 'Chart my tasks', 'Show kanban board', 'Show overdue tasks']
 
 const DETAIL_PROMPT = /^Open the detail view for (.+)\. The task id is ([^\s.]+)\.$/
 
@@ -271,7 +271,7 @@ export function AgenticThread({ scrollHeight }: { scrollHeight?: string | number
 									Ask for a list, a filter, or one task. The view shows up here.
 								</Text>
 							</Stack>
-							<SimpleGrid cols={{ base: 1, sm: 3 }} spacing="sm" w="100%">
+							<SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm" w="100%">
 								{AGENTIC_STARTERS.map((prompt) => (
 									<button key={prompt} type="button" className={styles.starter} onClick={() => handlePrompt(prompt)}>
 										<Text component="span" size="sm" fw={500}>

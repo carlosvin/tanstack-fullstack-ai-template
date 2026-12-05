@@ -84,7 +84,7 @@ When it is not clear which user experience to implement, ask which of the three 
 1. **Env & session** (`shellSession.ts`, `webEnv.server.ts`): `PromptConceptSchema`, parse `PROMPT_CONCEPT`, project `promptConcept` via `getBrowserShellSession` (`observability-and-env`).
 2. **Root shell** (`AppLayout.tsx`): read `shellSession.promptConcept` — `AgenticChatProvider` + `AgenticShell` for agentic; `PromptChatProvider` + `ChatDrawer` / `PromptBar` for side / prompt-first (`promptable-ux` / `agentic-ux`).
 3. **Home route** (`routes/index.tsx`): exhaustive home map — overview loaders for side/prompt-first; agentic returns `[]` / `null` (shell owns the stage).
-4. **Chat endpoint** (`routes/api/chat.ts`): shared `dataTools` (CRUD + `showTasksViewTool` / `showTaskViewTool`); add `navigate` / `invalidateRouter` and route system prompts only for side/prompt-first.
+4. **Chat endpoint** (`routes/api/chat.ts`): shared agentic system-prompt core + `dataTools` (CRUD + `showTasksViewTool` / `showTaskViewTool` / `showCatalogViewTool`); add `navigate` / `invalidateRouter` and route layout prompts only for side/prompt-first.
 
 Full seam notes: [references/tri-modal-ux.md](./references/tri-modal-ux.md). Author checks / helpers: [references/verification.md](./references/verification.md).
 

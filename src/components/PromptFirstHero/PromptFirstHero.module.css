@@ -1,0 +1,18 @@
+.starter {
+	cursor: pointer;
+	text-align: left;
+	background-color: var(--mantine-color-default);
+	transition:
+		border-color 150ms ease,
+		background-color 150ms ease;
+}
+
+.starter:hover {
+	border-color: var(--mantine-color-teal-4);
+	background-color: var(--mantine-color-teal-light);
+}
+
+.sparkle {
+	flex-shrink: 0;
+	opacity: 0.6;
+}

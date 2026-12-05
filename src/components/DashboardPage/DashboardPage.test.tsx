@@ -28,4 +28,23 @@ describe('DashboardPage', () => {
 		expect(screen.getByText('Set up project repository')).toBeTruthy()
 		expect(screen.getByText('TaskHub v1.0.0')).toBeTruthy()
 	})
+
+	it('renders analytics charts from the task payload', () => {
+		renderWithProviders(
+			<DashboardPage
+				tasks={[
+					sampleTask,
+					{ ...sampleTask, id: 'task-2', title: 'Write docs', status: 'pending', priority: 'medium' },
+				]}
+				appName="TaskHub"
+				appVersion="1.0.0"
+				today="2026-10-17"
+			/>,
+		)
+
+		expect(screen.getByRole('region', { name: 'Task analytics' })).toBeTruthy()
+		expect(screen.getByText('Status & Completion')).toBeTruthy()
+		expect(screen.getByText('Priority & Workload')).toBeTruthy()
+		expect(screen.getByText(/50% complete/)).toBeTruthy()
+	})
 })

@@ -1,7 +1,10 @@
-import { Badge, Card, Container, Group, SimpleGrid, Stack, Text, ThemeIcon, Title } from '@mantine/core'
+import { BarChart, BarsList, DonutChart } from '@mantine/charts'
+import { Badge, Card, Container, Group, Progress, SimpleGrid, Stack, Text, ThemeIcon, Title } from '@mantine/core'
 import { CheckCircle, Circle, Clock, ListTodo, type LucideIcon } from 'lucide-react'
+import styles from '@/components/DashboardPage/DashboardPage.module.css'
 import { Link } from '@/components/Link/Link'
-import type { Task, TaskStatus } from '@/services/schemas/schemas'
+import { TASK_PRIORITIES, TASK_STATUSES } from '@/constants/options'
+import type { Task, TaskPriority, TaskStatus } from '@/services/schemas/schemas'
 import { formatCalendarDate } from '@/utils/calendarDate'
 import { priorityColor, priorityLabel, statusColor, statusLabel } from '@/utils/taskDisplay'
 import { isTaskOverdue } from '@/utils/taskDue'
@@ -27,7 +30,39 @@ function statusCount(tasks: Task[], status: TaskStatus) {
 	return tasks.filter((t) => t.status === status).length
 }
 
+function priorityCount(tasks: Task[], priority: TaskPriority) {
+	return tasks.filter((t) => t.priority === priority).length
+}
+
+function assigneeRows(tasks: Task[]): Array<{ name: string; value: number; color: string }> {
+	const counts = new Map<string, number>()
+	for (const task of tasks) {
+		const name = task.assignee?.trim() || 'Unassigned'
+		counts.set(name, (counts.get(name) ?? 0) + 1)
+	}
+	return [...counts.entries()]
+		.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+		.slice(0, 6)
+		.map(([name, value], index) => ({
+			name,
+			value,
+			color: ['teal', 'blue', 'violet', 'cyan', 'orange', 'grape'][index] ?? 'gray',
+		}))
+}
+
 export function DashboardPage({ tasks, appName, appVersion, env, today }: DashboardPageProps) {
+	const done = statusCount(tasks, 'done')
+	const completion = tasks.length === 0 ? 0 : Math.round((done / tasks.length) * 100)
+	const statusSlices = TASK_STATUSES.flatMap((status) => {
+		const value = statusCount(tasks, status)
+		if (value === 0) return []
+		return [{ name: statusLabel(status), value, color: statusColor(status) }]
+	})
+	const priorityBars = TASK_PRIORITIES.map((priority) => ({
+		priority: priorityLabel(priority),
+		count: priorityCount(tasks, priority),
+	}))
+	const workload = assigneeRows(tasks)
 	const stats: DashboardStat[] = [
 		{
 			label: 'Total',
@@ -92,20 +127,7 @@ export function DashboardPage({ tasks, appName, appVersion, env, today }: Dashbo
 							aria-label={stat.filterLabel}
 							style={{ textDecoration: 'none', color: 'inherit' }}
 						>
-							<Card
-								withBorder
-								padding="lg"
-								style={{ cursor: 'pointer' }}
-								styles={{
-									root: {
-										transition: 'border-color 150ms ease, box-shadow 150ms ease',
-										'&:hover': {
-											borderColor: 'var(--mantine-color-gray-4)',
-											boxShadow: 'var(--mantine-shadow-sm)',
-										},
-									},
-								}}
-							>
+							<Card withBorder padding="lg" className={styles.statCard}>
 								<Group justify="space-between" align="flex-start">
 									<div>
 										<Text size="xs" c="dimmed" tt="uppercase" fw={700}>
@@ -128,6 +150,74 @@ export function DashboardPage({ tasks, appName, appVersion, env, today }: Dashbo
 						</Link>
 					))}
 				</SimpleGrid>
+
+				{tasks.length > 0 ? (
+					<section aria-label="Task analytics">
+						<Title order={3} mb="md">
+							Analytics
+						</Title>
+						<SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
+							<Card withBorder padding="lg" radius="md" className={styles.chartCard}>
+								<Stack gap="md">
+									<div>
+										<Title order={4}>Status & Completion</Title>
+										<Text size="sm" c="dimmed">
+											{completion}% complete · {done} of {tasks.length} done
+										</Text>
+									</div>
+									{statusSlices.length > 0 ? (
+										<DonutChart
+											data={statusSlices}
+											chartLabel={String(tasks.length)}
+											withLegend
+											withTooltip
+											size={160}
+											thickness={22}
+										/>
+									) : null}
+									<Progress.Root size="lg" radius="xl">
+										{statusSlices.map((slice) => (
+											<Progress.Section
+												key={slice.name}
+												value={(slice.value / tasks.length) * 100}
+												color={slice.color}
+											/>
+										))}
+									</Progress.Root>
+									<Group gap="xs">
+										{statusSlices.map((slice) => (
+											<Badge key={slice.name} variant="light" color={slice.color} tt="none">
+												{slice.name} {slice.value}
+											</Badge>
+										))}
+									</Group>
+								</Stack>
+							</Card>
+
+							<Card withBorder padding="lg" radius="md" className={styles.chartCard}>
+								<Stack gap="md">
+									<div>
+										<Title order={4}>Priority & Workload</Title>
+										<Text size="sm" c="dimmed">
+											Priority mix and top assignees
+										</Text>
+									</div>
+									<BarChart
+										h={180}
+										data={priorityBars}
+										dataKey="priority"
+										series={[{ name: 'count', color: 'teal', label: 'Tasks' }]}
+										withLegend
+										withTooltip
+									/>
+									{workload.length > 0 ? (
+										<BarsList data={workload} barsLabel="Assignee" valueLabel="Tasks" barColor="blue" barHeight={28} />
+									) : null}
+								</Stack>
+							</Card>
+						</SimpleGrid>
+					</section>
+				) : null}
 
 				<div>
 					<Group justify="space-between" mb="md">
