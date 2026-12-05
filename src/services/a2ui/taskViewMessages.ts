@@ -50,7 +50,7 @@ const A2uiMessageSchema = z
 
 const A2uiMessageListSchema = z.array(A2uiMessageSchema).max(4)
 
-type ComponentInstance = z.infer<typeof ComponentInstanceSchema>
+export type ComponentInstance = z.infer<typeof ComponentInstanceSchema>
 
 function clip(value: string, max: number): string {
 	if (value.length <= max) return value
@@ -226,7 +226,10 @@ function stripIdMark(value: unknown): unknown {
  * The processor treats any string equal to a component id as a child, including
  * text inside `literalString`. Ids use a private-use prefix that literals cannot contain.
  */
-function sealComponentIds(components: ComponentInstance[]): { components: ComponentInstance[]; rootId: string } {
+function sealComponentIds(
+	components: ComponentInstance[],
+	rootId = 'root',
+): { components: ComponentInstance[]; rootId: string } {
 	const ids = new Map(components.map((instance, index) => [instance.id, `${ID_MARK}${index}`]))
 	const ref = (id: string) => ids.get(id) ?? id
 	const sealed = components.map((instance) => {
@@ -255,11 +258,11 @@ function sealComponentIds(components: ComponentInstance[]): { components: Compon
 		}
 		return { id: ref(instance.id), component: { [type]: next } }
 	})
-	return { components: sealed, rootId: ref('root') }
+	return { components: sealed, rootId: ref(rootId) }
 }
 
-function messages(components: ComponentInstance[]): ServerToClientMessage[] {
-	const sealed = sealComponentIds(components)
+export function buildSealedA2uiMessages(components: ComponentInstance[], rootId = 'root'): ServerToClientMessage[] {
+	const sealed = sealComponentIds(components, rootId)
 	return acceptA2uiMessages([
 		{
 			surfaceUpdate: { surfaceId: SURFACE_ID, components: sealed.components },
@@ -268,6 +271,10 @@ function messages(components: ComponentInstance[]): ServerToClientMessage[] {
 			beginRendering: { surfaceId: SURFACE_ID, root: sealed.rootId },
 		},
 	])
+}
+
+function messages(components: ComponentInstance[]): ServerToClientMessage[] {
+	return buildSealedA2uiMessages(components)
 }
 
 function note(text: string): ServerToClientMessage[] {
@@ -429,8 +436,21 @@ function tableCell(id: string, text: string, header = false): ComponentInstance[
 	]
 }
 
+function tableBadgeCell(id: string, text: string, color: string): ComponentInstance[] {
+	return [
+		{
+			id,
+			component: {
+				TableCell: { child: `${id}-badge` },
+			},
+		},
+		badgeNode(`${id}-badge`, text, color),
+	]
+}
+
 function tableRow(task: Task, index: number, asOf: string | undefined, selectedIds: readonly string[]) {
 	const base = `t${index}`
+	const due = dueLabel(task, asOf)
 	const cellIds = [
 		`${base}-title`,
 		`${base}-due`,
@@ -461,9 +481,9 @@ function tableRow(task: Task, index: number, asOf: string | undefined, selectedI
 			},
 		},
 		textNode(`${base}-label`, task.title, 'body', MAX_TITLE),
-		...tableCell(`${base}-due`, dueLabel(task, asOf) ?? '—'),
-		...tableCell(`${base}-status`, task.status),
-		...tableCell(`${base}-priority`, task.priority),
+		...(due?.startsWith('Overdue') ? tableBadgeCell(`${base}-due`, due, 'red') : tableCell(`${base}-due`, due ?? '—')),
+		...tableBadgeCell(`${base}-status`, task.status, statusColor(task.status)),
+		...tableBadgeCell(`${base}-priority`, task.priority, priorityColor(task.priority)),
 		...tableCell(`${base}-assignee`, task.assignee ?? '—'),
 		{
 			id: `${base}-pick`,
@@ -492,7 +512,13 @@ function tableMessages(
 		titleNode('heading', tasks.length === 1 ? '1 task' : `${tasks.length} tasks`),
 		{
 			id: 'table',
-			component: { Table: { children: { explicitList: ['thead', 'tbody'] } } },
+			component: {
+				Table: {
+					striped: { literalBool: true },
+					highlightOnHover: { literalBool: true },
+					children: { explicitList: ['thead', 'tbody'] },
+				},
+			},
 		},
 		{
 			id: 'thead',
@@ -573,8 +599,20 @@ function kanbanMessages(
 	for (const status of TASK_STATUSES) {
 		const laneId = `lane-${status}`
 		const laneTasks = shown.filter((task) => task.status === status)
-		const laneChildIds = [`${laneId}-title`]
-		const laneNodes: ComponentInstance[] = [titleNode(`${laneId}-title`, statusLabel(status))]
+		const laneChildIds = [`${laneId}-header`]
+		const laneNodes: ComponentInstance[] = [
+			{
+				id: `${laneId}-header`,
+				component: {
+					Row: {
+						justify: boundString('space-between', 20),
+						children: { explicitList: [`${laneId}-title`, `${laneId}-count`] },
+					},
+				},
+			},
+			titleNode(`${laneId}-title`, statusLabel(status)),
+			badgeNode(`${laneId}-count`, String(laneTasks.length), statusColor(status)),
+		]
 		if (laneTasks.length === 0) {
 			laneChildIds.push(`${laneId}-empty`)
 			laneNodes.push(textNode(`${laneId}-empty`, 'None', 'caption', 20))
@@ -681,7 +719,7 @@ function detailMessages(task: Task, asOf?: string): ServerToClientMessage[] {
 	const badgeIds = ['status', 'priority']
 	if (due) badgeIds.push('due')
 	if (task.assignee) badgeIds.push('assignee')
-	const bodyIds = ['title', 'badges', 'description', 'back']
+	const bodyIds = ['title', 'badges', 'description', 'detail-divider', 'back']
 	const nodes: ComponentInstance[] = [
 		{ id: 'root', component: { Card: { child: 'detail' } } },
 		{ id: 'detail', component: { Column: { children: { explicitList: bodyIds } } } },
@@ -692,11 +730,14 @@ function detailMessages(task: Task, asOf?: string): ServerToClientMessage[] {
 		...(due ? [badgeNode('due', due, due.startsWith('Overdue') ? 'red' : 'gray')] : []),
 		...(task.assignee ? [badgeNode('assignee', task.assignee, 'gray')] : []),
 		textNode('description', task.description || 'No description.', 'body'),
+		{ id: 'detail-divider', component: { Divider: { margin: boundString('xs', 10) } } },
 		{
 			id: 'back',
 			component: {
 				Button: {
 					child: 'back-label',
+					variant: boundString('secondary', 20),
+					icon: boundString('arrowleft', 20),
 					action: { name: 'back-to-list' },
 				},
 			},
@@ -714,9 +755,10 @@ function statCard(
 	id: string,
 	label: string,
 	value: string,
-	icon: string,
+	icon: string | undefined,
 	color: string,
 	delta?: string,
+	ring?: number,
 ): ComponentInstance {
 	return {
 		id,
@@ -724,9 +766,10 @@ function statCard(
 			StatCard: {
 				label: boundString(label, MAX_BADGE),
 				value: boundString(value, MAX_BADGE),
-				icon: boundString(icon, 40),
+				...(icon ? { icon: boundString(icon, 40) } : {}),
 				color: boundString(color, 20),
 				...(delta ? { delta: boundString(delta, MAX_BADGE), deltaColor: boundString(color, 20) } : {}),
+				...(ring !== undefined ? { ring: boundNumber(ring) } : {}),
 			},
 		},
 	}
@@ -792,9 +835,27 @@ function chartMessages(tasks: Task[], asOf: string | undefined): ServerToClientM
 	const inProgress = countStatus(tasks, 'in-progress')
 	const overdue = asOf ? tasks.filter((task) => isTaskOverdue(task, asOf)).length : null
 	const completion = tasks.length === 0 ? 0 : Math.round((done / tasks.length) * 100)
-	const childIds = ['heading', 'stats']
-	const nodes: ComponentInstance[] = [
-		titleNode('heading', tasks.length === 1 ? '1 task' : `${tasks.length} tasks`),
+	const childIds = ['heading']
+	const nodes: ComponentInstance[] = [titleNode('heading', tasks.length === 1 ? '1 task' : `${tasks.length} tasks`)]
+	if (overdue !== null && overdue > 0) {
+		childIds.push('overdue-alert')
+		nodes.push({
+			id: 'overdue-alert',
+			component: {
+				Alert: {
+					variant: boundString('warning', 20),
+					color: boundString('red', 20),
+					title: boundString(
+						overdue === 1 ? '1 overdue task needs attention' : `${overdue} overdue tasks need attention`,
+						MAX_TITLE,
+					),
+					message: boundString('Open tasks past their due date are flagged in red.', 160),
+				},
+			},
+		})
+	}
+	childIds.push('stats')
+	nodes.push(
 		{
 			id: 'stats',
 			component: {
@@ -805,7 +866,7 @@ function chartMessages(tasks: Task[], asOf: string | undefined): ServerToClientM
 			},
 		},
 		statCard('stat-total', 'Total', String(tasks.length), 'layers', 'teal'),
-		statCard('stat-done', 'Done', `${completion}%`, 'checkcircle', 'green', `${done} done`),
+		statCard('stat-done', 'Done', `${completion}%`, undefined, 'green', `${done} done`, completion),
 		statCard('stat-progress', 'In progress', String(inProgress), 'activity', 'blue'),
 		statCard(
 			'stat-overdue',
@@ -815,7 +876,7 @@ function chartMessages(tasks: Task[], asOf: string | undefined): ServerToClientM
 			'red',
 			overdue === null ? undefined : overdue === 1 ? '1 task' : `${overdue} tasks`,
 		),
-	]
+	)
 	if (tasks.length === 0) {
 		childIds.push('empty-title', 'empty-note')
 		nodes.push(
@@ -837,8 +898,37 @@ function chartMessages(tasks: Task[], asOf: string | undefined): ServerToClientM
 			},
 		]
 	})
-	childIds.push('status-title', 'mix', 'status-chart', 'priority-title', 'priority-chart')
+	const priorityRows = TASK_PRIORITIES.map(
+		(priority) =>
+			[priorityLabel(priority), tasks.filter((task) => task.priority === priority).length] as [string, number],
+	)
+	const priorityBars = TASK_PRIORITIES.flatMap((priority) => {
+		const count = tasks.filter((task) => task.priority === priority).length
+		if (count === 0) return []
+		return [
+			{
+				name: boundString(priorityLabel(priority), MAX_BADGE),
+				value: boundNumber(count),
+				color: boundString(priorityColor(priority), 20),
+			},
+		]
+	})
+	childIds.push('status-grid', 'priority-title', 'priority-chart')
 	nodes.push(
+		{
+			id: 'status-grid',
+			component: {
+				Grid: {
+					columns: { base: boundNumber(1), sm: boundNumber(2) },
+					children: { explicitList: ['status-card', 'completion-card'] },
+				},
+			},
+		},
+		{ id: 'status-card', component: { Card: { child: 'status-col' } } },
+		{
+			id: 'status-col',
+			component: { Column: { children: { explicitList: ['status-title', 'mix', 'status-chart'] } } },
+		},
 		titleNode('status-title', 'Status mix'),
 		{ id: 'mix', component: { DistributionBar: { segments: slices } } },
 		{
@@ -851,15 +941,47 @@ function chartMessages(tasks: Task[], asOf: string | undefined): ServerToClientM
 				},
 			},
 		},
+		{ id: 'completion-card', component: { Card: { child: 'completion-col' } } },
+		{
+			id: 'completion-col',
+			component: {
+				Column: {
+					children: {
+						explicitList:
+							priorityBars.length > 0
+								? ['completion-title', 'completion-gauge', 'priority-bars']
+								: ['completion-title', 'completion-gauge'],
+					},
+				},
+			},
+		},
+		titleNode('completion-title', 'Completion & urgency'),
+		{
+			id: 'completion-gauge',
+			component: {
+				GaugeChart: {
+					value: boundNumber(completion),
+					filledColor: boundString('green', 20),
+					label: boundString(`${completion}%`, 20),
+				},
+			},
+		},
+		...(priorityBars.length > 0
+			? [
+					{
+						id: 'priority-bars',
+						component: {
+							BarsList: {
+								data: priorityBars,
+								barsLabel: boundString('Urgency level', 20),
+								valueLabel: boundString('Tasks', 20),
+							},
+						},
+					},
+				]
+			: []),
 		titleNode('priority-title', 'Priority'),
-		barChartNode(
-			'priority-chart',
-			TASK_PRIORITIES.map((priority) => [
-				priorityLabel(priority),
-				tasks.filter((task) => task.priority === priority).length,
-			]),
-			'teal',
-		),
+		barChartNode('priority-chart', priorityRows, 'teal'),
 	)
 
 	const people = assigneeRows(tasks)
@@ -942,6 +1064,10 @@ export function buildTaskViewMessages(
 /** Map a catalog action to the next prompt. Unknown names are ignored. */
 export function promptFromA2uiAction(action: UserAction): string | null {
 	if (action.actionName === 'back-to-list') return 'Show my tasks'
+	if (action.actionName === 'send-prompt') {
+		const prompt = contextString(action, 'prompt')?.trim()
+		return prompt ? clip(prompt, 240) : null
+	}
 	if (action.actionName !== 'open-task') return null
 	const taskId = action.context?.taskId
 	if (typeof taskId !== 'string' || taskId.length === 0) return null

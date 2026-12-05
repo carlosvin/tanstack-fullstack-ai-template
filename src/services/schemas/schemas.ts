@@ -226,6 +226,211 @@ export const ShowTasksViewInputSchema = TaskFilterSchema.extend({
 
 export type ShowTasksViewInput = z.infer<typeof ShowTasksViewInputSchema>
 
+// ---------------------------------------------------------------------------
+// Custom A2UI Mantine + Charts catalog composition (showCatalogView)
+// ---------------------------------------------------------------------------
+
+export const CatalogSeriesValueSchema = z.object({
+	series: z.string().min(1).max(40).describe('Series key matching series[].name'),
+	value: z.number().describe('Numeric value for that series on this row'),
+})
+
+export const CatalogChartPointSchema = z.object({
+	name: z.string().min(1).max(80).describe('Category, slice, bar, or x-axis label'),
+	value: z
+		.number()
+		.optional()
+		.describe(
+			'Primary numeric value (used by DonutChart, PieChart, BarsList, FunnelChart, RadialBarChart, and single-series BarChart/LineChart/AreaChart/RadarChart)',
+		),
+	color: z
+		.string()
+		.max(30)
+		.optional()
+		.describe('Optional Mantine theme color: teal, blue, green, yellow, orange, red, violet, cyan, or gray'),
+	values: z
+		.array(CatalogSeriesValueSchema)
+		.max(8)
+		.optional()
+		.describe('Named series values for multi-series BarChart, LineChart, AreaChart, or RadarChart'),
+})
+
+export type CatalogChartPoint = z.infer<typeof CatalogChartPointSchema>
+
+export const CatalogChartSeriesSchema = z.object({
+	name: z.string().min(1).max(40).describe('Numeric key on each data row (defaults to "value" for single-series)'),
+	color: z.string().max(30).optional().describe('Mantine theme color for this series'),
+	label: z.string().max(60).optional().describe('Human-readable legend label'),
+})
+
+export type CatalogChartSeries = z.infer<typeof CatalogChartSeriesSchema>
+
+export const CatalogSegmentSchema = z.object({
+	label: z.string().max(60).optional().describe('Segment label (required for DistributionBar)'),
+	value: z.number().describe('Segment count, percentage, or threshold upper bound'),
+	color: z.string().max(30).optional().describe('Mantine theme color for this segment'),
+})
+
+export type CatalogSegment = z.infer<typeof CatalogSegmentSchema>
+
+export const CatalogTabSpecSchema = z.object({
+	value: z.string().min(1).max(40).describe('Tab key matching a child TabPanel props.value'),
+	label: z.string().min(1).max(60).describe('Visible tab label'),
+})
+
+export type CatalogTabSpec = z.infer<typeof CatalogTabSpecSchema>
+
+export const CatalogNodePropsSchema = z.object({
+	text: z.string().max(2000).optional().describe('Body, heading, badge, code, or cell text'),
+	title: z.string().max(160).optional().describe('Alert, AccordionItem, TimelineItem, or section title'),
+	label: z
+		.string()
+		.max(120)
+		.optional()
+		.describe('StatCard metric label, Button label, GaugeChart center label, or Divider label'),
+	message: z.string().max(600).optional().describe('Alert or Notification body text'),
+	description: z.string().max(600).optional().describe('Supporting description text'),
+	value: z
+		.string()
+		.max(80)
+		.optional()
+		.describe('Display metric string for StatCard (e.g. "12" or "75%"), or item key for TabPanel / AccordionItem'),
+	numericValue: z
+		.number()
+		.optional()
+		.describe('Numeric percentage or metric for GaugeChart, Progress, or RingProgress (e.g. 75)'),
+	delta: z.string().max(60).optional().describe('Optional StatCard change or subtitle badge (e.g. "4 done")'),
+	deltaColor: z.string().max(30).optional().describe('Mantine color for StatCard delta badge'),
+	ring: z.number().min(0).max(100).optional().describe('Optional 0-100 completion ring inside StatCard'),
+	min: z.number().optional().describe('Minimum value for GaugeChart (default 0)'),
+	max: z.number().optional().describe('Maximum value for GaugeChart (default 100)'),
+	target: z.number().optional().describe('Optional goal marker value on GaugeChart'),
+	color: z
+		.string()
+		.max(30)
+		.optional()
+		.describe('Mantine theme color (teal, blue, green, yellow, orange, red, violet, cyan, gray)'),
+	variant: z
+		.string()
+		.max(30)
+		.optional()
+		.describe(
+			'Component variant (e.g. info, success, warning, error, primary, secondary, outline, light, pills, stacked, percent)',
+		),
+	usageHint: z
+		.enum(['h1', 'h2', 'h3', 'h4', 'body', 'caption', 'label'])
+		.optional()
+		.describe('Semantic text hierarchy for Text'),
+	level: z.number().int().min(1).max(6).optional().describe('Heading order 1-6 for Title'),
+	size: z.string().max(16).optional().describe('Mantine size token: xs, sm, md, lg, or xl'),
+	icon: z
+		.string()
+		.max(40)
+		.optional()
+		.describe(
+			'Icon name (e.g. layers, checkcircle, activity, overdue, alert, chart, clock, flame, user, calendar, sparkles)',
+		),
+	columns: z
+		.number()
+		.int()
+		.min(1)
+		.max(6)
+		.optional()
+		.describe('Responsive column count for Grid (collapses to 1 column on mobile)'),
+	gap: z.string().max(16).optional().describe('Spacing token: xs, sm, md, or lg'),
+	align: z.string().max(24).optional().describe('Flex alignment (e.g. flex-start, center, stretch)'),
+	justify: z.string().max(24).optional().describe('Flex justification (e.g. flex-start, space-between, center)'),
+	grow: z.boolean().optional().describe('Grow children equally inside Row'),
+	withBorder: z.boolean().optional().describe('Draw a border on Card, Paper, or Table'),
+	striped: z.boolean().optional().describe('Stripe rows on Table or Progress'),
+	dataKey: z.string().max(40).optional().describe('Category key on chart rows (defaults to "name")'),
+	orientation: z.enum(['horizontal', 'vertical']).optional().describe('BarChart, Tabs, or Divider orientation'),
+	chartLabel: z.string().max(40).optional().describe('Center label for DonutChart or GaugeChart'),
+	barsLabel: z.string().max(60).optional().describe('Column header above BarsList names'),
+	valueLabel: z.string().max(60).optional().describe('Column header above BarsList values or default series label'),
+	withLegend: z.boolean().optional().describe('Show chart legend (default true)'),
+	withLabels: z
+		.boolean()
+		.optional()
+		.describe('Show slice/stage labels on DonutChart, PieChart, RadialBarChart, or FunnelChart'),
+	height: z.number().min(40).max(520).optional().describe('Chart height in pixels (default 220)'),
+	chartSize: z
+		.number()
+		.min(80)
+		.max(360)
+		.optional()
+		.describe('Pixel diameter/size for DonutChart, PieChart, GaugeChart, RingProgress, or FunnelChart'),
+	thickness: z
+		.number()
+		.min(4)
+		.max(48)
+		.optional()
+		.describe('Arc thickness for DonutChart, GaugeChart, RingProgress, or RadialBarChart'),
+	defaultValue: z.string().max(60).optional().describe('Initial active value for Tabs or Accordion'),
+	multiple: z.boolean().optional().describe('Allow multiple open items in Accordion'),
+	actionPrompt: z
+		.string()
+		.max(240)
+		.optional()
+		.describe('When set on a Button, clicking sends this follow-up prompt in chat'),
+	actionTaskId: z.string().max(80).optional().describe('When set on a Button, clicking opens this task detail inline'),
+	data: z.array(CatalogChartPointSchema).max(40).optional().describe('Data points for charts and BarsList'),
+	series: z
+		.array(CatalogChartSeriesSchema)
+		.max(8)
+		.optional()
+		.describe('Named series for BarChart, LineChart, AreaChart, or RadarChart'),
+	segments: z
+		.array(CatalogSegmentSchema)
+		.max(12)
+		.optional()
+		.describe('Labeled segments for DistributionBar, RingProgress, or GaugeChart thresholds'),
+	sparkline: z.array(z.number()).max(40).optional().describe('Numeric trend values for Sparkline or StatCard'),
+	tabs: z
+		.array(CatalogTabSpecSchema)
+		.max(8)
+		.optional()
+		.describe('Tab definitions for Tabs (pair with TabPanel children)'),
+})
+
+export type CatalogNodeProps = z.infer<typeof CatalogNodePropsSchema>
+
+export const CatalogNodeSchema = z.object({
+	id: z.string().min(1).max(60).describe('Unique node id within this view (include a root node matching root)'),
+	type: z
+		.string()
+		.min(1)
+		.max(40)
+		.describe(
+			'Allowlisted Mantine catalog component: Column, Row, Grid, Card, Paper, Divider, Title, Text, Badge, Code, Blockquote, ThemeIcon, Alert, StatCard, DistributionBar, BarChart, BarsList, DonutChart, PieChart, LineChart, AreaChart, GaugeChart, RadarChart, RadialBarChart, FunnelChart, Sparkline, Progress, RingProgress, Tabs, TabPanel, Accordion, AccordionItem, Timeline, TimelineItem, Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell, or Button',
+		),
+	props: CatalogNodePropsSchema.optional().describe('Visual, chart data, or interactive properties'),
+	child: z
+		.string()
+		.max(60)
+		.optional()
+		.describe('Single child node id (for Card, TabPanel, TimelineItem, TableCell, etc.)'),
+	children: z
+		.array(z.string().min(1).max(60))
+		.max(60)
+		.optional()
+		.describe('Ordered child node ids (for Column, Row, Grid, Card, Tabs, Accordion, Timeline, Table, etc.)'),
+})
+
+export type CatalogNode = z.infer<typeof CatalogNodeSchema>
+
+export const ShowCatalogViewInputSchema = z.object({
+	title: z.string().max(120).optional().describe('Optional heading displayed above the composed view'),
+	root: z.string().min(1).max(60).default('root').describe('Id of the root node in nodes (defaults to "root")'),
+	nodes: z
+		.array(CatalogNodeSchema)
+		.min(1)
+		.max(120)
+		.describe('Flat list of Mantine + @mantine/charts A2UI nodes to render inline'),
+})
+
+export type ShowCatalogViewInput = z.infer<typeof ShowCatalogViewInputSchema>
+
 /** URL search for the tasks list, including assignee, due filters, and bulk selection. */
 export const TasksListSearchSchema = TaskFilterSchema.extend({
 	selected: z
