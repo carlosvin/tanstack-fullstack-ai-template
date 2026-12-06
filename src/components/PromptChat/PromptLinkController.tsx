@@ -5,7 +5,7 @@ import { useAgenticChat } from '@/components/AgenticChat/AgenticChatContext'
 import { type PromptChatContextValue, usePromptChat } from '@/components/PromptChat/PromptChatContext'
 import type { PromptLinkState } from '@/services/schemas/promptLink'
 
-type Chat = Pick<PromptChatContextValue, 'input' | 'setInput' | 'sendMessage' | 'isLoading'>
+type Chat = Pick<PromptChatContextValue, 'input' | 'setInput' | 'sendSharedPrompt' | 'isLoading'>
 
 interface PromptLinkControllerProps {
 	link: PromptLinkState
@@ -40,7 +40,7 @@ export function PromptLinkController({ link, chat, onOpen, showConversation = fa
 						chat.setInput(link.prompt)
 					}
 				} else {
-					chat.sendMessage(link.prompt)
+					chat.sendSharedPrompt(link.prompt)
 					submitted = true
 				}
 			}

@@ -17,6 +17,7 @@ export interface PromptChatContextValue {
 	input: string
 	setInput: (value: string) => void
 	sendMessage: (text: string) => void
+	sendSharedPrompt: (text: string) => void
 	handleSubmit: () => void
 	handleKeyDown: (e: React.KeyboardEvent) => void
 	stop: () => void
@@ -71,12 +72,14 @@ export function PromptChatProvider({ children }: { children: ReactNode }) {
 	const tools = clientTools(navigateClient, invalidateClient)
 
 	const browserContextRef = useRef<BrowserContext | null>(null)
+	const sharedPromptAutoRunRef = useRef(false)
 
 	const connection = useMemo(
 		() =>
 			fetchServerSentEvents('/api/chat', () => ({
 				body: {
 					browserContext: browserContextRef.current ?? captureBrowserContext(),
+					sharedPromptAutoRun: sharedPromptAutoRunRef.current,
 				},
 			})),
 		[],
@@ -96,20 +99,24 @@ export function PromptChatProvider({ children }: { children: ReactNode }) {
 		browserContextRef.current = captureBrowserContext()
 		void sendMessage(input).finally(() => {
 			browserContextRef.current = null
+			sharedPromptAutoRunRef.current = false
 		})
 		setInput('')
 	}, [input, isLoading, sendMessage])
 
 	const sendPrompt = useCallback(
-		(text: string) => {
+		(text: string, fromSharedLink = false) => {
 			if (!text.trim() || isLoading) return
 			browserContextRef.current = captureBrowserContext()
+			sharedPromptAutoRunRef.current = fromSharedLink
 			void sendMessage(text).finally(() => {
 				browserContextRef.current = null
+				sharedPromptAutoRunRef.current = false
 			})
 		},
 		[isLoading, sendMessage],
 	)
+	const sendSharedPrompt = useCallback((text: string) => sendPrompt(text, true), [sendPrompt])
 
 	// Keep opened details on the root-mounted provider so prompt-first ChatThread remounts
 	// (navigating away from `/` and back) do not discard them while messages survive.
@@ -133,6 +140,7 @@ export function PromptChatProvider({ children }: { children: ReactNode }) {
 			input,
 			setInput,
 			sendMessage: sendPrompt,
+			sendSharedPrompt,
 			handleSubmit,
 			handleKeyDown,
 			stop,
@@ -147,6 +155,7 @@ export function PromptChatProvider({ children }: { children: ReactNode }) {
 			error,
 			input,
 			sendPrompt,
+			sendSharedPrompt,
 			handleSubmit,
 			handleKeyDown,
 			stop,

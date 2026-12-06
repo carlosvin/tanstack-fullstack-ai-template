@@ -59,7 +59,7 @@ function Harness({ available, busy, draft, live, showConversation, sendMessage, 
 				<PromptLinkController
 					key={JSON.stringify(link)}
 					link={link}
-					chat={available ? { input, setInput, isLoading, sendMessage } : undefined}
+					chat={available ? { input, setInput, isLoading, sendSharedPrompt: sendMessage } : undefined}
 					onOpen={onOpen}
 					showConversation={showConversation}
 				/>
@@ -234,6 +234,8 @@ describe('PromptLinkController', () => {
 		await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Received'))
 		expect(screen.getByRole('status').textContent).toContain('Live client prompt')
 		expect(fetch).toHaveBeenCalledTimes(1)
+		const request = vi.mocked(fetch).mock.calls[0]
+		expect(JSON.parse(String(request?.[1]?.body)).forwardedProps.sharedPromptAutoRun).toBe(true)
 		expect(router.state.location.search.prompt).toBeUndefined()
 	})
 

@@ -31,6 +31,8 @@ describe('prompt links', () => {
 	it('enforces the actual encoded payload boundary, including Unicode expansion', () => {
 		expect(() => buildPromptLink('https://app.example/', 'a'.repeat(3994))).not.toThrow()
 		expect(() => buildPromptLink('https://app.example/', 'a'.repeat(3995))).toThrow('4,000 encoded')
+		expect(() => buildPromptLink('https://app.example/', '!'.repeat(1331))).not.toThrow()
+		expect(() => buildPromptLink('https://app.example/', '!'.repeat(1332))).toThrow('4,000 encoded')
 		expect(() => buildPromptLink('https://app.example/', '👋'.repeat(333))).toThrow('4,000 encoded')
 	})
 

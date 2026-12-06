@@ -4,7 +4,7 @@ export const PromptLinkTextSchema = z
 	.string({ error: 'A shared prompt must be text.' })
 	.refine((text) => text.trim().length > 0, 'A shared prompt cannot be empty.')
 	.refine(
-		(text) => encodeURIComponent(JSON.stringify(text)).length <= 4_000,
+		(text) => new URLSearchParams({ prompt: JSON.stringify(text) }).toString().length - 'prompt='.length <= 4_000,
 		'This prompt is too long to share. Use at most 4,000 encoded characters.',
 	)
 	.describe('User prompt text carried by a one-shot shared link')
