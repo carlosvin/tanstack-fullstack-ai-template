@@ -105,6 +105,22 @@ async function readText(filePath: string) {
 	return fs.readFile(filePath, 'utf8')
 }
 
+async function readChatToolSource(rootDir: string, chatRoute: string) {
+	if (
+		/import\s*\{\s*getChatTools\s*\}\s*from\s*['"]@\/services\/ai\/chatTools\.server['"]/.test(chatRoute) &&
+		/const tools\s*=\s*getChatTools\(promptConcept,\s*sharedPromptAutoRun\)/.test(chatRoute) &&
+		/chat\(\{[\s\S]*?\btools\s*,/.test(chatRoute)
+	) {
+		try {
+			return await readText(path.join(rootDir, 'src/services/ai/chatTools.server.ts'))
+		} catch (error) {
+			if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return ''
+			throw error
+		}
+	}
+	return chatRoute
+}
+
 /** Remove import/export statements that are type-only (erased at compile time). */
 function stripTypeOnlyImports(content: string) {
 	let result = content
@@ -679,9 +695,10 @@ export function createSkillEvals(rootDir = defaultRootDir): SkillEval[] {
 				if (!/getAssigneeOptionsTool/.test(tools) || !/name:\s*'getAssigneeOptions'/.test(tools)) {
 					return fail('tools.ts must define getAssigneeOptionsTool for the getAssigneeOptions server fn')
 				}
-				const dataToolsMatch = chat.match(/const dataTools\s*=\s*\[([\s\S]*?)\]/)
+				const toolSource = await readChatToolSource(rootDir, chat)
+				const dataToolsMatch = toolSource.match(/const (?:dataTools|readOnlyTools)\s*=\s*\[([\s\S]*?)\]/)
 				if (!dataToolsMatch || !/\bgetAssigneeOptionsTool\b/.test(dataToolsMatch[1])) {
-					return fail('api/chat.ts must register getAssigneeOptionsTool in the dataTools array')
+					return fail('api/chat.ts must register getAssigneeOptionsTool in its shared data or read-only tools')
 				}
 				return pass()
 			},
@@ -807,13 +824,14 @@ export function createSkillEvals(rootDir = defaultRootDir): SkillEval[] {
 				const chatRoutePath = path.join(rootDir, 'src/routes/api/chat.ts')
 				try {
 					const chatRoute = await readText(chatRoutePath)
+					const toolSource = await readChatToolSource(rootDir, chatRoute)
 					if (
 						!/promptConcept/.test(chatRoute) ||
 						!/PROMPT_FIRST_LAYOUT/.test(chatRoute) ||
 						!/SIDE_LAYOUT/.test(chatRoute) ||
 						!/AGENTIC_SYSTEM_PROMPT/.test(chatRoute) ||
-						!/showTasksViewTool/.test(chatRoute) ||
-						!/navigateToolDef/.test(chatRoute)
+						!/showTasksViewTool/.test(toolSource) ||
+						!/navigateToolDef/.test(toolSource)
 					) {
 						return fail(
 							'src/routes/api/chat.ts must select promptConcept and branch system prompts and tools across side, prompt-first, and agentic',
@@ -1383,6 +1401,7 @@ export function createSkillEvals(rootDir = defaultRootDir): SkillEval[] {
 				const messages = await readText(path.join(rootDir, 'src/services/a2ui/taskViewMessages.ts'))
 				const catalog = await readText(path.join(rootDir, 'src/services/a2ui/mantineCatalog.tsx'))
 				const chatRoute = await readText(path.join(rootDir, 'src/routes/api/chat.ts'))
+				const toolSource = await readChatToolSource(rootDir, chatRoute)
 				const surface = await readText(path.join(rootDir, 'src/components/AgenticA2ui/AgenticA2uiSurface.tsx'))
 				const shell = await readText(path.join(rootDir, 'src/components/AgenticShell/AgenticShell.tsx'))
 				const thread = await readText(path.join(rootDir, 'src/components/AgenticShell/AgenticThread.tsx'))
@@ -1392,7 +1411,7 @@ export function createSkillEvals(rootDir = defaultRootDir): SkillEval[] {
 				if (/resourceUri/.test(taskViews)) {
 					drift.push('task view tools return data only and must not link an HTML resource')
 				}
-				if (!/showTasksViewTool/.test(chatRoute) || !/showTaskViewTool/.test(chatRoute)) {
+				if (!/showTasksViewTool/.test(toolSource) || !/showTaskViewTool/.test(toolSource)) {
 					drift.push('agentic chat must register the task view tools')
 				}
 				if (/connectTaskViewsMcp|mcp:\s*\{\s*clients:/.test(chatRoute)) {

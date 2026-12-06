@@ -366,6 +366,60 @@ Do not pick one.
 		}
 	})
 
+	const delegatedChatRoute = `
+import { getChatTools } from '@/services/ai/chatTools.server'
+const promptConcept = 'side'
+const systemPrompt = [AGENTIC_SYSTEM_PROMPT, SIDE_LAYOUT, PROMPT_FIRST_LAYOUT]
+const tools = getChatTools(promptConcept, sharedPromptAutoRun)
+chat({ tools, systemPrompt })
+`
+
+	it.each(['dataTools', 'readOnlyTools'])('accepts assignee registration in %s', async (arrayName) => {
+		const rootDir = await createMinimalWorkspace({
+			'src/services/api/serverFns.ts': 'export const getAssigneeOptions = createServerFn()',
+			'src/services/ai/tools.ts': "export const getAssigneeOptionsTool = { name: 'getAssigneeOptions' }",
+			'src/routes/api/chat.ts':
+				arrayName === 'dataTools' ? 'const dataTools = [getAssigneeOptionsTool]' : delegatedChatRoute,
+			'src/services/ai/chatTools.server.ts': 'const readOnlyTools = [getAssigneeOptionsTool]',
+		})
+		expect((await runEval(rootDir, 'architecture-assignee-options-tool')).pass).toBe(true)
+	})
+
+	it.each([
+		['missing assignee', delegatedChatRoute, 'const readOnlyTools = [getTasksTool]'],
+		[
+			'unused factory',
+			delegatedChatRoute.replace('chat({ tools, systemPrompt })', 'chat({ tools: [] })'),
+			'const readOnlyTools = [getAssigneeOptionsTool]',
+		],
+		[
+			'missing import',
+			delegatedChatRoute.replace("import { getChatTools } from '@/services/ai/chatTools.server'", ''),
+			'const readOnlyTools = [getAssigneeOptionsTool]',
+		],
+	])('rejects delegated assignee registration with %s', async (_case, route, factory) => {
+		const rootDir = await createMinimalWorkspace({
+			'src/services/api/serverFns.ts': 'export const getAssigneeOptions = createServerFn()',
+			'src/services/ai/tools.ts': "export const getAssigneeOptionsTool = { name: 'getAssigneeOptions' }",
+			'src/routes/api/chat.ts': route,
+			'src/services/ai/chatTools.server.ts': factory,
+		})
+		expect((await runEval(rootDir, 'architecture-assignee-options-tool')).pass).toBe(false)
+	})
+
+	it.each([
+		['complete', 'showTasksViewTool navigateToolDef', true],
+		['missing views', 'navigateToolDef', false],
+		['missing navigation', 'showTasksViewTool', false],
+		['missing module', undefined, false],
+	])('checks delegated three-UX tool wiring: %s', async (_case, factory, expected) => {
+		const rootDir = await createMinimalWorkspace({
+			'src/routes/api/chat.ts': delegatedChatRoute,
+			...(factory === undefined ? {} : { 'src/services/ai/chatTools.server.ts': factory }),
+		})
+		expect((await runEval(rootDir, 'architecture-three-ux-seams')).pass).toBe(expected)
+	})
+
 	it('fails when PromptChatContext does not own useInlineDetailViews', async () => {
 		const rootDir = await createMinimalWorkspace({
 			'src/components/PromptChat/PromptChatContext.tsx':
