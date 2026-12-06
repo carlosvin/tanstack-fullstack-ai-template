@@ -27,6 +27,8 @@ Pick one experience per deployment (`PROMPT_CONCEPT`). Same schemas, repositorie
 
 Multi-site Netlify wiring: [Deploy demos](#deploy-demos).
 
+**Share a prompt:** open the share menu on a submitted user message and copy an auto-run or prefill link. Auto-run appends once when chat is idle; prefill requires Send. Links share text and the current page, not conversation history. Do not include confidential text in URLs. Generic recipe: [Shared prompt links](.agents/skills/promptable-ux/SKILL.md#shared-prompt-links).
+
 ## Opinionated stack
 
 Defaults for the reference app — swappable at the [interface boundary](#swappable-layers).

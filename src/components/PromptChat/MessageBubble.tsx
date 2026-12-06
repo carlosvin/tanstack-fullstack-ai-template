@@ -1,20 +1,23 @@
-import { Badge, Group, Paper, Text, ThemeIcon } from '@mantine/core'
+import { ActionIcon, Badge, Group, Menu, Paper, Text, ThemeIcon } from '@mantine/core'
 import type { UIMessage } from '@tanstack/ai-react'
-import { Bot } from 'lucide-react'
+import { Bot, Share2 } from 'lucide-react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { MarkdownLink } from '@/components/PromptChat/MarkdownLink'
 import styles from '@/components/PromptChat/PromptChat.module.css'
 import { getToolLabel } from '@/components/PromptChat/toolLabels'
+import { copyPromptLink } from '@/utils/promptLink'
 
 type MarkdownLinkComponent = React.ComponentType<{ href?: string; children?: React.ReactNode }>
 
 export function MessageBubble({
 	message,
 	markdownLinkComponent,
+	shareable = false,
 }: {
 	message: UIMessage
 	markdownLinkComponent?: MarkdownLinkComponent
+	shareable?: boolean
 }) {
 	const isUser = message.role === 'user'
 
@@ -23,9 +26,9 @@ export function MessageBubble({
 
 	for (const part of message.parts) {
 		if (part.type === 'text') {
-			textParts.push((part as unknown as { type: 'text'; content: string }).content)
+			textParts.push(part.content)
 		} else if (part.type === 'tool-call') {
-			toolCallNames.push((part as unknown as { type: 'tool-call'; name: string }).name)
+			toolCallNames.push(part.name)
 		}
 	}
 
@@ -56,7 +59,28 @@ export function MessageBubble({
 					c={isUser ? 'white' : undefined}
 				>
 					{isUser ? (
-						<Text size="sm">{textContent}</Text>
+						<Group gap="xs" align="flex-start" wrap="nowrap">
+							<Text size="sm" flex={1} miw={0} className={styles.promptText}>
+								{textContent}
+							</Text>
+							{shareable ? (
+								<Menu position="bottom-end">
+									<Menu.Target>
+										<ActionIcon variant="transparent" color="white" size={44} aria-label="Share prompt">
+											<Share2 size={16} />
+										</ActionIcon>
+									</Menu.Target>
+									<Menu.Dropdown>
+										<Menu.Item onClick={() => void copyPromptLink(textContent, 'auto')}>
+											Copy auto-run prompt link
+										</Menu.Item>
+										<Menu.Item onClick={() => void copyPromptLink(textContent, 'prefill')}>
+											Copy prefill prompt link
+										</Menu.Item>
+									</Menu.Dropdown>
+								</Menu>
+							) : null}
+						</Group>
 					) : (
 						<div className={styles.markdown}>
 							<Markdown remarkPlugins={[remarkGfm]} components={{ a: markdownLinkComponent ?? MarkdownLink }}>

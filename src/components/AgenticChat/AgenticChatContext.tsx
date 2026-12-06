@@ -12,6 +12,7 @@ export interface AgenticChatContextValue {
 	input: string
 	setInput: (value: string) => void
 	sendMessage: (text: string) => void
+	sendSharedPrompt: (text: string) => void
 	handleSubmit: () => void
 	handleKeyDown: (e: React.KeyboardEvent) => void
 	stop: () => void
@@ -38,12 +39,14 @@ export function AgenticChatProvider({ children }: { children: ReactNode }) {
 	const [threadId, setThreadId] = useState(() => crypto.randomUUID())
 
 	const browserContextRef = useRef<BrowserContext | null>(null)
+	const sharedPromptAutoRunRef = useRef(false)
 
 	const connection = useMemo(
 		() =>
 			fetchServerSentEvents('/api/chat', () => ({
 				body: {
 					browserContext: browserContextRef.current ?? captureAgenticBrowserContext(),
+					sharedPromptAutoRun: sharedPromptAutoRunRef.current,
 				},
 			})),
 		[],
@@ -63,20 +66,24 @@ export function AgenticChatProvider({ children }: { children: ReactNode }) {
 		browserContextRef.current = captureAgenticBrowserContext()
 		void sendMessage(input).finally(() => {
 			browserContextRef.current = null
+			sharedPromptAutoRunRef.current = false
 		})
 		setInput('')
 	}, [input, isLoading, sendMessage])
 
 	const sendPrompt = useCallback(
-		(text: string) => {
+		(text: string, fromSharedLink = false) => {
 			if (!text.trim() || isLoading) return
 			browserContextRef.current = captureAgenticBrowserContext()
+			sharedPromptAutoRunRef.current = fromSharedLink
 			void sendMessage(text).finally(() => {
 				browserContextRef.current = null
+				sharedPromptAutoRunRef.current = false
 			})
 		},
 		[isLoading, sendMessage],
 	)
+	const sendSharedPrompt = useCallback((text: string) => sendPrompt(text, true), [sendPrompt])
 
 	const handleKeyDown = useCallback(
 		(e: React.KeyboardEvent) => {
@@ -96,12 +103,13 @@ export function AgenticChatProvider({ children }: { children: ReactNode }) {
 			input,
 			setInput,
 			sendMessage: sendPrompt,
+			sendSharedPrompt,
 			handleSubmit,
 			handleKeyDown,
 			stop,
 			clear,
 		}),
-		[messages, isLoading, error, input, sendPrompt, handleSubmit, handleKeyDown, stop, clear],
+		[messages, isLoading, error, input, sendPrompt, sendSharedPrompt, handleSubmit, handleKeyDown, stop, clear],
 	)
 
 	return <AgenticChatContext.Provider value={value}>{children}</AgenticChatContext.Provider>

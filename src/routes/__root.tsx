@@ -14,9 +14,11 @@ import { ErrorDisplay } from '@/components/ErrorDisplay/ErrorDisplay'
 import { NotFoundPage } from '@/components/NotFoundPage/NotFoundPage'
 import { PreferredColorScheme } from '@/components/PreferredColorScheme/PreferredColorScheme'
 import { getAIAvailability, getBrowserShellSession, getCurrentUser } from '@/services/api/serverFns'
+import { validatePromptLinkSearch } from '@/services/schemas/promptLink'
 import { watchNetlifyHud } from '@/utils/netlifyHud'
 
 export const Route = createRootRoute({
+	validateSearch: validatePromptLinkSearch,
 	beforeLoad: async ({ location }) => {
 		// One shell-session fetch for the guard and the loader (avoids a second round trip).
 		const shellSession = await getBrowserShellSession()
@@ -26,7 +28,7 @@ export const Route = createRootRoute({
 			!location.pathname.startsWith('/api/') &&
 			location.pathname !== '/'
 		) {
-			throw redirect({ to: '/' })
+			throw redirect({ to: '/', search: () => location.search, hash: location.hash })
 		}
 		return { shellSession }
 	},
@@ -71,6 +73,7 @@ const theme = createTheme({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
 	const { currentUser, shellSession, aiAvailable } = Route.useLoaderData()
+	const promptLink = Route.useSearch()
 	useEffect(() => watchNetlifyHud(document), [])
 
 	return (
@@ -84,7 +87,12 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					<PreferredColorScheme theme={currentUser?.profile?.preferences?.theme} />
 					<ModalsProvider>
 						<Notifications position="top-right" />
-						<AppLayout currentUser={currentUser} shellSession={shellSession} aiAvailable={aiAvailable}>
+						<AppLayout
+							currentUser={currentUser}
+							shellSession={shellSession}
+							aiAvailable={aiAvailable}
+							promptLink={promptLink}
+						>
 							{children}
 						</AppLayout>
 					</ModalsProvider>

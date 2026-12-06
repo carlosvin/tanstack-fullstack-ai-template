@@ -9,6 +9,12 @@ import { ChatDrawer } from '@/components/ChatDrawer/ChatDrawer'
 import { Header } from '@/components/Header/Header'
 import { PromptBar } from '@/components/PromptBar/PromptBar'
 import { PromptChatProvider } from '@/components/PromptChat/PromptChatContext'
+import {
+	AgenticPromptLinkController,
+	PromptLinkController,
+	RoutePromptLinkController,
+} from '@/components/PromptChat/PromptLinkController'
+import type { PromptLinkState } from '@/services/schemas/promptLink'
 import type { CurrentUser } from '@/services/schemas/schemas'
 import type { ShellSession } from '@/services/schemas/shellSession'
 
@@ -16,6 +22,7 @@ interface AppLayoutProps {
 	currentUser?: CurrentUser
 	shellSession: ShellSession
 	aiAvailable?: boolean
+	promptLink?: PromptLinkState
 	children: React.ReactNode
 }
 
@@ -29,13 +36,14 @@ const PROMPT_FIRST_FOOTER_MIN_HEIGHT = 72
  *
  * One chat shell per deployment; `PROMPT_CONCEPT` selects the branch.
  */
-export function AppLayout({ currentUser, shellSession, aiAvailable = false, children }: AppLayoutProps) {
+export function AppLayout({ currentUser, shellSession, aiAvailable = false, promptLink, children }: AppLayoutProps) {
 	const promptConcept = shellSession.promptConcept
 	const isSideConcept = promptConcept === 'side'
 	const isPromptFirst = promptConcept === 'prompt-first'
 	const isAgentic = promptConcept === 'agentic'
 
 	const showPromptFirstFooter = isPromptFirst && aiAvailable
+	const hasPromptLink = promptLink && (promptLink.prompt !== undefined || promptLink.promptLinkError !== undefined)
 
 	const [chatOpened, { open: openChatDrawer, close: closeChat }] = useDisclosure(false)
 	const [navOpened, { toggle: toggleNav, close: closeNav }] = useDisclosure(false)
@@ -74,6 +82,13 @@ export function AppLayout({ currentUser, shellSession, aiAvailable = false, chil
 	if (isAgentic) {
 		return (
 			<AgenticChatProvider>
+				{hasPromptLink ? (
+					aiAvailable ? (
+						<AgenticPromptLinkController key={JSON.stringify(promptLink)} link={promptLink} />
+					) : (
+						<PromptLinkController key={JSON.stringify(promptLink)} link={promptLink} />
+					)
+				) : null}
 				<AgenticShell appMeta={shellSession.app} aiAvailable={aiAvailable} currentUser={currentUser} />
 			</AgenticChatProvider>
 		)
@@ -120,8 +135,25 @@ export function AppLayout({ currentUser, shellSession, aiAvailable = false, chil
 	)
 
 	if (aiAvailable) {
-		return <PromptChatProvider>{shell}</PromptChatProvider>
+		return (
+			<PromptChatProvider>
+				{hasPromptLink ? (
+					<RoutePromptLinkController
+						key={JSON.stringify(promptLink)}
+						link={promptLink}
+						onOpen={isSideConcept ? openChat : undefined}
+						showConversation={isPromptFirst}
+					/>
+				) : null}
+				{shell}
+			</PromptChatProvider>
+		)
 	}
 
-	return shell
+	return (
+		<>
+			{hasPromptLink ? <PromptLinkController key={JSON.stringify(promptLink)} link={promptLink} /> : null}
+			{shell}
+		</>
+	)
 }

@@ -171,7 +171,7 @@ export function AgenticMessageItems({
 				const views = msg.role === 'user' ? [] : taskViewResults(msg)
 				return (
 					<Stack key={msg.id} gap="sm">
-						<MessageBubble message={msg} markdownLinkComponent={markdownLinkComponent} />
+						<MessageBubble message={msg} markdownLinkComponent={markdownLinkComponent} shareable />
 						{views.map((view) => (
 							<TaskViewResult
 								key={view.callId}
