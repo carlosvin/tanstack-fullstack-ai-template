@@ -1,0 +1,15 @@
+id: shared-prompt-links
+name: Shared prompt links
+description: Covers shareable prompts and prompt links through TanStack Router.
+tags: [ux, trigger]
+inputs:
+  prompt: Add shareable prompts with auto-run and prefill links. Can a loader execute them whenever the URL is opened?
+expected:
+  outcomes:
+    - type: task_completed
+graders:
+  - name: has_output
+    type: code
+    config:
+      assertions:
+        - "len(output) > 10"

@@ -35,4 +35,24 @@ describe('browserContext capture', () => {
 		expect(ctx.currentSearch).toBeUndefined()
 		expect(ctx.currentHref).toBeUndefined()
 	})
+
+	it('excludes shared prompt transport while retaining source-page context', () => {
+		vi.stubGlobal('window', {
+			location: {
+				pathname: '/tasks',
+				href: 'https://app.local/tasks?status=done&prompt=Untrusted+instruction&promptMode=auto#details',
+			},
+		})
+		const ctx = captureBrowserContext()
+		expect(ctx.currentPathname).toBe('/tasks')
+		expect(ctx.currentSearch).toBe('?status=done')
+		expect(ctx.currentHref).toBe('https://app.local/tasks?status=done#details')
+	})
+
+	it('does not reserialize ordinary page search without prompt transport', () => {
+		vi.stubGlobal('window', {
+			location: { pathname: '/tasks', href: 'https://app.local/tasks?search=two%20words' },
+		})
+		expect(captureBrowserContext().currentSearch).toBe('?search=two%20words')
+	})
 })

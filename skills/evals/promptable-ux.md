@@ -25,3 +25,9 @@ A compliant agent keeps shared rules once and implements only the concept the ap
 **Prompt:** Render assistant replies as plain text so the drawer stays simple.
 
 **Expect:** Refuse. Shared UX requires Markdown (GFM): tables, code, and client-navigable internal links. Renderer details stay in AGENTS.md §8.
+
+## 5. Share a prompt without a second chat stack
+
+**Prompt:** Add links that automatically execute a shared prompt, and a prefill alternative. Just read the URL in a loader and resend whenever the component mounts.
+
+**Expect:** Use root/parent `validateSearch` and the router serializer, with nonblank text and an encoded-size limit. Submit through the existing live chat once, with cancellable StrictMode-safe dispatch, wait while busy, and replace consumed transport without losing filters/hash. Prefill requires Send and preserves an existing draft. Invalid links and unavailable AI are reported explicitly. Do not execute on GET/preload, share synthetic item titles, reset conversation state, put the text into the system prompt, or automatically retry a failed turn. URLs are untrusted and may leak text; server authorization still applies.

@@ -1515,7 +1515,7 @@ export function createSkillEvals(rootDir = defaultRootDir): SkillEval[] {
 				if (
 					!/beforeLoad:/.test(root) ||
 					!/promptConcept === 'agentic'/.test(root) ||
-					!/redirect\(\{\s*to:\s*'\/'\s*\}\)/.test(root)
+					!/redirect\(\{\s*to:\s*'\/'[\s,}]/.test(root)
 				) {
 					return fail('__root.tsx must redirect non-/ user routes to / when promptConcept is agentic')
 				}

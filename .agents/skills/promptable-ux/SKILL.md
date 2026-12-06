@@ -6,7 +6,7 @@ description: >-
 
   USE FOR: promptable UI, side panel chat, prompt first app, chat drawer,
   prompt bar, mobile first layout, assistant markdown, shared markdown,
-  mermaid diagrams, app navigation UX.
+  mermaid diagrams, app navigation UX, shareable prompts, prompt links.
 
   DO NOT USE FOR: schema layers or server boundaries (use
   tanstack-promptable-fullstack-app-template), env parse or logging (use
@@ -19,7 +19,7 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "1.5.1"
+  version: "1.6.0"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
@@ -45,6 +45,7 @@ Prefer the Agent Plugin `tanstack-promptable-fullstack` so companions are alread
 | Task | Load |
 |------|------|
 | Which prompt concept, side panel chat, prompt bar, mobile first, assistant markdown, app navigation UX | **This skill** |
+| Shareable prompts, prompt links, URL-triggered AI submission or prefill | **This skill** + parent for router validation |
 | Fully agentic shell, no domain screens | **`agentic-ux`** |
 | Schemas, routes, AI tools, server boundaries, availability gate | **`tanstack-promptable-fullstack-app-template`** |
 | Which UI library or markdown package this template uses | **`reference-tech-stack`** |
@@ -121,6 +122,34 @@ Model-authored `mermaid` is untrusted diagram source. Render it in a strict mode
 
 Packages and the current file paths for this repo live in **`reference-tech-stack`** and AGENTS.md §8. Domain views stay A2UI surfaces built from tool data (**`agentic-ux`**). A mermaid fence is a diagram in the markdown.
 
+### Shared prompt links
+
+A **prompt link** shares user text and a page location, not a conversation or its results. Use optional TanStack Router search parameters, not a sharing backend or session store. This recipe also applies to the fully agentic shell; it does not add domain routes to that shell.
+
+1. **Validate at the parent route.** Put `prompt` and an optional mode in root/parent `validateSearch` so every supported entry route inherits them. Use the app's runtime validator and schema-inferred types. Require nonblank text, bound its encoded URL size, and reject unsupported modes. Keep these transport fields out of domain `loaderDeps`. Report malformed links explicitly, then remove the transport; do not silently default invalid input away or fail an unrelated domain page.
+2. **Build with the router serializer.** Preserve the page path, filters, and hash. TanStack Router is JSON-first: numeric-looking text such as `123`, `true`, and `null` must round-trip as strings. Use typed router location building or its configured search serializer, not manual string concatenation. Validate outgoing text with the same schema. A compact share action on an actual user message offers **Copy auto-run prompt link** and **Copy prefill prompt link**, with clipboard success/failure feedback. Do not share synthetic item-title bubbles as if they were submitted prompts.
+3. **Consume through the existing chat.** One controller on the root layout passes the validated prompt to the active chat's normal user-message send callback. Do not inject it into the system prompt, execute it in a loader, or create a second chat provider. The example default is automatic submission; `promptMode=prefill` only fills the composer and requires Send. A prefill link is the safer choice for externally supplied text.
+4. **Submit once on a live client.** Wait for client readiness and, for automatic submission, an idle chat. Use cancellable deferred dispatch and a per-link guard so StrictMode setup/cleanup, rerenders, preload, and navigation cannot duplicate or drop the turn. Cancel stale work when the link changes or the handler unmounts. Keep a busy link pending rather than building a queue. After handling, remove only transport fields with `replace: true`; preserve unrelated search/hash and avoid resetting scroll during cleanup. A deliberate later opening of the same link is a new request. Network failure stays visible in the existing chat error UI; retries are manual, never automatic.
+5. **Keep the chosen UX.** Side opens the existing drawer without leaving the source page. Prompt-first captures source-page browser context before showing the conversation stage, following its normal send UX. Agentic uses its existing shell and location-free context; root redirects must preserve prompt transport. Append to the existing conversation by default rather than clearing it. Prefill must not destroy an existing draft: keep it and show a notice. Exclude prompt transport from browser context submitted to the model.
+6. **Availability and trust remain explicit.** When AI is unavailable, do not send or render a disabled composer; remove the transport and show an actionable error. Links contain untrusted user instructions, not authorization. Existing server guards and any mutation confirmations still apply. Never embed credentials or confidential text: the URL may appear in history, logs, referrers, and the clipboard. An encoded-size cap is not a guarantee that the entire URL fits every browser or proxy.
+
+Minimal original example (adapt to the app's validator and configured router serializer):
+
+```typescript
+const PromptSearchSchema = z.object({
+  prompt: z.string().refine((text) => text.trim().length > 0).optional(),
+  promptMode: z.enum(['auto', 'prefill']).optional(),
+})
+// Add an encoded-length bound and an explicit invalid-link notification path.
+const sharedLocation = router.buildLocation({
+  to: '.',
+  search: (prev) => ({ ...prev, prompt: 'Show overdue items', promptMode: 'prefill' }),
+  hash: true,
+})
+```
+
+The template bounds `encodeURIComponent(JSON.stringify(prompt)).length` to 4,000 characters, conservatively including JSON string quoting. It uses the default router serializer. A consumer with a custom serializer must use that serializer for link creation and verify its actual round trip.
+
 ### Common failure modes
 
 - **Desktop-first without asking.** Designing a wide layout and only later squeezing it onto a small screen.
@@ -136,6 +165,8 @@ Packages and the current file paths for this repo live in **`reference-tech-stac
 - **Loose mermaid from the model.** HTML labels, script URLs, or click targets that skip the link adapter on assistant mermaid.
 - **Raw HTML from the model.** Enabling an HTML plugin on assistant output.
 - **Disabled prompt.** Rendering a greyed-out chat when AI is not configured. Omit the prompt instead.
+- **Prompt replay or dropped kickoff.** Sending in a loader or throwaway StrictMode setup, leaving consumed transport in history, or retrying a failed automatic turn.
+- **Share the wrong text.** Treating a synthetic detail-title bubble as a real user prompt or sharing a conversation's identity/results instead of prompt text.
 
 ## Promptable UI (side)
 
@@ -197,6 +228,7 @@ The two route-based concepts (`prompt-first` and `side`) are extensions of the *
 - Concept chosen with the developer. When it is not clear which user experience to implement, ask which of the three (side, prompt-first, or agentic) and wait. This repo's sites keep their declared `PROMPT_CONCEPT`.
 - `getAIAvailability()` gates the prompt. No disabled placeholder.
 - Chat state lives on the layout and survives navigation.
+- When prompt links are supported: parent `validateSearch`, router serialization, explicit invalid/unavailable errors, one-shot live-client dispatch, busy handling, prefill/draft preservation, and transport cleanup are tested. Only actual submitted user messages offer sharing. Prompt URLs contain no confidential text.
 - Shared markdown contract followed. Authored markdown and assistant messages share one renderer once a document surface exists (compact density in chat). Internal links use the concept's link adapter. Closed `mermaid` fences render as diagrams on both surfaces; model mermaid stays in strict mode. Code blocks use the kit's highlighter when the library provides one. Model output stays GFM, with no raw HTML. This reference app still paints chat with `PromptChat.module.css` and does not render `docs/help.md` as a page — that gap is recorded in AGENTS.md §8 until the shared renderer lands.
 - Navigation manifest covers every user-facing route, including "this item" on dynamic routes.
 - Filters and tabs use `validateSearch` and `loaderDeps`. Free-text search is debounced.

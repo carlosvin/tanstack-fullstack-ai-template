@@ -448,6 +448,7 @@ const debouncedSearch = debounce((value: string) => {
 ```
 
 - **Help surface:** single `docs/help.md` can back `/help`, an AI tool, and suggested prompts (see AGENTS.md).
+- **Shared prompt links:** optional root/parent validated search carries a one-shot user prompt, outside domain `loaderDeps`. The complete UX recipe (router serialization, automatic submission/prefill, live-client dispatch, cleanup, and trust) lives in **`promptable-ux` → Shared prompt links**; do not execute prompts in loaders.
 - **Distinct values:** `getDistinctValues` → GET server fn → read-only AI tool so filters match real data.
 - **Dynamic AI navigation:** derive route/help context from `router.flatRoutes` + `validateSearch` introspection where possible.
 - **Prompt chrome and mobile first:** when it is not clear which user experience to implement, ask **Choose a UX** and wait, then load **`promptable-ux`** or **`agentic-ux`**. Do not choose the layout inside this skill. Existing deployments keep their declared `PROMPT_CONCEPT`.

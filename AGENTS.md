@@ -318,6 +318,8 @@ When adding dynamic route segments, add pattern-matching in `buildSystemPrompt()
 
 ### Chat Drawer Convention
 
+**Prompt sharing (all three modes):** the generic contract lives in [promptable-ux → Shared prompt links](.agents/skills/promptable-ux/SKILL.md#shared-prompt-links). Root `validateSearch` handles transport; `PromptLinkController` reuses existing chat contexts; real user-message bubbles offer auto-run/prefill copy actions. Keep prompt transport out of domain loaders and submitted browser context.
+
 This is the **Promptable UI (side)** recipe. The AI chat is a Mantine [`Drawer`](https://mantine.dev/core/drawer/) on the **right** (`position="right"`, `size="lg"`, full viewport below `sm`). It stays closed until the user opens it from the header. The drawer mounts at the root layout (`AppLayout`) so messages persist across route navigation. `useDisclosure` from `@mantine/hooks` controls open/close. A bottom panel is the same concept; this app uses the side. **Prompt-first** does not use this drawer.
 
 ### Chat Drawer Rendering

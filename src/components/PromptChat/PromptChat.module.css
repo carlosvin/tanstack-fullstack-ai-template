@@ -4,6 +4,10 @@
 	align-items: flex-end;
 }
 
+.promptText {
+	overflow-wrap: anywhere;
+}
+
 .assistantMessage {
 	display: flex;
 	flex-direction: column;
