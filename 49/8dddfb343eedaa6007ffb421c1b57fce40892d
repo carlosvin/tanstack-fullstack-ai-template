@@ -1,0 +1,91 @@
+src/routes/__root.tsx
+  s_eb5c5e1e223129::t_6f4abfae86adca 90-95
+  s_eb5c5e1e223129::t_34441a893ed93a 31
+  s_eb5c5e1e223129::t_c643dce69f8316 17,21,76
+.agents/skills/agentic-ux/SKILL.md
+  s_eb5c5e1e223129::t_34441a893ed93a 68
+plugin/skills/tanstack-promptable-fullstack-app-template/SKILL.md
+  s_eb5c5e1e223129::t_6f4abfae86adca 451
+src/utils/browserContext.ts
+  s_eb5c5e1e223129::t_c643dce69f8316 5,15-16
+  s_eb5c5e1e223129::t_d9c41e9eaa399b 6-9
+src/components/PromptChat/PromptLinkController.test.tsx
+  s_eb5c5e1e223129::t_d6649abd3138af 18-32,36,40-49,56-67,71-74,98-99,111,236-240,249-250
+  s_eb5c5e1e223129::t_1fcb5f691b3af2 119-123,138-140,142-144,152-154,161-163,215-231
+  s_eb5c5e1e223129::t_fb26bac33ab10d 1,10-17,75-97,112-118,124-137,141,145-151,155-160,164-167,185,191-214,232-235,254-257
+  s_eb5c5e1e223129::t_fc61e263e0a4ad 168-177,181-184
+  s_eb5c5e1e223129::t_c5ac6b15d89fef 243-247
+  s_eb5c5e1e223129::t_8c20dda244b1df 178-180,186-190
+  s_eb5c5e1e223129::t_19b162ba73a2c0 2-9,33-35,37-39,50-55,68-70,100-110,241-242,248,251-253
+scripts/skills/skillEvals.ts
+  s_eb5c5e1e223129::t_eb3448b0c4d99c 1518
+e2e/prompt-sharing.spec.ts
+  s_eb5c5e1e223129::t_62dbe69e57ce55 98,104,108,112-114,117-118,123-124,138-139
+  s_eb5c5e1e223129::t_d6649abd3138af 5-7
+  s_eb5c5e1e223129::t_8c20dda244b1df 99-101,105,119-122
+  s_eb5c5e1e223129::t_b373fefd355daf 127
+  s_eb5c5e1e223129::t_eb3448b0c4d99c 2-4,8-97,106-107,111,115-116,128-137,140-145
+  s_eb5c5e1e223129::t_fc61e263e0a4ad 109-110,125-126
+  s_eb5c5e1e223129::t_1fcb5f691b3af2 1,102-103
+src/components/PromptChat/PromptChat.module.css
+  s_eb5c5e1e223129::t_62dbe69e57ce55 7-10
+.agents/skills/promptable-ux/SKILL.md
+  s_eb5c5e1e223129::t_34441a893ed93a 9,22,48,125-152,168-169,231
+src/components/PromptChat/MessageBubble.test.tsx
+  s_eb5c5e1e223129::t_fb26bac33ab10d 1-22,29-41,43-58
+  s_eb5c5e1e223129::t_1fcb5f691b3af2 23-28
+  s_eb5c5e1e223129::t_eb3448b0c4d99c 42
+AGENTS.md
+  s_eb5c5e1e223129::t_34441a893ed93a 321-322
+src/utils/browserContext.test.ts
+  s_eb5c5e1e223129::t_fb26bac33ab10d 38-50
+  s_eb5c5e1e223129::t_d9c41e9eaa399b 51-57
+README.md
+  s_eb5c5e1e223129::t_34441a893ed93a 30-31
+plugin/skills/agentic-ux/SKILL.md
+  s_eb5c5e1e223129::t_6f4abfae86adca 68
+evals/promptable-ux/tasks/shared-prompt-links.yaml
+  s_eb5c5e1e223129::t_34441a893ed93a 1-15
+src/utils/promptLink.test.ts
+  s_eb5c5e1e223129::t_fb26bac33ab10d 1-9,13-48
+  s_eb5c5e1e223129::t_1fcb5f691b3af2 10-12
+src/components/AgenticShell/AgenticThread.tsx
+  s_eb5c5e1e223129::t_c643dce69f8316 174
+src/services/schemas/promptLink.ts
+  s_eb5c5e1e223129::t_c643dce69f8316 1-37
+src/components/PromptChat/PromptLinkController.tsx
+  s_eb5c5e1e223129::t_6f4abfae86adca 35-38,56-59
+  s_eb5c5e1e223129::t_c643dce69f8316 1-21,23-34,39-55,60-76
+  s_eb5c5e1e223129::t_3aee72971f056e 22
+src/components/AppLayout/AppLayout.tsx
+  s_eb5c5e1e223129::t_6f4abfae86adca 12-16,86-90,140-147,153-158
+  s_eb5c5e1e223129::t_c643dce69f8316 17,25,39,46,85,91,138-139,148-150
+.agents/skills/tanstack-promptable-fullstack-app-template/SKILL.md
+  s_eb5c5e1e223129::t_34441a893ed93a 451
+skills/evals/promptable-ux.md
+  s_eb5c5e1e223129::t_34441a893ed93a 28-33
+src/components/PromptChat/MessageBubble.tsx
+  s_eb5c5e1e223129::t_c643dce69f8316 1,3,9,16,20,62,66-68,70-73,80-83
+  s_eb5c5e1e223129::t_62dbe69e57ce55 29,31,63,69
+  s_eb5c5e1e223129::t_6f4abfae86adca 64-65,74-79
+src/utils/promptLink.ts
+  s_eb5c5e1e223129::t_c643dce69f8316 1-29
+plugin/skills/promptable-ux/SKILL.md
+  s_eb5c5e1e223129::t_6f4abfae86adca 9,22,48,125-152,168-169,231
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "498dddfb343eedaa6007ffb421c1b57fce40892d",
+  "prompts": {},
+  "sessions": {
+    "s_eb5c5e1e223129": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "fdb7b251-458c-456e-89fb-c71c8157dc7d",
+        "model": "unknown"
+      },
+      "human_author": "Carlos <carlos.martin-sanchez@mongodb.com>"
+    }
+  }
+}
