@@ -1,0 +1,52 @@
+src/components/PromptChat/PromptLinkController.test.tsx
+  s_eb5c5e1e223129::t_44a2cfb2e5aee1 237-238
+  s_2119b3d5e012f8::t_913a211a9d77e2 62
+src/utils/promptLink.test.ts
+  s_eb5c5e1e223129::t_38b705742c6fd0 34-35
+src/routes/api/chat.ts
+  s_eb5c5e1e223129::t_d79de1530edf81 12
+  s_eb5c5e1e223129::t_635db7280a5fe6 108,123-128,228,239,241
+src/services/ai/chatTools.test.ts
+  s_eb5c5e1e223129::t_d79de1530edf81 2
+  s_eb5c5e1e223129::t_962c9c37bdd1f2 1
+  s_eb5c5e1e223129::t_d65f0c8174cc76 3-5
+  s_eb5c5e1e223129::t_aa3c3d7505db9f 6-13
+plugin/skills/promptable-ux/SKILL.md
+  s_eb5c5e1e223129::t_6bf187bbfab305 134,151
+src/services/ai/chatTools.server.ts
+  s_eb5c5e1e223129::t_d79de1530edf81 1-39
+.agents/skills/promptable-ux/SKILL.md
+  s_eb5c5e1e223129::t_635db7280a5fe6 134,151
+src/components/AgenticChat/AgenticChatContext.tsx
+  s_2119b3d5e012f8::t_b0d2b5dc8cd5bb 15,42,49,69,75,78,81,86,106,112
+src/components/PromptChat/PromptChatContext.tsx
+  s_2119b3d5e012f8::t_d455b65617cfb8 20,75,82,102,108,111,114,119,143,158
+src/components/PromptChat/PromptLinkController.tsx
+  s_2119b3d5e012f8::t_370b8f5685d943 8,43
+src/services/schemas/promptLink.ts
+  s_2119b3d5e012f8::t_6a73242540b77c 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e9ce5ab5c2a3c9c38b7dd5b492cd99b1ffc6637f",
+  "prompts": {},
+  "sessions": {
+    "s_2119b3d5e012f8": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "847044a5-68f9-455e-9f6e-7675bb458196",
+        "model": "unknown"
+      },
+      "human_author": "Carlos <carlos.martin-sanchez@mongodb.com>"
+    },
+    "s_eb5c5e1e223129": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "fdb7b251-458c-456e-89fb-c71c8157dc7d",
+        "model": "unknown"
+      },
+      "human_author": "Carlos <carlos.martin-sanchez@mongodb.com>"
+    }
+  }
+}
