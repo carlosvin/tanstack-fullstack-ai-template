@@ -14,7 +14,7 @@ export function getPluginPaths(rootDir = defaultRootDir) {
 	}
 }
 
-async function pathExists(targetPath) {
+export async function pathExists(targetPath) {
 	try {
 		await fs.lstat(targetPath)
 		return true
