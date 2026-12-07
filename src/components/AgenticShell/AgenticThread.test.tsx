@@ -70,7 +70,7 @@ describe('AgenticThread open task', () => {
 		)
 		fireEvent.click(await screen.findByRole('button', { name: /^Fix timeline display issue/ }))
 		expect(await screen.findByRole('button', { name: 'All tasks' })).toBeTruthy()
-		expect(screen.getAllByText('The timeline view is not displaying correctly.')).toHaveLength(2)
+		expect(screen.getAllByText('The timeline view is not displaying correctly.')).toHaveLength(1)
 		expect(getTask).not.toHaveBeenCalled()
 		expect(sendMessage).not.toHaveBeenCalled()
 	})

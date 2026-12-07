@@ -28,7 +28,7 @@ describe('AgenticA2uiSurface', () => {
 	it('renders the task card in light and dark schemes', async () => {
 		const { unmount } = renderSurface('light')
 		expect(await screen.findByText('Ship the report')).toBeTruthy()
-		expect(screen.getByText('pending')).toBeTruthy()
+		expect(screen.getByText('Pending')).toBeTruthy()
 		unmount()
 		renderSurface('dark')
 		expect(await screen.findByText('Ship the report')).toBeTruthy()
@@ -96,7 +96,7 @@ describe('AgenticA2uiSurface', () => {
 				/>
 			</MantineProvider>,
 		)
-		expect(await screen.findByText('Pending')).toBeTruthy()
+		expect(await screen.findAllByText('Pending')).toHaveLength(2)
 		expect(screen.getByText('Ship the report')).toBeTruthy()
 		expect(screen.getAllByText('None')).toHaveLength(3)
 		unmount()

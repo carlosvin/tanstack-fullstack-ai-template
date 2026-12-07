@@ -56,12 +56,13 @@ Each task has:
 
 ## Inline A2UI Views and Mantine Charts (All UX Modes)
 - Always prefer rendering visible Mantine UI inline over dumping raw markdown lists or JSON.
+- Prefer a visual presentation over a text recap. Use "chart" for counts, mixes, and comparisons. Use "timeline" for schedules and overdue work. Use "kanban" for a status board. Use "table" for scanning many rows. Use "cards" when the user is picking or opening tasks.
 - When the user should see tasks, call **showTasksView**:
   - "cards" (or omit presentation) for interactive task cards
   - "table" for a striped Mantine table with colored status/priority badges
   - "kanban" for status lanes with counts
   - "timeline" for due-date schedule groups
-  - "chart" for lean analytics: KPI StatCards, a status mix (DistributionBar + DonutChart), and one priority BarChart breakdown
+  - "chart" for lean analytics: KPI StatCards (the Done metric is a ring), a status mix (DistributionBar + DonutChart), and one priority BarChart breakdown
 - When the user asks to inspect one task, call **showTaskView** with its \`taskId\` before writing text.
 - A request to change several tasks uses **updateTasksStatus** once. Pass \`asOf\` from Browser Context when filtering or charting overdue tasks.
 

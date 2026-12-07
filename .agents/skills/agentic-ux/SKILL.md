@@ -20,7 +20,7 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "0.7.4"
+  version: "0.7.5"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
@@ -94,6 +94,12 @@ The declared UI kit chooses how a tool result becomes a declarative A2UI view. R
 
 **Components first.** Before adding a custom composite to the catalog, use a component the chosen UI kit already provides. A varied catalog is the visual range of every generated view: the kit's layout, typography, inputs, feedback, overlays, navigation, data display, and disclosure, plus chart widgets when the kit can draw numbers, and a custom composite only for a visual no kit widget covers — a metric with a delta, or a share of a total. A narrow catalog forces every answer into the same cards. When the user asks what the numbers mean, draw the split. Keep the catalog allowlisted. Unknown component types still render nothing.
 
+### View composition
+
+Prefer a catalog visual for a structured field. Status, priority, due state, counts, and shares use badges, timeline bullets, charts, rings, and icons. A greeting or a question about what the assistant can do stays markdown. Do not restate those fields as a prose list beside the surface.
+
+One card-like chrome per subtree. Do not nest `Card`, a bordered `Paper`, a card-styled `Button`, or `StatCard` inside another card surface. Group with `Column`, `Row`, or `Grid`. `StatCard` already owns a Mantine `Card`, so neither the host nor an A2UI `Card` wraps it. The host surface is a flat container. A list row is one card-styled button. The detail view is a column, not a card around that content.
+
 | Composition | Examples | Renderer |
 |-------------|---------|----------|
 | Closed catalog | Mantine (this template), MUI, Ant Design, Chakra, PrimeReact | Host `Surface` from `@a2ui-bridge/react` plus that kit's allowlisted adapters |
@@ -105,7 +111,7 @@ This template's kit is Mantine 9 and `lucide-react`. Package names for charts an
 
 `@a2ui-bridge/react-mantine@0.1.0` peers `@mantine/core` `^8` and `@tabler/icons-react`. Do not add that package, and do not add a second icon library. Keep `@a2ui-bridge/core` and `@a2ui-bridge/react`. The host ports that catalog onto Mantine 9 and `lucide-react` so the existing `MantineProvider` supplies theme and color scheme.
 
-`showTasksView` and `showTaskView` return task data only. `showTasksView` also returns `presentation`. `"table"` draws one row per task. `"cards"` or omitting it draws the card list. `"kanban"` draws one lane per status. `"timeline"` draws one item per due date, with tasks that have no date last. `"chart"` draws totals, a status mix, and breakdowns from those same tasks, using kit chart widgets and a custom composite only where the kit has none. That choice is not part of the repository filter. `buildTaskViewMessages` turns the payload into A2UI messages. Unknown component types still render nothing. People-facing text uses `literalString`. No raw ids. A list row is one control for the whole card, not a separate "Open" button. A table uses those table nodes. The title cell is the open button. Header cells name the columns. The host computes the counts. When more than 20 tasks match, list presentations keep the full count in the heading and a note says how many rows are shown. An empty result says no rows match and suggests dropping the filter. Chart totals use every returned task.
+`showTasksView` and `showTaskView` return task data only. `showTasksView` also returns `presentation`. `"table"` draws one row per task. `"cards"` or omitting it draws the card list for picking a task. `"kanban"` draws one lane per status. `"timeline"` draws one item per due date, with tasks that have no date last. `"chart"` draws totals, a status mix, and breakdowns from those same tasks, using kit chart widgets and a custom composite only where the kit has none. Prefer `chart` for counts and comparisons, `timeline` for a schedule, `kanban` for a board, and `table` for scanning many rows. That choice is not part of the repository filter. `buildTaskViewMessages` turns the payload into A2UI messages. Unknown component types still render nothing. People-facing text uses `literalString`. No raw ids. A list row is one control for the whole card, not a separate "Open" button. The row shows the title and humanized badges (status, priority, due, assignee). The description stays on the detail view. A timeline item sets `calendar`, `overdue`, or `clock`. The Done chart metric passes `ring`. A table uses those table nodes. The title cell is the open button. Header cells name the columns. The host computes the counts. When more than 20 tasks match, list presentations keep the full count in the heading and a note says how many rows are shown. An empty result says no rows match and suggests dropping the filter. Chart totals use every returned task.
 
 `onAction` follows **UI actions**. `open-task` with one id opens that detail view without another model turn. When the thread already returned that task, the detail is that task. A missing id is loaded from the repository. The seed repository replays tasks from earlier tool results at the start of the next chat turn, because a new serverless instance does not keep the in-memory write. `back-to-list` is an ordinary prompt. Any other action name is ignored.
 
@@ -141,7 +147,7 @@ Catalog actions map to host state or a follow-up prompt. Never to an in-app rout
 - No reused route-based page shells in `AgenticShell`. Shared settings form content is fine inside a modal. Mantine task views are A2UI surfaces built from tool data.
 - `getAIAvailability()` gates the prompt. Unconfigured AI shows the empty configuration state.
 - Chat state lives on the layout and survives scrolling. Prompt stays pinned on narrow viewports.
-- Surfaces render through the allowlisted catalog with error and retry states. A kit component comes before a custom composite. A request for numbers uses the chart presentation.
+- Surfaces render through the allowlisted catalog with error and retry states. A kit component comes before a custom composite. A request for numbers uses the chart presentation. Structured fields use catalog visuals (badges, timeline icons, charts, rings). One card-like chrome per subtree. The host surface is flat. `StatCard` is not wrapped in another card.
 - Empty hero uses view starters, not route help bullets. Tool status is sentence case. Errors are short alerts, never a provider payload.
 - A list answer is one sentence plus the view. A demo visitor email is not an assignee filter. A card that names one id opens that detail view without another model turn.
 - UI actions map to host selection or prompts only. No in-app navigation in `agentic` mode. Route links in markdown become prompts, and an empty link label uses that prompt text.

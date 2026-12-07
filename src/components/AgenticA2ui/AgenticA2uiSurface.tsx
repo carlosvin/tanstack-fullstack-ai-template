@@ -1,6 +1,6 @@
 import type { ServerToClientMessage, UserAction } from '@a2ui-bridge/core'
 import { Surface, useA2uiProcessor } from '@a2ui-bridge/react'
-import { Alert, Button, Paper, Stack, Text } from '@mantine/core'
+import { Alert, Box, Button, Stack, Text } from '@mantine/core'
 import { useLayoutEffect, useState } from 'react'
 import { mantineTaskCatalog } from '@/services/a2ui/mantineCatalog'
 import { acceptA2uiMessages } from '@/services/a2ui/taskViewMessages'
@@ -44,8 +44,8 @@ export function AgenticA2uiSurface({ messages, onAction, onRetry }: AgenticA2uiS
 	}
 
 	return (
-		<Paper withBorder radius="md" p="sm" data-testid="task-view">
+		<Box data-testid="task-view">
 			<Surface processor={processor} components={mantineTaskCatalog} onAction={onAction} />
-		</Paper>
+		</Box>
 	)
 }

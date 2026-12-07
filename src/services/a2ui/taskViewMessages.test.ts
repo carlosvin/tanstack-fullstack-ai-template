@@ -49,9 +49,10 @@ describe('buildTaskViewMessages', () => {
 		const messages = buildTaskViewMessages({ tasks: [task] })
 		const text = visibleText(messages).join(' ')
 		expect(text).toContain('Ship the report')
-		expect(text).toContain('pending')
-		expect(text).toContain('high')
+		expect(text).toContain('Pending')
+		expect(text).toContain('High')
 		expect(text).toContain('ada@example.com')
+		expect(text).not.toContain('Quarterly summary')
 		expect(text).not.toContain('task-1')
 		expect(JSON.stringify(messages)).toContain('open-task')
 		expect(JSON.stringify(messages)).toContain('task-1')
@@ -81,8 +82,9 @@ describe('buildTaskViewMessages', () => {
 		const messages = buildTaskViewMessages({ tasks: [colliding] })
 		const text = visibleText(messages)
 		expect(text).toContain('title')
-		expect(text).toContain('body')
+		expect(text).not.toContain('body')
 		expect(text).toContain('heading')
+		expect(visibleText(buildTaskViewMessages({ task: colliding }))).toContain('body')
 		const processor = new A2uiMessageProcessor()
 		expect(() => processor.processMessages(messages)).not.toThrow()
 	})
@@ -126,6 +128,9 @@ describe('buildTaskViewMessages', () => {
 		expect(flat.indexOf('Overdue 2026-10-01')).toBeLessThan(flat.indexOf('Due 2026-11-15'))
 		expect(flat.indexOf('Due 2026-11-15')).toBeLessThan(flat.indexOf('No due date'))
 		expect(flat).toContain('Clear the inbox')
+		expect(flat).toContain('"literalString":"overdue"')
+		expect(flat).toContain('"literalString":"calendar"')
+		expect(flat).toContain('"literalString":"clock"')
 		expect(visibleText(buildTaskViewMessages({ tasks: [open], presentation: 'timeline' })).join(' ')).not.toContain(
 			'task-3',
 		)
@@ -150,6 +155,8 @@ describe('buildTaskViewMessages', () => {
 		expect(text).toContain('Priority')
 		const flat = JSON.stringify(messages)
 		expect(flat).toContain('StatCard')
+		expect(flat).toContain('"ring":{"literalNumber":50}')
+		expect(flat).not.toContain('"Card":')
 		expect(flat).toContain('DistributionBar')
 		expect(flat).toContain('DonutChart')
 		expect(flat).toContain('BarChart')
@@ -202,7 +209,8 @@ describe('buildTaskViewMessages', () => {
 		const processor = new A2uiMessageProcessor()
 		expect(() => processor.processMessages(messages)).not.toThrow()
 		const tree = processor.getSurfaces().get('@default')?.componentTree
-		expect(tree?.type).toBe('Card')
+		expect(tree?.type).toBe('Column')
+		expect(JSON.stringify(messages)).not.toContain('"Card":')
 	})
 
 	it('drops a component type outside the catalog', () => {
