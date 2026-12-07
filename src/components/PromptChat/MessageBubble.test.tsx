@@ -6,6 +6,15 @@ import { AgenticMessageItems } from '@/components/AgenticShell/AgenticThread'
 import { MessageBubble } from '@/components/PromptChat/MessageBubble'
 import { renderWithProviders } from '@/test-utils/renderWithRouter'
 
+vi.mock('mermaid', () => ({
+	default: {
+		initialize: vi.fn(),
+		render: vi.fn(async () => ({
+			svg: '<svg xmlns="http://www.w3.org/2000/svg"><text>diagram</text></svg>',
+		})),
+	},
+}))
+
 afterEach(() => {
 	vi.restoreAllMocks()
 	vi.unstubAllGlobals()
@@ -54,5 +63,30 @@ describe('prompt share controls', () => {
 			/>,
 		)
 		expect(screen.getAllByRole('button', { name: 'Share prompt' })).toHaveLength(1)
+	})
+})
+
+describe('assistant mermaid fences', () => {
+	it('draws a closed mermaid fence as a diagram', async () => {
+		const assistant: UIMessage = {
+			id: 'a1',
+			role: 'assistant',
+			parts: [{ type: 'text', content: 'Chart:\n\n```mermaid\nflowchart LR\nA-->B\n```\n' }],
+		}
+		renderWithProviders(<MessageBubble message={assistant} />)
+		await waitFor(() => {
+			expect(screen.getByTestId('mermaid-diagram').querySelector('svg')).toBeTruthy()
+		})
+	})
+
+	it('keeps an incomplete mermaid fence as a code block', () => {
+		const assistant: UIMessage = {
+			id: 'a2',
+			role: 'assistant',
+			parts: [{ type: 'text', content: 'Streaming:\n\n```mermaid\nflowchart LR\nA-->B' }],
+		}
+		renderWithProviders(<MessageBubble message={assistant} />)
+		expect(screen.queryByTestId('mermaid-diagram')).toBeNull()
+		expect(screen.getByText(/flowchart LR/)).toBeTruthy()
 	})
 })

@@ -62,6 +62,7 @@ import {
 	MenuDropdownAdapter,
 	MenuItemAdapter,
 	MenuTargetAdapter,
+	MermaidAdapter,
 	ModalAdapter,
 	MultiSelectAdapter,
 	NavLinkAdapter,
@@ -502,6 +503,7 @@ export const mantineTaskCatalog = createComponentMapping(
 		// Custom visuals - Primary
 		StatCard: StatCardAdapter,
 		DistributionBar: DistributionBarAdapter,
+		Mermaid: MermaidAdapter,
 
 		// Custom visuals - Case variants & Aliases
 		statCard: StatCardAdapter,
@@ -520,6 +522,9 @@ export const mantineTaskCatalog = createComponentMapping(
 		MeterGroup: DistributionBarAdapter,
 		meterGroup: DistributionBarAdapter,
 		metergroup: DistributionBarAdapter,
+		mermaid: MermaidAdapter,
+		Diagram: MermaidAdapter,
+		diagram: MermaidAdapter,
 
 		// Links - Primary
 		Anchor: AnchorAdapter,
