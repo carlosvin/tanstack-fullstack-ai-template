@@ -49,7 +49,7 @@ export const showTasksViewTool = createSafeServerTool(
 	toolDefinition({
 		name: 'showTasksView',
 		description:
-			'Show the task list inline as a visual view. Set presentation to "flowchart" for status workflow, "gantt" for a due-date schedule diagram, "chart" for counts or mixes, "timeline" for interactive due groups, "kanban" for a status board, "table" for scanning many rows, or "cards" when picking tasks. Omit presentation for the card grid. Prefer this over getTasks when the user needs to see tasks. Returns the tasks and the presentation.',
+			'Show the task list inline as a visual view. Set presentation to "flowchart" for a status workflow, "gantt" for a due-date schedule, "chart" for counts, mixes, or comparisons, "timeline" for due dates and overdue work, "kanban" for a status board, "table" for scanning many rows, or "cards" when the user is picking or opening tasks. Omit presentation for the card grid. Prefer this over getTasks when the user needs to see tasks. Returns the tasks and the presentation.',
 		inputSchema: ShowTasksViewInputSchema,
 	}),
 	async (args) => {

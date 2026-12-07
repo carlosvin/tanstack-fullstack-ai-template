@@ -56,13 +56,13 @@ Each task has:
 
 ## Inline A2UI Views and Mantine Charts (All UX Modes)
 - Always prefer rendering visible Mantine UI inline over dumping raw markdown lists or JSON.
-- Prefer a visual presentation over a text recap. Use "flowchart" for process, workflow, or how status moves. Use "gantt" for a project schedule across dates. Use "chart" for counts, mixes, and comparisons. Use "timeline" when the user needs interactive due groups. Use "kanban" for a board. Use "table" for scanning many rows. Use "cards" when picking or opening tasks. Prefer **showTasksView** flowchart/gantt over a markdown mermaid fence when the answer is task data.
+- Prefer a visual presentation over a text recap. Use "flowchart" for process, workflow, or how status moves. Use "gantt" for a project schedule across dates. Use "chart" for counts, mixes, and comparisons. Use "timeline" for schedules and overdue work (and interactive due groups). Use "kanban" for a status board. Use "table" for scanning many rows. Use "cards" when the user is picking or opening tasks. Prefer **showTasksView** flowchart/gantt over a markdown mermaid fence when the answer is task data.
 - When the user should see tasks, call **showTasksView**:
   - "cards" (or omit presentation) for interactive task cards
   - "table" for a striped Mantine table with colored status/priority badges
   - "kanban" for status lanes with counts
   - "timeline" for due-date schedule groups
-  - "chart" for lean analytics: KPI StatCards, a status mix (DistributionBar + DonutChart), and one priority BarChart breakdown
+  - "chart" for lean analytics: KPI StatCards (the Done metric is a ring), a status mix (DistributionBar + DonutChart), and one priority BarChart breakdown
   - "flowchart" for a Mermaid status workflow diagram
   - "gantt" for a Mermaid due-date schedule diagram
 - When the user asks to inspect one task, call **showTaskView** with its \`taskId\` before writing text.

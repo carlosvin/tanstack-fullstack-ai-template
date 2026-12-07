@@ -361,9 +361,7 @@ function listCard(task: Task, index: number, asOf: string | undefined, selectedI
 	const due = dueLabel(task, asOf)
 	if (due) badgeIds.push(`${base}-due`)
 	if (task.assignee) badgeIds.push(`${base}-assignee`)
-	const bodyIds = [`${base}-title`]
-	if (task.description) bodyIds.push(`${base}-desc`)
-	bodyIds.push(`${base}-badges`)
+	const bodyIds = [`${base}-title`, `${base}-badges`]
 	const nodes: ComponentInstance[] = [
 		{
 			id: base,
@@ -386,13 +384,12 @@ function listCard(task: Task, index: number, asOf: string | undefined, selectedI
 			component: { Column: { children: { explicitList: bodyIds } } },
 		},
 		textNode(`${base}-title`, task.title, 'h3', MAX_TITLE),
-		...(task.description ? [textNode(`${base}-desc`, task.description, 'caption', 140)] : []),
 		{
 			id: `${base}-badges`,
 			component: { Row: { children: { explicitList: badgeIds } } },
 		},
-		badgeNode(`${base}-status`, task.status, statusColor(task.status)),
-		badgeNode(`${base}-priority`, task.priority, priorityColor(task.priority)),
+		badgeNode(`${base}-status`, statusLabel(task.status), statusColor(task.status)),
+		badgeNode(`${base}-priority`, priorityLabel(task.priority), priorityColor(task.priority)),
 		...(due ? [badgeNode(`${base}-due`, due, due.startsWith('Overdue') ? 'red' : 'gray')] : []),
 		...(task.assignee ? [badgeNode(`${base}-assignee`, task.assignee, 'gray')] : []),
 		...selectButton(task, index, selectedIds.includes(task.id)),
@@ -495,8 +492,8 @@ function tableRow(task: Task, index: number, asOf: string | undefined, selectedI
 		},
 		textNode(`${base}-label`, task.title, 'body', MAX_TITLE),
 		...(due?.startsWith('Overdue') ? tableBadgeCell(`${base}-due`, due, 'red') : tableCell(`${base}-due`, due ?? '—')),
-		...tableBadgeCell(`${base}-status`, task.status, statusColor(task.status)),
-		...tableBadgeCell(`${base}-priority`, task.priority, priorityColor(task.priority)),
+		...tableBadgeCell(`${base}-status`, statusLabel(task.status), statusColor(task.status)),
+		...tableBadgeCell(`${base}-priority`, priorityLabel(task.priority), priorityColor(task.priority)),
 		...tableCell(`${base}-assignee`, task.assignee ?? '—'),
 		{
 			id: `${base}-pick`,
@@ -703,12 +700,14 @@ function timelineMessages(
 			const bodyIds: string[] = []
 			const bodyNodes: ComponentInstance[] = []
 			index = appendCards(group.tasks, index, asOf, selectedIds, bodyIds, bodyNodes)
+			const overdue = Boolean(asOf && group.tasks.some((task) => isTaskOverdue(task, asOf)))
 			nodes.push(
 				{
 					id: itemId,
 					component: {
 						TimelineItem: {
 							title: { literalString: timelineHeading(group.dueDate, group.tasks, asOf) },
+							icon: boundString(overdue ? 'overdue' : group.dueDate ? 'calendar' : 'clock', 20),
 							child: bodyId,
 						},
 					},
@@ -743,12 +742,11 @@ function detailMessages(task: Task, asOf?: string): ServerToClientMessage[] {
 	if (task.assignee) badgeIds.push('assignee')
 	const bodyIds = ['title', 'badges', 'description', 'detail-divider', 'back']
 	const nodes: ComponentInstance[] = [
-		{ id: 'root', component: { Card: { child: 'detail' } } },
-		{ id: 'detail', component: { Column: { children: { explicitList: bodyIds } } } },
+		{ id: 'root', component: { Column: { children: { explicitList: bodyIds } } } },
 		textNode('title', task.title, 'h3', MAX_TITLE),
 		{ id: 'badges', component: { Row: { children: { explicitList: badgeIds } } } },
-		badgeNode('status', task.status, statusColor(task.status)),
-		badgeNode('priority', task.priority, priorityColor(task.priority)),
+		badgeNode('status', statusLabel(task.status), statusColor(task.status)),
+		badgeNode('priority', priorityLabel(task.priority), priorityColor(task.priority)),
 		...(due ? [badgeNode('due', due, due.startsWith('Overdue') ? 'red' : 'gray')] : []),
 		...(task.assignee ? [badgeNode('assignee', task.assignee, 'gray')] : []),
 		textNode('description', task.description || 'No description.', 'body'),
@@ -780,6 +778,7 @@ function statCard(
 	icon: string,
 	color: string,
 	delta?: string,
+	ring?: number,
 ): ComponentInstance {
 	return {
 		id,
@@ -787,8 +786,9 @@ function statCard(
 			StatCard: {
 				label: boundString(label, MAX_BADGE),
 				value: boundString(value, MAX_BADGE),
-				icon: boundString(icon, 40),
 				color: boundString(color, 20),
+				// The adapter draws either an icon or a ring. A completion ring is the visual.
+				...(ring === undefined ? { icon: boundString(icon, 40) } : { ring: boundNumber(ring) }),
 				...(delta ? { delta: boundString(delta, MAX_BADGE), deltaColor: boundString(color, 20) } : {}),
 			},
 		},
@@ -979,7 +979,7 @@ function chartMessages(tasks: Task[], asOf: string | undefined): ServerToClientM
 			},
 		},
 		statCard('stat-total', 'Total', String(tasks.length), 'layers', 'teal'),
-		statCard('stat-done', 'Done', `${completion}%`, 'checkcircle', 'green', `${done} done`),
+		statCard('stat-done', 'Done', `${completion}%`, 'checkcircle', 'green', `${done} done`, completion),
 		statCard('stat-progress', 'In progress', String(inProgress), 'activity', 'blue'),
 		statCard(
 			'stat-overdue',

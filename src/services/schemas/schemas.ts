@@ -217,7 +217,7 @@ export type TaskFilter = z.infer<typeof TaskFilterSchema>
 export const TaskListPresentationSchema = z
 	.enum(['cards', 'table', 'kanban', 'timeline', 'chart', 'flowchart', 'gantt'])
 	.describe(
-		'How to draw the list. "flowchart" for status workflow. "gantt" for a due-date schedule diagram. "chart" for counts, mixes, and comparisons. "timeline" for interactive due-date groups. "kanban" for a status board. "table" for scanning many rows. "cards" or omit for the card grid.',
+		'How to draw the list. "flowchart" for status workflow. "gantt" for a due-date schedule diagram. "chart" for counts, mixes, and comparisons. "timeline" for due dates and overdue work. "kanban" for a status board. "table" for scanning many rows. "cards" or omit when the user is picking or opening tasks.',
 	)
 
 export const ShowTasksViewInputSchema = TaskFilterSchema.extend({
