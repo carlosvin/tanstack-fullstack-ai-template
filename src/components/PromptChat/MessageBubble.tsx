@@ -1,15 +1,33 @@
 import { ActionIcon, Badge, Group, Menu, Paper, Text, ThemeIcon } from '@mantine/core'
 import type { UIMessage } from '@tanstack/ai-react'
 import { Bot, Share2 } from 'lucide-react'
+import { isValidElement, type ReactNode } from 'react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { MermaidDiagram } from '@/components/MermaidDiagram/MermaidDiagram'
 import { MarkdownLink } from '@/components/PromptChat/MarkdownLink'
 import styles from '@/components/PromptChat/PromptChat.module.css'
 import { getToolLabel } from '@/components/PromptChat/toolLabels'
+import { isClosedMermaidFence } from '@/utils/mermaidSource'
 import { copyPromptLink } from '@/utils/promptLink'
 
 type MarkdownLinkComponent = React.ComponentType<{ href?: string; children?: React.ReactNode }>
 
+function MarkdownPre({ children, markdown }: { children?: ReactNode; markdown: string }) {
+	const child = Array.isArray(children) ? children[0] : children
+	if (
+		isValidElement<{ className?: string; children?: ReactNode }>(child) &&
+		typeof child.props.className === 'string' &&
+		child.props.className.includes('language-mermaid')
+	) {
+		const source = String(child.props.children ?? '').replace(/\n$/, '')
+		// Shared markdown: only closed fences become diagrams (skip streaming / truncated fences).
+		if (isClosedMermaidFence(markdown, source)) {
+			return <MermaidDiagram source={source} />
+		}
+	}
+	return <pre>{children}</pre>
+}
 export function MessageBubble({
 	message,
 	markdownLinkComponent,
@@ -83,7 +101,13 @@ export function MessageBubble({
 						</Group>
 					) : (
 						<div className={styles.markdown}>
-							<Markdown remarkPlugins={[remarkGfm]} components={{ a: markdownLinkComponent ?? MarkdownLink }}>
+							<Markdown
+								remarkPlugins={[remarkGfm]}
+								components={{
+									a: markdownLinkComponent ?? MarkdownLink,
+									pre: ({ children }) => <MarkdownPre markdown={textContent}>{children}</MarkdownPre>,
+								}}
+							>
 								{textContent}
 							</Markdown>
 						</div>

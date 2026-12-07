@@ -120,7 +120,7 @@ The fenced dispatcher is a registry keyed by language and owned by this renderer
 
 Model-authored `mermaid` is untrusted diagram source. Render it in a strict mode: no HTML in labels, no script or `javascript:` click targets, and no click navigation that bypasses the link adapter. Ignore diagram clicks, or pass them through the same adapter the concept uses for markdown links. Authored documents may keep richer mermaid features when the source is trusted.
 
-Packages and the current file paths for this repo live in **`reference-tech-stack`** and AGENTS.md §8. Domain views stay A2UI surfaces built from tool data (**`agentic-ux`**). A mermaid fence is a diagram in the markdown.
+Packages and the current file paths for this repo live in **`reference-tech-stack`** and AGENTS.md §8. Domain views stay A2UI surfaces built from tool data (**`agentic-ux`**), including host-built Mermaid flowchart/gantt presentations. A mermaid fence in assistant markdown is a diagram through the same `MermaidDiagram` component.
 
 ### Shared prompt links
 
@@ -229,7 +229,7 @@ The two route-based concepts (`prompt-first` and `side`) are extensions of the *
 - `getAIAvailability()` gates the prompt. No disabled placeholder.
 - Chat state lives on the layout and survives navigation.
 - When prompt links are supported: parent `validateSearch`, router serialization, explicit invalid/unavailable errors, one-shot live-client dispatch, busy handling, prefill/draft preservation, and transport cleanup are tested. Only actual submitted user messages offer sharing. Prompt URLs contain no confidential text.
-- Shared markdown contract followed. Authored markdown and assistant messages share one renderer once a document surface exists (compact density in chat). Internal links use the concept's link adapter. Closed `mermaid` fences render as diagrams on both surfaces; model mermaid stays in strict mode. Code blocks use the kit's highlighter when the library provides one. Model output stays GFM, with no raw HTML. This reference app still paints chat with `PromptChat.module.css` and does not render `docs/help.md` as a page — that gap is recorded in AGENTS.md §8 until the shared renderer lands.
+- Shared markdown contract followed. Authored markdown and assistant messages share one renderer once a document surface exists (compact density in chat). Internal links use the concept's link adapter. Closed `mermaid` fences render as diagrams on both surfaces through `MermaidDiagram` (strict mode). Code blocks use the kit's highlighter when the library provides one; this reference app still styles non-mermaid fences with `PromptChat.module.css` until `@mantine/code-highlight` lands. Model output stays GFM, with no raw HTML. This reference app does not render `docs/help.md` as a page — that gap is recorded in AGENTS.md §8 until the full shared renderer lands.
 - Navigation manifest covers every user-facing route, including "this item" on dynamic routes.
 - Filters and tabs use `validateSearch` and `loaderDeps`. Free-text search is debounced.
 - Overview and drill-down read the same loaders. No second fetch path.

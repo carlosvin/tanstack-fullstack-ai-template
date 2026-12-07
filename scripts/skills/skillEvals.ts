@@ -1444,9 +1444,13 @@ export function createSkillEvals(rootDir = defaultRootDir): SkillEval[] {
 					!/BarChartAdapter/.test(catalog) ||
 					!/DonutChartAdapter/.test(catalog) ||
 					!/StatCardAdapter/.test(catalog) ||
-					!/DistributionBarAdapter/.test(catalog)
+					!/DistributionBarAdapter/.test(catalog) ||
+					!/MermaidAdapter/.test(catalog)
 				) {
-					drift.push('the Mantine catalog must register chart primitives and custom visual components')
+					drift.push('the Mantine catalog must register chart primitives, Mermaid, and custom visual components')
+				}
+				if (!/presentation === 'flowchart'/.test(messages) || !/presentation === 'gantt'/.test(messages)) {
+					drift.push('task view messages must build flowchart and gantt Mermaid presentations')
 				}
 				if (/emitMcpUiResource|showTasksViewTool/.test(tools)) {
 					drift.push('tools.ts must not register the view tools')

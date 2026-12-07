@@ -260,7 +260,7 @@ This reference app’s `adapter.ts` selects the first configured provider: **Gem
 
 ### Server Tools
 
-Definitions in `src/services/ai/tools.ts` — each calls the same `serverFns.ts` exports as routes. When adding repository methods, add matching `toolDefinition` + `createSafeServerTool` entries (skill **Core Contract** #11). Task list views (`showTasksView`) take a `presentation` of `cards`, `table`, `kanban`, `timeline`, or `chart`. `chart` draws lean totals, a status mix, and one priority breakdown from the same task payload.
+Definitions in `src/services/ai/tools.ts` — each calls the same `serverFns.ts` exports as routes. When adding repository methods, add matching `toolDefinition` + `createSafeServerTool` entries (skill **Core Contract** #11). Task list views (`showTasksView`) take a `presentation` of `cards`, `table`, `kanban`, `timeline`, `chart`, `flowchart`, or `gantt`. `chart` draws lean totals, a status mix, and one priority breakdown from the same task payload. `flowchart` and `gantt` are host-built Mermaid diagrams from that payload.
 
 ### Client Tools
 
@@ -324,7 +324,7 @@ This is the **Promptable UI (side)** recipe. The AI chat is a Mantine [`Drawer`]
 
 ### Chat Drawer Rendering
 
-The markdown contract is **Shared markdown** in the [promptable-ux skill](.agents/skills/promptable-ux/SKILL.md): one renderer for authored documents and assistant messages, elements mapped to the UI kit, the kit's code-highlight component when the library ships one (theme-token code blocks when it does not), and `mermaid` fences as diagrams on both surfaces. Model-authored mermaid stays in strict mode. Packages: [reference-tech-stack](.agents/skills/reference-tech-stack/SKILL.md) (`@mantine/code-highlight`, `mermaid`). Those packages are not installed yet.
+The markdown contract is **Shared markdown** in the [promptable-ux skill](.agents/skills/promptable-ux/SKILL.md): one renderer for authored documents and assistant messages, elements mapped to the UI kit, the kit's code-highlight component when the library ships one (theme-token code blocks when it does not), and `mermaid` fences as diagrams on both surfaces. Model-authored mermaid stays in strict mode. Packages: [reference-tech-stack](.agents/skills/reference-tech-stack/SKILL.md) — `mermaid` is installed and drawn by `MermaidDiagram` (chat fences and A2UI `Mermaid` nodes); `@mantine/code-highlight` stays uninstalled until the full shared renderer lands.
 
 This repo still paints assistant text with [`react-markdown`](https://github.com/remarkjs/react-markdown) + [`remark-gfm`](https://github.com/remarkjs/remark-gfm) inside a `div` with the `.markdown` class from `PromptChat.module.css` (shared by `ChatDrawer` and `PromptBar`). `docs/help.md` is parsed for suggested prompts and is not rendered as a page. Native `pre`, `code`, and `table` elements are styled in that CSS module with Mantine CSS variables. Do not add a second markdown stylesheet for a document surface. The next document surface uses the shared renderer (reading density for documents, compact density for chat) instead of copying `.markdown`.
 

@@ -1,6 +1,16 @@
 import { MantineProvider } from '@mantine/core'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+
+vi.mock('mermaid', () => ({
+	default: {
+		initialize: vi.fn(),
+		render: vi.fn(async () => ({
+			svg: '<svg xmlns="http://www.w3.org/2000/svg"><text>diagram</text></svg>',
+		})),
+	},
+}))
+
 import { AgenticA2uiSurface } from '@/components/AgenticA2ui/AgenticA2uiSurface'
 import { buildTaskViewMessages } from '@/services/a2ui/taskViewMessages'
 import type { Task } from '@/services/schemas/schemas'
@@ -66,6 +76,34 @@ describe('AgenticA2uiSurface', () => {
 		expect(screen.queryByText('task-1')).toBeNull()
 	})
 
+	it('renders a Mermaid flowchart surface', async () => {
+		render(
+			<MantineProvider>
+				<AgenticA2uiSurface
+					messages={buildTaskViewMessages({ tasks: [task], presentation: 'flowchart' })}
+					onAction={vi.fn()}
+				/>
+			</MantineProvider>,
+		)
+		await waitFor(() => {
+			expect(screen.getByTestId('mermaid-diagram').querySelector('svg')).toBeTruthy()
+		})
+		expect(screen.queryByText('Ship the report')).toBeNull()
+	})
+
+	it('renders a Mermaid gantt surface', async () => {
+		const dated = { ...task, dueDate: '2026-11-15' }
+		const messages = buildTaskViewMessages({ tasks: [dated], presentation: 'gantt' })
+		expect(JSON.stringify(messages)).not.toContain('"Card":')
+		render(
+			<MantineProvider>
+				<AgenticA2uiSurface messages={messages} onAction={vi.fn()} />
+			</MantineProvider>,
+		)
+		await waitFor(() => {
+			expect(screen.getByTestId('mermaid-diagram').querySelector('svg')).toBeTruthy()
+		})
+	})
 	it('renders chart totals and the status mix', async () => {
 		render(
 			<MantineProvider>

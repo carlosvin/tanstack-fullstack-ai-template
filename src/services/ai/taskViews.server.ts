@@ -27,11 +27,16 @@ export function withoutDemoAssignee(filter: TaskFilter): TaskFilter {
 /** Split the view choice from the repository filter. Cards are the default. */
 export function taskListRequest(args: ShowTasksViewInput): {
 	filter: TaskFilter
-	presentation: 'cards' | 'table' | 'kanban' | 'timeline' | 'chart'
+	presentation: 'cards' | 'table' | 'kanban' | 'timeline' | 'chart' | 'flowchart' | 'gantt'
 } {
 	const { presentation, ...filter } = args
 	const view =
-		presentation === 'table' || presentation === 'kanban' || presentation === 'timeline' || presentation === 'chart'
+		presentation === 'table' ||
+		presentation === 'kanban' ||
+		presentation === 'timeline' ||
+		presentation === 'chart' ||
+		presentation === 'flowchart' ||
+		presentation === 'gantt'
 			? presentation
 			: 'cards'
 	return {
@@ -44,7 +49,7 @@ export const showTasksViewTool = createSafeServerTool(
 	toolDefinition({
 		name: 'showTasksView',
 		description:
-			'Show the task list inline as a visual view. Set presentation to "chart" for counts, mixes, or comparisons, "timeline" for due dates and overdue work, "kanban" for a status board, "table" for scanning many rows, or "cards" when the user is picking or opening tasks. Omit presentation for the card grid. Prefer this over getTasks when the user needs to see tasks. Returns the tasks and the presentation.',
+			'Show the task list inline as a visual view. Set presentation to "flowchart" for a status workflow, "gantt" for a due-date schedule, "chart" for counts, mixes, or comparisons, "timeline" for due dates and overdue work, "kanban" for a status board, "table" for scanning many rows, or "cards" when the user is picking or opening tasks. Omit presentation for the card grid. Prefer this over getTasks when the user needs to see tasks. Returns the tasks and the presentation.',
 		inputSchema: ShowTasksViewInputSchema,
 	}),
 	async (args) => {
