@@ -19,7 +19,7 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "1.9.0"
+  version: "1.9.1"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
@@ -93,10 +93,10 @@ arguments and calls an **`ObservabilityService` interface**, not a specific SDK.
 6. **Privacy-first error tracking** — Sentry (or equivalent) init must not
    enable automatic PII collection. On Sentry JS v11+, set an explicit
    `dataCollection` that opts out of `userInfo`, request/response bodies,
-   cookies, GenAI/MCP payloads, and DB query data. Do **not** set
-   `sendDefaultPii: true` (removed in v11) and do **not** leave
-   `dataCollection` unset (v11 defaults collect those categories). Explicit
-   `setUser` / tags you attach yourself still send.
+   cookies, GenAI/MCP payloads, and DB query data. Leave every collection
+   category explicit (v11 defaults collect those categories). Do not restore
+   the removed v10 automatic-PII init flag. Explicit `setUser` / tags you
+   attach yourself still send.
 
 ## File layout
 
@@ -466,7 +466,7 @@ const AUTH_HEADER_NAME = webServerEnv.AUTH_HEADER_NAME ?? 'Authorization'
 - [ ] `createModuleLogger` / `createServerLogger` never call `process.env`
 - [ ] `instrument.server.mts` uses `resolveSentryBootstrapEnv()` + `initSentry()`, and `pnpm build` emits `.output/server/instrument.*.mjs`
 - [ ] `package.json` is copied next to the emitted instrument bundle so version import works
-- [ ] Sentry init sets privacy-first `dataCollection` (no `sendDefaultPii: true`; no unset v11 defaults that auto-collect PII)
+- [ ] Sentry init sets privacy-first `dataCollection` (no automatic PII; no unset v11 defaults that auto-collect PII)
 - [ ] `shellSession` is parsed once in `webEnv.server.ts` (public env + app from package.json)
 - [ ] Middleware injects `serverEnv` and `shellSession`; consumers chain middleware for inferred `context.*` types
 - [ ] Browser config uses `getBrowserShellSession` from route loaders (not `window.__ENV__`, not raw `serverEnv`)
