@@ -20,6 +20,9 @@ import { MermaidDiagram } from '@/components/MermaidDiagram/MermaidDiagram'
 describe('MermaidDiagram', () => {
 	beforeEach(() => {
 		renderMermaid.mockClear()
+		renderMermaid.mockResolvedValue({
+			svg: '<svg xmlns="http://www.w3.org/2000/svg"><text>ok</text></svg>',
+		})
 	})
 
 	it('renders a sanitized diagram into the host', async () => {
@@ -42,6 +45,26 @@ describe('MermaidDiagram', () => {
 		)
 		expect(await screen.findByText('This diagram could not be drawn.')).toBeTruthy()
 		expect(screen.getByText('not a diagram')).toBeTruthy()
+		expect(screen.getByTestId('mermaid-diagram').hidden).toBe(true)
 		expect(renderMermaid).not.toHaveBeenCalled()
+	})
+
+	it('recovers when a later source becomes valid', async () => {
+		const { rerender } = render(
+			<MantineProvider>
+				<MermaidDiagram source="not a diagram" />
+			</MantineProvider>,
+		)
+		expect(await screen.findByText('This diagram could not be drawn.')).toBeTruthy()
+
+		rerender(
+			<MantineProvider>
+				<MermaidDiagram source={'flowchart LR\nA-->B'} />
+			</MantineProvider>,
+		)
+		await waitFor(() => {
+			expect(screen.getByTestId('mermaid-diagram').querySelector('svg')).toBeTruthy()
+		})
+		expect(screen.queryByText('This diagram could not be drawn.')).toBeNull()
 	})
 })

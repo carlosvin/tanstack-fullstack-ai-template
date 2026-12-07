@@ -1,4 +1,4 @@
-import { Text, useMantineColorScheme } from '@mantine/core'
+import { Text, useComputedColorScheme } from '@mantine/core'
 import { useEffect, useId, useRef, useState } from 'react'
 import { isPlausibleMermaidSource, sanitizeMermaidSource } from '@/utils/mermaidSource'
 import styles from './MermaidDiagram.module.css'
@@ -8,27 +8,15 @@ interface MermaidDiagramProps {
 	title?: string
 }
 
-function MermaidFallback({ source, notice }: { source: string; notice: string }) {
-	return (
-		<div className={styles.root}>
-			<pre className={styles.fallback}>
-				<code>{source}</code>
-			</pre>
-			<Text size="xs" c="dimmed" className={styles.notice}>
-				{notice}
-			</Text>
-		</div>
-	)
-}
-
 /**
  * Strict mermaid diagram for chat fences and A2UI catalog nodes.
  * Invalid or unsafe source falls back to a plain code block.
+ * The SVG host stays mounted so a later valid source or theme change can recover.
  */
 export function MermaidDiagram({ source, title }: MermaidDiagramProps) {
 	const hostRef = useRef<HTMLDivElement>(null)
 	const renderId = useId().replace(/:/g, '')
-	const { colorScheme } = useMantineColorScheme()
+	const colorScheme = useComputedColorScheme('light')
 	const cleaned = sanitizeMermaidSource(source)
 	const [failed, setFailed] = useState(!isPlausibleMermaidSource(cleaned))
 
@@ -74,18 +62,30 @@ export function MermaidDiagram({ source, title }: MermaidDiagramProps) {
 		}
 	}, [cleaned, colorScheme, renderId])
 
-	if (failed) {
-		return <MermaidFallback source={cleaned || source} notice="This diagram could not be drawn." />
-	}
-
 	return (
 		<div className={styles.root}>
-			{title ? (
+			{title && !failed ? (
 				<Text size="sm" fw={600} mb={4}>
 					{title}
 				</Text>
 			) : null}
-			<div ref={hostRef} className={styles.diagram} data-testid="mermaid-diagram" />
+			{failed ? (
+				<>
+					<pre className={styles.fallback}>
+						<code>{cleaned || source}</code>
+					</pre>
+					<Text size="xs" c="dimmed" className={styles.notice}>
+						This diagram could not be drawn.
+					</Text>
+				</>
+			) : null}
+			<div
+				ref={hostRef}
+				className={styles.diagram}
+				data-testid="mermaid-diagram"
+				hidden={failed}
+				aria-hidden={failed}
+			/>
 		</div>
 	)
 }

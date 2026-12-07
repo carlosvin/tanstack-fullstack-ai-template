@@ -831,17 +831,17 @@ function mermaidSafeLabel(text: string, max = MAX_BADGE): string {
 }
 
 function mermaidNode(id: string, source: string, title?: string): ComponentInstance {
+	// Builders keep complete Mermaid records under MAX_MERMAID — do not clip mid-syntax.
 	return {
 		id,
 		component: {
 			Mermaid: {
-				source: boundString(source, MAX_MERMAID),
+				source: { literalString: source },
 				...(title ? { title: boundString(title, MAX_TITLE) } : {}),
 			},
 		},
 	}
 }
-
 /** Status workflow diagram: pending → in-progress → done / cancelled, with counts. */
 function buildStatusFlowchartSource(tasks: Task[]): string {
 	const lines = ['flowchart LR']
@@ -871,16 +871,16 @@ function ganttStartDay(task: Task): string | null {
 	return calendarDay(task.createdAt) ?? calendarDay(task.updatedAt)
 }
 
-/** Due-date schedule diagram. Tasks without a due date are omitted. */
+/** Due-date schedule diagram. Undated tasks and records past the size budget are omitted. */
 function buildGanttSource(tasks: Task[]): { source: string; omitted: number } | null {
 	const dated = tasks.filter((task) => Boolean(task.dueDate && isRealCalendarDate(task.dueDate)))
 	if (dated.length === 0) return null
-	const lines = ['gantt', '  title Task schedule', '  dateFormat YYYY-MM-DD']
+	const records: Array<{ section: string; line: string }> = []
 	let index = 0
 	for (const status of TASK_STATUSES) {
 		const group = dated.filter((task) => task.status === status)
 		if (group.length === 0) continue
-		lines.push(`  section ${mermaidSafeLabel(statusLabel(status), 30)}`)
+		const section = mermaidSafeLabel(statusLabel(status), 30)
 		for (const task of group) {
 			const due = task.dueDate
 			if (!due) continue
@@ -889,12 +889,26 @@ function buildGanttSource(tasks: Task[]): { source: string; omitted: number } | 
 			const begin = start.localeCompare(due) <= 0 ? start : due
 			const id = `t${index}`
 			index += 1
-			lines.push(`  ${mermaidSafeLabel(task.title, 48)} :${id}, ${begin}, ${due}`)
+			records.push({
+				section,
+				line: `  ${mermaidSafeLabel(task.title, 48)} :${id}, ${begin}, ${due}`,
+			})
 		}
 	}
-	return { source: lines.join('\n'), omitted: tasks.length - dated.length }
+	const lines = ['gantt', '  title Task schedule', '  dateFormat YYYY-MM-DD']
+	let lastSection: string | null = null
+	let packed = 0
+	for (const record of records) {
+		const extras = record.section === lastSection ? [record.line] : [`  section ${record.section}`, record.line]
+		const candidate = [...lines, ...extras].join('\n')
+		if (candidate.length > MAX_MERMAID) break
+		lines.push(...extras)
+		lastSection = record.section
+		packed += 1
+	}
+	const omitted = tasks.length - dated.length + (records.length - packed)
+	return { source: lines.join('\n'), omitted }
 }
-
 function flowchartMessages(tasks: Task[]): ServerToClientMessage[] {
 	const childIds = ['heading']
 	const nodes: ComponentInstance[] = [titleNode('heading', tasks.length === 1 ? '1 task' : `${tasks.length} tasks`)]
@@ -933,8 +947,8 @@ function ganttMessages(tasks: Task[]): ServerToClientMessage[] {
 				textNode(
 					'omitted',
 					built.omitted === 1
-						? '1 task without a due date is hidden.'
-						: `${built.omitted} tasks without a due date are hidden.`,
+						? '1 task is hidden from this schedule.'
+						: `${built.omitted} tasks are hidden from this schedule.`,
 					'caption',
 				),
 			)

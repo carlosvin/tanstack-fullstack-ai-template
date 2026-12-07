@@ -189,9 +189,32 @@ describe('buildTaskViewMessages', () => {
 		expect(flat).toContain('Mermaid')
 		expect(flat).toContain('gantt')
 		expect(flat).toContain('Ship the report')
-		expect(flat).toContain('1 task without a due date is hidden.')
+		expect(flat).toContain('1 task is hidden from this schedule.')
 		expect(flat).not.toContain('Clear the inbox')
 		expect(flat).not.toContain('"Card":')
+		const processor = new A2uiMessageProcessor()
+		expect(() => processor.processMessages(messages)).not.toThrow()
+	})
+
+	it('keeps complete gantt task records under the size budget', () => {
+		const tasks = Array.from({ length: 80 }, (_, index) => ({
+			...task,
+			id: `task-${index}`,
+			title: `Schedule item ${index} with a fairly long title for packing`,
+			dueDate: '2026-11-15',
+			status: (['pending', 'in-progress', 'done', 'cancelled'] as const)[index % 4],
+		}))
+		const messages = buildTaskViewMessages({ tasks, presentation: 'gantt' })
+		const flat = JSON.stringify(messages)
+		expect(flat).toContain('Mermaid')
+		expect(flat).toContain('gantt')
+		expect(flat).toMatch(/\d+ tasks are hidden from this schedule/)
+		const source = flat.match(/"literalString":"(gantt(?:\\n|[^"])*)"/)?.[1] ?? ''
+		expect(source.length).toBeGreaterThan(0)
+		expect(source.length).toBeLessThanOrEqual(4000)
+		const taskLines = source.split('\\n').filter((line) => / :t\d+, /.test(line))
+		expect(taskLines.length).toBeGreaterThan(0)
+		expect(taskLines.every((line) => /,\s*\d{4}-\d{2}-\d{2}$/.test(line))).toBe(true)
 		const processor = new A2uiMessageProcessor()
 		expect(() => processor.processMessages(messages)).not.toThrow()
 	})
