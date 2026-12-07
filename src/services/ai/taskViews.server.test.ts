@@ -26,5 +26,10 @@ describe('task view tools', () => {
 			filter: { priority: 'high' },
 			presentation: 'chart',
 		})
+		expect(taskListRequest({ presentation: 'flowchart' }).presentation).toBe('flowchart')
+		expect(taskListRequest({ presentation: 'gantt', due: 'scheduled' })).toEqual({
+			filter: { due: 'scheduled' },
+			presentation: 'gantt',
+		})
 	})
 })

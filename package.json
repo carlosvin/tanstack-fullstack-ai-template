@@ -45,6 +45,7 @@
 		"dotenv": "^18.0.10",
 		"jose": "^6.2.18",
 		"lucide-react": "^1.84.0",
+		"mermaid": "^12.4.1",
 		"mongodb": "^7.9.1",
 		"nitro": "npm:nitro-nightly@3.0.1-20260410-164248-8ab58a4b",
 		"pino": "^10.4.0",

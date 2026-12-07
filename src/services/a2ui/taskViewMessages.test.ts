@@ -169,6 +169,33 @@ describe('buildTaskViewMessages', () => {
 		expect(flat).not.toContain('Showing 20 of 21')
 	})
 
+	it('draws a Mermaid status flowchart without nesting a Card', () => {
+		const messages = buildTaskViewMessages({ tasks: [task], presentation: 'flowchart' })
+		const flat = JSON.stringify(messages)
+		expect(flat).toContain('Mermaid')
+		expect(flat).toContain('flowchart LR')
+		expect(flat).toContain('Pending (1)')
+		expect(flat).not.toContain('"Card":')
+		expect(flat).not.toContain('task-1')
+		const processor = new A2uiMessageProcessor()
+		expect(() => processor.processMessages(messages)).not.toThrow()
+	})
+
+	it('draws a Mermaid gantt for dated tasks and notes undated ones', () => {
+		const dated = { ...task, dueDate: '2026-11-15' }
+		const open = { ...task, id: 'task-2', title: 'Clear the inbox' }
+		const messages = buildTaskViewMessages({ tasks: [dated, open], presentation: 'gantt' })
+		const flat = JSON.stringify(messages)
+		expect(flat).toContain('Mermaid')
+		expect(flat).toContain('gantt')
+		expect(flat).toContain('Ship the report')
+		expect(flat).toContain('1 task without a due date is hidden.')
+		expect(flat).not.toContain('Clear the inbox')
+		expect(flat).not.toContain('"Card":')
+		const processor = new A2uiMessageProcessor()
+		expect(() => processor.processMessages(messages)).not.toThrow()
+	})
+
 	it.each([
 		{ asOf: undefined, fallbackAsOf: '2026-10-17', expected: '1' },
 		{ asOf: '2026-09-30', fallbackAsOf: '2026-10-17', expected: '0' },

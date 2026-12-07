@@ -86,6 +86,7 @@ import {
 	Tooltip,
 } from '@mantine/core'
 import React, { type ComponentType } from 'react'
+import { MermaidDiagram } from '@/components/MermaidDiagram/MermaidDiagram'
 
 import { getIcon, IconAlertCircle, IconAlertTriangle, IconCheck, IconInfoCircle } from './mantineIcons.ts'
 
@@ -2250,4 +2251,13 @@ export const DistributionBarAdapter = createAdapter(DistributionBarView, {
 		}),
 	}),
 	displayName: 'DistributionBarAdapter',
+})
+
+/** Host-built or sealed mermaid source rendered through the shared strict diagram. */
+export const MermaidAdapter = createAdapter(MermaidDiagram, {
+	mapProps: (a2ui) => ({
+		source: asString(a2ui.source ?? a2ui.text ?? a2ui.code),
+		title: asString(a2ui.title) || undefined,
+	}),
+	displayName: 'MermaidAdapter',
 })
