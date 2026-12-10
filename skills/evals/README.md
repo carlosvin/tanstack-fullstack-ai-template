@@ -53,6 +53,7 @@ CI runs this in `.github/workflows/skills.yml` with a pinned `waza` binary. Conf
 
 - `SKILL.md` includes a **Stack map** section
 - AI adapter row labels **this repository/repo/template** default and mentions `AIAdapterService` and `@tanstack/ai-*`
+- UI kit guidance prefers kit components over native HTML (e.g. `Anchor` over `<a href>`), mirrored in AGENTS.md §3
 
 ### `repository-architecture`
 

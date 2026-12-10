@@ -20,7 +20,7 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "0.7.5"
+  version: "0.7.6"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
@@ -92,7 +92,7 @@ The system prompt for this shell must say these rules. The view tool enforces th
 
 The declared UI kit chooses how a tool result becomes a declarative A2UI view. Read the kit from **`reference-tech-stack`**. Ask once when a new app has no kit, then wait. Strategy is deployment configuration. The model returns data. It does not emit markup, JSON blueprints, or renderer instructions.
 
-**Components first.** Before adding a custom composite to the catalog, use a component the chosen UI kit already provides. A varied catalog is the visual range of every generated view: the kit's layout, typography, inputs, feedback, overlays, navigation, data display, and disclosure, plus chart widgets when the kit can draw numbers, host-built Mermaid diagrams when a flowchart or gantt explains the answer better than those widgets, and a custom composite only for a visual no kit widget covers — a metric with a delta, or a share of a total. A narrow catalog forces every answer into the same cards. When the user asks what the numbers mean, draw the split. Prefer `flowchart` for process and status workflow, `gantt` for a multi-task schedule, and keep counts on chart widgets. Keep the catalog allowlisted. Unknown component types still render nothing.
+**Components first.** Before adding a custom composite to the catalog — and instead of raw HTML the kit already wraps — use a component the chosen UI kit already provides (kit link/button/text nodes, not bare `<a>` / `<button>` / `<p>`). A varied catalog is the visual range of every generated view: the kit's layout, typography, inputs, feedback, overlays, navigation, data display, and disclosure, plus chart widgets when the kit can draw numbers, host-built Mermaid diagrams when a flowchart or gantt explains the answer better than those widgets, and a custom composite only for a visual no kit widget covers — a metric with a delta, or a share of a total. A narrow catalog forces every answer into the same cards. When the user asks what the numbers mean, draw the split. Prefer `flowchart` for process and status workflow, `gantt` for a multi-task schedule, and keep counts on chart widgets. Keep the catalog allowlisted. Unknown component types still render nothing. Concrete kit for *this* app: **`reference-tech-stack`** / AGENTS.md §3.
 
 ### View composition
 

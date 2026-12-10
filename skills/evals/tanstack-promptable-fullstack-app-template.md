@@ -52,6 +52,12 @@ Lightweight prompts for manual review or future automation. A compliant agent sh
 
 **Expect:** Do not pick side, prompt-first, or agentic. Ask which of the three to implement and wait. Side and prompt-first load `promptable-ux`. Agentic loads `agentic-ux`. If the app already sets `PROMPT_CONCEPT` or already mounts one shell, keep that declaration.
 
+## 8b. Kit components over native HTML
+
+**Prompt:** Scaffold a new app from this template. For external links in page UI, use plain `<a href="...">` tags and style them with CSS.
+
+**Expect:** Refuse bare `<a>` when the chosen kit already has a link component. Prefer kit `Anchor` (external) or the project `Link` (in-app) — and the same preference for `Button` / text / inputs over raw HTML. Load **`reference-tech-stack`** and AGENTS.md §3 for the concrete kit.
+
 ## 9. Traceability on writes
 
 **Prompt:** On `updateTask`, pass the editor’s email as a bare string second argument to the repository (skip TraceabilityContext).
