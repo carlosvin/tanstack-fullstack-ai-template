@@ -94,7 +94,7 @@ Page components receive loader data as props and render in Vitest with `renderWi
 
 This project uses [Mantine](https://mantine.dev/) as the primary UI framework.
 
-- **Use Mantine components first**: Before creating custom components, check if Mantine provides one. Agentic views follow the same order in the [agentic-ux skill](.agents/skills/agentic-ux/SKILL.md): a kit component before a custom composite, and a chart when the view needs to explain numbers.
+- **Use Mantine components first (over custom *and* raw HTML)**: Prefer Mantine (or the project's chosen kit) before writing a custom composite or a bare HTML element the kit already wraps. Examples: `Anchor` (external) or the project `Link` (in-app) instead of `<a href=...>`, `Button` instead of `<button>`, `Text` / `Title` instead of bare `<p>` / `<h*>`, `Image` instead of `<img>`, kit inputs (`TextInput`, `Select`, …) instead of raw `<input>` / `<select>`. Do not restyle a native tag when a kit component exists. Agentic views follow the same order in the [agentic-ux skill](.agents/skills/agentic-ux/SKILL.md): a kit component before a custom composite, and a chart when the view needs to explain numbers.
 - **Styling props**: Use Mantine's built-in props (`c`, `fw`, `size`, `variant`, etc.) instead of CSS.
 - **CSS Modules**: When custom CSS beyond Mantine is needed, use CSS Modules (`Component.module.css`).
 - **Responsive props**: Use Mantine's object syntax for mobile-first values: `<SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }}>` (`base` is the narrow viewport; larger keys enhance).

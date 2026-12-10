@@ -1184,6 +1184,46 @@ export function createSkillEvals(rootDir = defaultRootDir): SkillEval[] {
 						'reference-tech-stack AI adapter row must label the listed order as this repository/repo/template default',
 					)
 				}
+				const uiKitRow =
+					stackMap
+						.split('\n')
+						.find((line) => /^\|\s*UI kit\s*\|/i.test(line))
+						?.trim() ?? ''
+				if (!uiKitRow) {
+					return fail('reference-tech-stack Stack map must include a UI kit row')
+				}
+				if (!/Kit over native HTML|native HTML/i.test(skillMd)) {
+					return fail(
+						'reference-tech-stack must mark a clear preference for kit components over native HTML',
+					)
+				}
+				if (!/Anchor|<a href/i.test(skillMd)) {
+					return fail(
+						'reference-tech-stack must exemplify kit Anchor (or equivalent) over bare <a href>',
+					)
+				}
+				return pass()
+			},
+		},
+		{
+			id: 'handbook-kit-over-native-html',
+			skill: 'reference-tech-stack',
+			description: 'AGENTS.md §3 prefers kit components over bare HTML elements',
+			async run() {
+				const agentsMd = await readText(path.join(rootDir, 'AGENTS.md'))
+				const stylingSection =
+					agentsMd.split(/## 3\. Styling and UI Components/)[1]?.split(/^## /m)[0] ?? ''
+				if (!stylingSection) {
+					return fail('AGENTS.md missing §3 Styling and UI Components')
+				}
+				if (!/raw HTML|native HTML|bare HTML|<a href/i.test(stylingSection)) {
+					return fail(
+						'AGENTS.md §3 must prefer kit components over raw/native HTML (e.g. Anchor vs <a href>)',
+					)
+				}
+				if (!/Anchor/i.test(stylingSection)) {
+					return fail('AGENTS.md §3 must name Anchor (or equivalent kit link) as the preferred link component')
+				}
 				return pass()
 			},
 		},

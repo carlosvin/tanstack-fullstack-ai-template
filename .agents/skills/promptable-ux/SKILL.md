@@ -19,7 +19,7 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "1.6.0"
+  version: "1.6.1"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
@@ -109,7 +109,7 @@ Side and prompt-first render an internal path such as `[Tasks](/tasks)` with the
 
 Map elements through the renderer's component map onto the chosen UI kit: table, quote, inline code, separator, and the fenced dispatcher. Color, type, and radius come from the theme. Custom CSS covers heading rhythm, lists, and disclosure. Both color schemes use theme tokens.
 
-Prefer a component the chosen library already ships when it does the job better than a restyled native element. Syntax highlighting is the example: use the kit's code-highlight component — highlighting, a copy control, light and dark from the theme, grammars loaded when a block needs them — instead of a bare `pre`/`code` and a hand-written highlight palette. This template's component is Mantine `CodeHighlight` (**`reference-tech-stack`**). Another kit uses its own.
+**Kit over native HTML.** Prefer a component the chosen library already ships over a bare HTML element or a restyled native tag — in route UI and in this renderer. Examples: kit `Anchor` (or the project `Link` for in-app paths) instead of `<a href=...>`, kit `Button` instead of `<button>`, kit text/title instead of bare headings. Syntax highlighting follows the same rule: use the kit's code-highlight component — highlighting, a copy control, light and dark from the theme, grammars loaded when a block needs them — instead of a bare `pre`/`code` and a hand-written highlight palette. This template's component is Mantine `CodeHighlight` (**`reference-tech-stack`**). Another kit uses its own. Concrete kit for *this* app: **`reference-tech-stack`** / AGENTS.md §3.
 
 The fenced dispatcher is a registry keyed by language and owned by this renderer:
 
@@ -159,6 +159,7 @@ The template bounds the serialized prompt query value produced by `URLSearchPara
 - **Dashboard stacked under prompt.** Dumping the entire traditional dashboard/table directly below a mid-page prompt input instead of giving the agentic conversation the main surface with bottom-pinned composer.
 - **Plain-text replies.** Stripping tables, code, diagrams, and internal links from assistant messages.
 - **Two markdown stylesheets.** Document CSS and chat CSS both styling `pre`, `code`, and tables.
+- **Bare HTML when the kit has a component.** Using `<a href=...>`, `<button>`, or restyled `<pre>`/`<code>` when the library already ships `Anchor` / project `Link`, `Button`, or a code-highlight component.
 - **Hand-written highlight theme.** A copied syntax palette when the kit already ships a code-highlight component.
 - **Mermaid on one surface.** A `mermaid` fence drawn in chat and left as a code block in a document, or the reverse.
 - **Open-fence diagram.** Rendering mermaid, or any other registered fence, before the fence has closed.

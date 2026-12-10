@@ -19,7 +19,7 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "1.8.3"
+  version: "1.8.4"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
@@ -64,7 +64,7 @@ coupling into the architecture skill.
 | Concern | Choice | Primary packages / notes | Handbook |
 |---------|--------|--------------------------|----------|
 | Runtime validation | **Zod** | `zod` — tools, repo, router search, env | Architecture skill samples; `src/services/schemas/`, `src/env/` |
-| UI kit | **Mantine** | `@mantine/core`, `@mantine/hooks`, `@mantine/notifications`, `@mantine/charts`. **User Menu:** `Avatar` (image or initials) + `Menu` as the far-right account control; see **`promptable-ux`** / **`agentic-ux`**. | AGENTS.md §3 |
+| UI kit | **Mantine** | `@mantine/core`, `@mantine/hooks`, `@mantine/notifications`, `@mantine/charts`. **Kit over native HTML:** prefer kit components over bare tags the library already wraps — e.g. `Anchor` (external) or project `Link` (in-app) instead of `<a href=...>`, plus `Button`, `Text`/`Title`, `Image`, form controls. **User Menu:** `Avatar` (image or initials) + `Menu` as the far-right account control; see **`promptable-ux`** / **`agentic-ux`**. | AGENTS.md §3 |
 | Icons | **lucide-react** | One icon library; do not mix Tabler | AGENTS.md §3 |
 | Database | **MongoDB + seed** | `mongodb`; in-memory seed when unset | AGENTS.md §6; `src/services/repository/` |
 | Auth | **JWT header** | `jose` verifies HS256 (`AUTH_JWT_SECRET`, min 32) or JWKS (`AUTH_JWKS_URL` + required `AUTH_JWT_ISSUER`); require `exp`; unsigned `alg:none` only when `AUTH_ALLOW_UNSIGNED_TOKENS=true` outside production | AGENTS.md §5 |
@@ -88,7 +88,8 @@ coupling into the architecture skill.
 2. Do not add a second library for the same concern unless you are intentionally migrating.
 3. Keep interfaces when swapping (repository, `AIAdapterService`, `ObservabilityService`); update this stack map and AGENTS.md; leave the architecture skill vendor-agnostic. Swapping the LLM means a new `AIAdapterService` implementation that wraps a TanStack AI `@tanstack/ai-*` adapter package — never call vendor LLM SDKs from app/chat code, and never widen the architecture skill with that vendor.
 4. UI and schema *how-to* live in AGENTS.md §3 / the architecture skill — this skill only names packages. Prompt concepts live in **`promptable-ux`**.
-5. **TanStack packages stay current:** before dependency work, check `@tanstack/*` for newer releases and upgrade toward latest when migration cost is acceptable (architecture skill **Fixed vs swappable stack**). Do not treat this map as a pin to old minors.
+5. **Kit components over native HTML (clear preference when scaffolding or extending UI):** use the chosen library's components instead of basic HTML elements the kit already provides. For this stack that means Mantine `Anchor` (external links) or the project `Link` (in-app routes) instead of `<a href=...>`, `Button` instead of `<button>`, `Text` / `Title` instead of bare `<p>` / `<h*>`, `Image` instead of `<img>`, and kit form controls instead of raw `<input>` / `<select>`. Do not restyle a native tag when a kit component exists. Handbook: AGENTS.md §3.
+6. **TanStack packages stay current:** before dependency work, check `@tanstack/*` for newer releases and upgrade toward latest when migration cost is acceptable (architecture skill **Fixed vs swappable stack**). Do not treat this map as a pin to old minors.
 
 ## Expressing the UX concepts in this stack
 

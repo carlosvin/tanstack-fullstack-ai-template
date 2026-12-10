@@ -21,7 +21,7 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "1.39.2"
+  version: "1.39.3"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
@@ -420,7 +420,7 @@ interface Repository {
 3. **Server functions:** `serverFns.ts` — GET queries, POST mutations with shared validators.
 4. **AI tools:** each server function → `toolDefinition` + `createSafeServerTool`; wire client tools in the prompt shell (AGENTS.md §8). Prompt placement: **Choose a UX**, then **`promptable-ux`** or **`agentic-ux`**. When it is not clear which user experience to implement, ask which of the three and wait.
 5. **Middleware:** `start.ts` — auth, invalidation, optional pre-auth `308` redirects for legacy paths.
-6. **Routes:** `validateSearch`, `loaderDeps`, loaders; parent layouts for shared `beforeLoad`/data.
+6. **Routes:** `validateSearch`, `loaderDeps`, loaders; parent layouts for shared `beforeLoad`/data. When scaffolding or extending UI, prefer the **chosen UI kit's components over native HTML** the kit already wraps (e.g. kit `Anchor` / project `Link` instead of `<a href=...>`, and the same for buttons, text, images, and form controls). Concrete kit: **`reference-tech-stack`** / AGENTS.md §3 — do not invent a second preference in this skill.
 7. **Chat:** adapter boundary under **Fixed vs swappable stack**; `chat()`, `buildSystemPrompt`, tools — AGENTS.md §8. **Choose a UX** before chrome; **side** / **prompt-first** → **`promptable-ux`**; **agentic** → **`agentic-ux`** (no domain screens).
 
 ### Per-entity 3-UX checklist
