@@ -1077,6 +1077,15 @@ export function createSkillEvals(rootDir = defaultRootDir): SkillEval[] {
 				if (!/@tanstack\/ai-\*/.test(fixed)) {
 					violations.push('Fixed vs swappable stack must mention @tanstack/ai-* adapter packages')
 				}
+				if (
+					!/\*\*Local sources only:\*\*/.test(templateSkill) ||
+					!/mutable remote raw source URLs/.test(templateSkill)
+				) {
+					violations.push('SKILL.md missing Local sources only guard (W012)')
+				}
+				if (/raw\.githubusercontent\.com/.test(templateSkill)) {
+					violations.push('SKILL.md must not contain raw.githubusercontent.com links (W012)')
+				}
 				return violations.length === 0
 					? pass()
 					: fail('Architecture skill must stay vendor-agnostic and document swappable stack', violations)
@@ -1404,6 +1413,13 @@ export function createSkillEvals(rootDir = defaultRootDir): SkillEval[] {
 					missing.push('chart presentation rule')
 				}
 				if (!/## Security/.test(skillMd)) missing.push('Security section')
+				if (
+					!/## Untrusted content/.test(skillMd) ||
+					!/data to display or summarize/.test(skillMd) ||
+					!/indirect prompt injection/.test(skillMd)
+				) {
+					missing.push('Untrusted content guard (W011)')
+				}
 				if (!/No `ChatDrawer`, `PromptBar`, `AppNavbar`/.test(skillMd)) missing.push('no route-component reuse rule')
 				if (!/docs\/help\.md/.test(skillMd) || !/sentence case/.test(skillMd)) {
 					missing.push('hero and tool-status rules')

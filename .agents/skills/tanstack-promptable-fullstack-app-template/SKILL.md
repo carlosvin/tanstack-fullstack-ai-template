@@ -21,7 +21,7 @@ description: >-
 license: MIT
 metadata:
   author: Carlos Martin-Sanchez
-  version: "1.39.3"
+  version: "1.39.4"
   repository: https://github.com/carlosvin/tanstack-fullstack-ai-template
 ---
 
@@ -392,6 +392,7 @@ Stock template equivalent — same rules; `requireAuthMiddleware` chains auth so
 
 - **Never leak `serverEnv` to the browser** — secrets and server-only config stay on the server; handlers must not return them from server functions or route loaders consumed by client bundles.
 - **Browser-safe projections only** — client code receives **`shellSession`** via `getBrowserShellSession` + root loader (public env fields + `app`). Do not hand-pick fields from `serverEnv`.
+- **No mutable remote skill control** — skill bodies reference local repo paths and published docs only; never mutable remote raw source URLs as an inbound code dependency for agents.
 
 ## Interface Contracts
 
@@ -457,6 +458,7 @@ const debouncedSearch = debounce((value: string) => {
 ## Agent Skills, TanStack CLI, and AI
 
 - **Agent Skills only:** `.agents/skills/<name>/SKILL.md` ([agentskills.io](https://agentskills.io)). Human install steps live in `plugin/README.md` and `skills/README.md` — do not run installers from this skill. No second skill format. Packaged as Agent Plugin `tanstack-promptable-fullstack` under `plugin/`.
+- **Local sources only:** Point agents at in-repo paths such as `src/services/api/serverFns.ts` and `vite.config.ts`, plus published TanStack docs. Do not link mutable remote raw source URLs as runtime code the agent should fetch or adopt.
 - **Docs:** Prefer the published TanStack docs over memory: [TanStack Start](https://tanstack.com/start/latest).
 - **Versions / AI:** latest `@tanstack/*` (**Fixed vs swappable stack**); AI packages + AGENTS.md §8; concrete pins in **`reference-tech-stack`**.
 

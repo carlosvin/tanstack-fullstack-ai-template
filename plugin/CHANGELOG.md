@@ -2,6 +2,13 @@
 
 All notable changes to the Agent Plugin package under `plugin/`.
 
+## 0.3.4
+
+### Security
+
+- `agentic-ux` adds an early **Untrusted content** section for repository fields returned by view tools (skills.sh Snyk **W011**). Skill `metadata.version` 0.7.7.
+- Architecture skill restates **Local sources only** (no mutable remote raw source URLs) so a skills.sh rescan stays clear of **W012**. Skill `metadata.version` 1.39.4.
+
 ## 0.3.3
 
 ### Security
