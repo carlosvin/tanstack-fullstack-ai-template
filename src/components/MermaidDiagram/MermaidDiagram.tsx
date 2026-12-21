@@ -35,11 +35,13 @@ export function MermaidDiagram({ source, title }: MermaidDiagramProps) {
 		void (async () => {
 			try {
 				const mermaid = (await import('mermaid')).default
+				// Mermaid 13 core draws SVG text labels. HTML labels need a separate plugin,
+				// which stays unregistered so model-authored diagrams cannot inject HTML.
 				mermaid.initialize({
 					startOnLoad: false,
 					securityLevel: 'strict',
+					imageLabels: false,
 					theme: colorScheme === 'dark' ? 'dark' : 'default',
-					flowchart: { htmlLabels: false },
 				})
 				const { svg } = await mermaid.render(`mmd-${renderId}`, cleaned)
 				if (cancelled || !hostRef.current) return
