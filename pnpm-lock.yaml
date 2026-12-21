@@ -25,6 +25,10 @@ overrides:
   baseline-browser-mapping@>=2.0.0 <2.11.0: 2.11.42
   '@fastify/busboy@>=3.0.0 <3.2.7': 3.2.7
   '@netlify/otel@<7.0.9': 7.0.9
+  nf3@<0.4.5: 0.4.5
+  semver@>=5.0.0 <5.7.3: 5.7.3
+  semver@>=6.0.0 <6.3.2: 6.3.2
+  semver@>=7.0.0 <7.8.6: 7.8.6
   zod@<4.6.6: 4.6.7
 
 importers:
@@ -4793,8 +4797,8 @@ packages:
     resolution: {integrity: sha512-NMPBRMJgiQHjbd8phG3Vebdx4kZ1H121rbl5IkMqeOsahptB9BKo/d7oJ3zTXqTgagn2bWlNSXkh0QUGM31RYg==}
     engines: {node: '>=18'}
 
-  nf3@0.3.16:
-    resolution: {integrity: sha512-Gs0xRPpUm2nDkqbi40NJ9g7qDIcjcJzgExiydnq6LAyqhI2jfno8wG3NKTL+IiJsx799UHOb1CnSd4Wg4SG4Pw==}
+  nf3@0.4.5:
+    resolution: {integrity: sha512-qgylQuyjgXFCIjJshYVj22xhvoXMz1dGsIGuwKd4eyz9iBF4olfUPTJM6tPcYwqWoFa+w2orptQ7lmDnVuDGjg==}
 
   nitro-nightly@3.0.1-20260410-164248-8ab58a4b:
     resolution: {integrity: sha512-daEsMDKukI/kYgnzDo8xX5aAt0QXjfgJmjEgjRz7mU2ggHQxPFTI5uayacX0bMWOi+ni+6JkdKbYgH3vAsGPOA==}
@@ -5469,13 +5473,8 @@ packages:
   secure-json-parse@4.1.0:
     resolution: {integrity: sha512-l4KnYfEyqYJxDwlNVyRfO2E4NTHfMKAWdUuA8J0yve2Dz/E/PdBepY03RvyJpssIpRFwJoCD55wA+mEDs6ByWA==}
 
-  semver@6.3.1:
-    resolution: {integrity: sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA==}
-    hasBin: true
-
-  semver@7.7.4:
-    resolution: {integrity: sha512-vFKC2IEtQnVhpT78h1Yp8wzwrf8CM+MzKMHGJZfBtzhZNycRFnXsHk6E5TxIkkMsgNS7mdX3AGB7x2QM2di4lA==}
-    engines: {node: '>=10'}
+  semver@6.3.2:
+    resolution: {integrity: sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ==}
     hasBin: true
 
   semver@7.8.6:
@@ -6433,7 +6432,7 @@ snapshots:
       debug: 4.4.3
       gensync: 1.0.0-beta.2
       json5: 2.2.3
-      semver: 6.3.1
+      semver: 6.3.2
     transitivePeerDependencies:
       - supports-color
 
@@ -6451,7 +6450,7 @@ snapshots:
       '@babel/helper-validator-option': 7.29.7
       browserslist: 4.28.7
       lru-cache: 5.1.1
-      semver: 6.3.1
+      semver: 6.3.2
 
   '@babel/helper-globals@7.29.7': {}
 
@@ -7018,7 +7017,7 @@ snapshots:
       https-proxy-agent: 7.0.6
       node-fetch: 2.7.0
       nopt: 8.1.0
-      semver: 7.7.4
+      semver: 7.8.6
       tar: 8.1.4
     transitivePeerDependencies:
       - encoding
@@ -7261,7 +7260,7 @@ snapshots:
       empathic: 2.0.0
       env-paths: 3.0.0
       parse-gitignore: 2.0.0
-      semver: 7.7.4
+      semver: 7.8.6
 
   '@netlify/dev@5.2.6(@types/node@25.9.12)(unstorage@1.17.5(@netlify/blobs@10.7.4)(db0@0.3.4(@electric-sql/pglite@0.3.16)))':
     dependencies:
@@ -7303,7 +7302,7 @@ snapshots:
       node-stream-zip: 1.15.0
       p-retry: 6.2.1
       parse-imports: 2.2.1
-      semver: 7.7.4
+      semver: 7.8.6
       tar: 8.1.4
       urlpattern-polyfill: 8.0.2
 
@@ -7334,7 +7333,7 @@ snapshots:
       jwt-decode: 4.0.0
       lambda-local: 2.2.0
       read-package-up: 12.0.0
-      semver: 7.7.4
+      semver: 7.8.6
       source-map-support: 0.5.21
       yauzl: 3.4.0
     transitivePeerDependencies:
@@ -7504,7 +7503,7 @@ snapshots:
       precinct: 12.2.0
       require-package-name: 2.0.1
       resolve: 2.0.0-next.6
-      semver: 7.7.4
+      semver: 7.8.6
       tmp-promise: 3.0.3
       toml: 5.0.1
       unixify: 1.0.0
@@ -8672,7 +8671,7 @@ snapshots:
       '@typescript-eslint/visitor-keys': 8.58.1
       debug: 4.4.3
       minimatch: 11.0.10
-      semver: 7.7.4
+      semver: 7.8.6
       tinyglobby: 0.2.17
       ts-api-utils: 2.5.0(typescript@5.9.3)
       typescript: 5.9.3
@@ -10546,7 +10545,7 @@ snapshots:
       lodash.isstring: 4.0.1
       lodash.once: 4.1.1
       ms: 2.1.3
-      semver: 7.7.4
+      semver: 7.8.6
 
   junk@4.0.1: {}
 
@@ -11151,7 +11150,7 @@ snapshots:
       content-type: 2.1.0
     optional: true
 
-  nf3@0.3.16: {}
+  nf3@0.4.5: {}
 
   nitro-nightly@3.0.1-20260410-164248-8ab58a4b(@electric-sql/pglite@0.3.16)(@netlify/blobs@10.7.4)(@netlify/runtime@4.1.20)(chokidar@5.0.0)(dotenv@18.0.10)(jiti@2.7.0)(lru-cache@11.5.4)(mongodb@7.10.0)(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)):
     dependencies:
@@ -11161,7 +11160,7 @@ snapshots:
       env-runner: 0.1.7(@netlify/runtime@4.1.20)
       h3: 2.0.1-rc.20(crossws@0.4.5(srvx@0.11.15))
       hookable: 6.1.0
-      nf3: 0.3.16
+      nf3: 0.4.5
       ocache: 0.1.4
       ofetch: 2.0.0-alpha.3
       ohash: 2.0.11
@@ -11211,7 +11210,7 @@ snapshots:
       array.prototype.flatmap: 1.3.3
       es-errors: 1.3.0
       object.entries: 1.1.9
-      semver: 6.3.1
+      semver: 6.3.2
 
   node-fetch-native@1.6.7:
     optional: true
@@ -11246,13 +11245,13 @@ snapshots:
   normalize-package-data@6.0.2:
     dependencies:
       hosted-git-info: 7.0.2
-      semver: 7.7.4
+      semver: 7.8.6
       validate-npm-package-license: 3.0.4
 
   normalize-package-data@8.0.0:
     dependencies:
       hosted-git-info: 9.0.3
-      semver: 7.7.4
+      semver: 7.8.6
       validate-npm-package-license: 3.0.4
 
   normalize-path@2.1.1:
@@ -12006,9 +12005,7 @@ snapshots:
 
   secure-json-parse@4.1.0: {}
 
-  semver@6.3.1: {}
-
-  semver@7.7.4: {}
+  semver@6.3.2: {}
 
   semver@7.8.6: {}
 
