@@ -2,7 +2,7 @@
 
 This repo ships **[Agent Skills](https://agentskills.io)** — one `SKILL.md` per skill directory, nothing else.
 
-**Distribution (plugin-first):** install the [Agent Plugins](https://agent-plugins.org/) package under [`plugin/`](../plugin/) (`tanstack-promptable-fullstack`) so the full companion set lands in one step — **[plugin/README.md](../plugin/README.md)**. **`.agents/skills/` remains the source of truth** so `npx skills` / existing installs keep working; `plugin/skills/` is a synced mirror (`pnpm skills:sync-plugin`). Plan: **[docs/agent-plugins-distribution-plan.md](../docs/agent-plugins-distribution-plan.md)**.
+**Distribution (whole plugin, no clone):** install Agent Plugin `tanstack-promptable-fullstack` via Claude / Codex / Copilot / VS Code / Cursor (OpenCode: stage + community client or skills-only) — **[plugin/README.md](../plugin/README.md)**. **`.agents/skills/` remains the source of truth**; `plugin/skills/` is a synced mirror (`pnpm skills:sync-plugin`). Skills-only fallback: `npx skills` below. Plan: **[docs/agent-plugins-distribution-plan.md](../docs/agent-plugins-distribution-plan.md)**.
 
 - **`tanstack-promptable-fullstack-app-template`** — **architecture contract**: interface-first services, three schema layers, loader-first routes, URL-as-state, AI tool coverage, server/client boundaries, middleware-inferred request context. **Vendor-agnostic** for UI kits and observability SDKs. Prompt chrome lives in `promptable-ux`.
 - **`observability-and-env`** — **companion recipe**: centralized env parsing, structured logging + error-tracking bootstrap behind `ObservabilityService`, `webEnvMiddleware`, and `getBrowserShellSession` (no `window.__ENV__`).
@@ -29,24 +29,26 @@ Keep them **separate**. The parent skill states architecture **invariants** and 
 
 **Use them when** you scaffold or extend a TanStack Start app from this pattern, migrate an existing app, or need agents to follow current TanStack docs instead of guessing.
 
-## Install (preferred): Agent Plugin
+## Prefer the whole plugin
 
-Install **`tanstack-promptable-fullstack`** once (all six skills + optional architecture MCP). Steps: **[plugin/README.md](../plugin/README.md)**.
+For skills **and** the architecture MCP package, use the harness plugin commands in **[plugin/README.md](../plugin/README.md)** (Claude / Codex / Copilot / VS Code / Cursor; OpenCode via staging). No clone required.
 
-Verify packaging locally without a Cursor UI:
+## Skills-only fallback: `npx skills`
 
-```bash
-pnpm skills:plugin-smoke
-```
-
-## Install (fallback): `npx skills`
-
-[skills](https://github.com/vercel-labs/skills) copies Agent Skills from this GitHub repo into your agent’s skills directory (Cursor, Claude Code, Codex, Windsurf, and others). Prefer the plugin when your client supports Agent Plugins; use this CLI for selective installs or non-plugin clients.
+[skills](https://github.com/vercel-labs/skills) copies skill folders only (no MCP plugin package) into an agent’s skills directory.
 
 Install **all** skills from this repo:
 
 ```bash
 npx skills add carlosvin/tanstack-fullstack-ai-template
+```
+
+Target specific harnesses with `-a`. Use `-g` for user-global. `--all` installs every skill to every supported agent without confirmation (and may create dirs for unused harnesses):
+
+```bash
+npx skills add carlosvin/tanstack-fullstack-ai-template -a cursor -a claude-code
+npx skills add carlosvin/tanstack-fullstack-ai-template -g
+npx skills add carlosvin/tanstack-fullstack-ai-template --all
 ```
 
 Or install one skill:
@@ -67,13 +69,7 @@ npx skills add carlosvin/tanstack-fullstack-ai-template --list
 npx skills list
 ```
 
-Optional: install **globally** (`-g`) so the skills are available in every project:
-
-```bash
-npx skills add carlosvin/tanstack-fullstack-ai-template -g
-```
-
-Target a specific agent with `-a` / `--agent` (for example `cursor`, `claude-code`, `codex`). See `npx skills add --help`.
+See `npx skills add --help` for more agent names and scope flags.
 
 Each `SKILL.md` lists **Companion skills** to load locally. If companions are missing, install the plugin or this package yourself — skill bodies do **not** tell agents to run `npx skills` (avoids skills.sh Snyk W012/W013).
 
@@ -83,7 +79,7 @@ Each `SKILL.md` lists **Companion skills** to load locally. If companions are mi
 gh skill install carlosvin/tanstack-fullstack-ai-template
 ```
 
-Using **this repo as-is:** agents that read `.agents/skills/` (Cursor, Codex, Windsurf, and other agentskills.io clients) already see the skills — no extra step.
+Using **this repo as-is:** agents that read `.agents/skills/` already see the skills — no extra step. Packaging smoke for the plugin mirror: `pnpm skills:plugin-smoke`.
 
 Manual copy: copy `.agents/skills/<id>/` into your tool’s skills directory (for example `~/.cursor/skills/`).
 
