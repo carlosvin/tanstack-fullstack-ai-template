@@ -26,24 +26,39 @@ export async function tapOrClick(locator: Locator) {
 	}
 }
 
+/**
+ * Read the color scheme only after the `<html>` attribute and the toggle label agree.
+ * Signed-in preferences can update React state before Mantine writes the attribute.
+ */
+async function readSyncedColorScheme(page: Page) {
+	const html = page.locator('html')
+	const toggle = page.getByRole('button', { name: /switch to (dark|light) mode/i })
+	const scheme = await html.getAttribute('data-mantine-color-scheme')
+	const label = await toggle.getAttribute('aria-label')
+	if (scheme === 'dark' && label === 'Switch to light mode') return 'dark'
+	if (scheme === 'light' && label === 'Switch to dark mode') return 'light'
+	return null
+}
+
 /** Assert the header theme toggle flips the scheme and that it stays flipped. */
 export async function expectThemeToggleSticks(page: Page, options?: { toggleBack?: boolean }) {
 	const html = page.locator('html')
 	const toggle = page.getByRole('button', { name: /switch to (dark|light) mode/i })
 	await expect(toggle).toBeVisible()
-	await expect.poll(async () => html.getAttribute('data-mantine-color-scheme')).toMatch(/light|dark/)
+	await expect.poll(async () => readSyncedColorScheme(page)).toMatch(/light|dark/)
 
-	const before = await html.getAttribute('data-mantine-color-scheme')
+	const before = await readSyncedColorScheme(page)
 	await tapOrClick(toggle)
-	await expect.poll(async () => html.getAttribute('data-mantine-color-scheme')).not.toBe(before)
+	await expect.poll(async () => readSyncedColorScheme(page)).not.toBe(before)
 
-	const afterToggle = await html.getAttribute('data-mantine-color-scheme')
+	const afterToggle = await readSyncedColorScheme(page)
 	expect(afterToggle).toBeTruthy()
 	await page.waitForTimeout(400)
 	await expect(html).toHaveAttribute('data-mantine-color-scheme', afterToggle as string)
+	await expect.poll(async () => readSyncedColorScheme(page)).toBe(afterToggle)
 
 	if (options?.toggleBack) {
 		await tapOrClick(toggle)
-		await expect.poll(async () => html.getAttribute('data-mantine-color-scheme')).toBe(before)
+		await expect.poll(async () => readSyncedColorScheme(page)).toBe(before)
 	}
 }

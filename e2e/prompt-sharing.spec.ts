@@ -111,7 +111,9 @@ for (const { name, baseURL, path } of modes) {
 				await expect(page.getByText('Mobile prompt received', { exact: true })).toBeVisible()
 				const share = page.getByRole('button', { name: 'Share prompt' })
 				await expect(share).toBeVisible()
-				expect(await share.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThanOrEqual(44)
+				await expect
+					.poll(async () => share.evaluate((el) => el.getBoundingClientRect().width))
+					.toBeGreaterThanOrEqual(44)
 				await expect(page.getByRole('button', { name: 'Send', exact: true })).toBeVisible()
 				expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 				expect(requestBody).toMatchObject({
