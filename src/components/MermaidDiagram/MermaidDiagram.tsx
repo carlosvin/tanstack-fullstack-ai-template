@@ -35,13 +35,14 @@ export function MermaidDiagram({ source, title }: MermaidDiagramProps) {
 		void (async () => {
 			try {
 				const mermaid = (await import('mermaid')).default
-				mermaid.initialize({
+				const diagramConfig = {
 					startOnLoad: false,
-					securityLevel: 'strict',
-					theme: colorScheme === 'dark' ? 'dark' : 'default',
-					flowchart: { htmlLabels: false },
-				})
-				const { svg } = await mermaid.render(`mmd-${renderId}`, cleaned)
+					securityLevel: 'strict' as const,
+					imageLabels: false,
+					theme: colorScheme === 'dark' ? ('dark' as const) : ('default' as const),
+				}
+				mermaid.initialize(diagramConfig)
+				const { svg } = await mermaid.render(`mmd-${renderId}`, cleaned, { config: diagramConfig })
 				if (cancelled || !hostRef.current) return
 				const parsed = new DOMParser().parseFromString(svg, 'image/svg+xml')
 				const svgNode = parsed.documentElement
