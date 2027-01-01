@@ -370,7 +370,7 @@ When modifying: add server tools to the `tools` array; add client tool defs and 
 ### Unit Tests (Vitest)
 
 - **Framework**: Vitest with jsdom environment.
-- **Libraries**: `@testing-library/react`, `@testing-library/dom`.
+- **Libraries**: `@testing-library/react`.
 - **Setup**: Global setup in `src/test-utils/setupTests.ts` (includes `matchMedia`, `ResizeObserver`, `MutationObserver` mocks).
 - **Rendering**: `renderWithProviders()` in `src/test-utils/renderWithRouter.tsx` wraps with MantineProvider.
 - **Convention**: Test files co-located as `*.test.ts` or `*.test.tsx`.
