@@ -370,7 +370,7 @@ When modifying: add server tools to the `tools` array; add client tool defs and 
 ### Unit Tests (Vitest)
 
 - **Framework**: Vitest with jsdom environment.
-- **Libraries**: `@testing-library/react`, `@testing-library/dom`.
+- **Libraries**: `@testing-library/react`.
 - **Setup**: Global setup in `src/test-utils/setupTests.ts` (includes `matchMedia`, `ResizeObserver`, `MutationObserver` mocks).
 - **Rendering**: `renderWithProviders()` in `src/test-utils/renderWithRouter.tsx` wraps with MantineProvider.
 - **Convention**: Test files co-located as `*.test.ts` or `*.test.tsx`.
@@ -440,7 +440,7 @@ When creating a new project from this template or migrating an existing one, con
 
 ## Cursor Cloud specific instructions
 
-Package manager is **pnpm**; the standard commands live in `package.json` and section 15 above (`pnpm dev`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:e2e`). Node 22 works fine even though the `Dockerfile` pins Node 24 (there is no `engines` field). The app runs on **port 3000**.
+Package manager is **pnpm**; the standard commands live in `package.json` and section 15 above (`pnpm dev`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:e2e`). Node `>=22.24.0` is required (`package.json` `engines`, matching the MongoDB 8 driver). CI and Netlify use Node 22; the `Dockerfile` pins Node 24. The app runs on **port 3000**.
 
 - **No external services required.** With no `MONGODB_URI`, the app uses the in-memory **seed** repository, so `pnpm dev` is fully functional on its own. MongoDB, an AI provider (any `@tanstack/ai-*` adapter this app’s `adapter.ts` recognizes), and Sentry are all optional — the app degrades gracefully when their env vars are unset.
 - **Auth is header-only.** The auth middleware reads a JWT from the `Authorization` header (`src/middleware/auth.ts`); there is no cookie/session login. With no `AUTH_JWT_SECRET` or `AUTH_JWKS_URL`, that header is ignored and a plain browser gets the demo `test-auth` cookie identity. To send a real header identity, set `AUTH_JWT_SECRET` (min 32 chars) and sign HS256 tokens, or set `AUTH_JWKS_URL` + `AUTH_JWT_ISSUER`. `AUTH_ALLOW_UNSIGNED_TOKENS=true` accepts `alg:none` header JWTs only for local demos, and only when no verifier is set; startup fails if that flag is combined with `ENV` or `NODE_ENV` production. E2E signs Alice with `AUTH_JWT_SECRET` (`e2e/auth.ts`). A reverse proxy in front of `:3000` can add the header for a manual browser session.
