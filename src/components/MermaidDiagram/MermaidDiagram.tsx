@@ -8,6 +8,23 @@ interface MermaidDiagramProps {
 	title?: string
 }
 
+/** Site-wide Mermaid snapshot. Theme follows the color scheme on each render. */
+const SITE_CONFIG = {
+	startOnLoad: false,
+	securityLevel: 'strict' as const,
+	imageLabels: false,
+}
+
+let mermaidReady: Promise<typeof import('mermaid').default> | undefined
+
+function loadMermaid() {
+	mermaidReady ??= import('mermaid').then(({ default: mermaid }) => {
+		mermaid.initialize(SITE_CONFIG)
+		return mermaid
+	})
+	return mermaidReady
+}
+
 /**
  * Strict mermaid diagram for chat fences and A2UI catalog nodes.
  * Invalid or unsafe source falls back to a plain code block.
@@ -34,15 +51,11 @@ export function MermaidDiagram({ source, title }: MermaidDiagramProps) {
 		setFailed(false)
 		void (async () => {
 			try {
-				const mermaid = (await import('mermaid')).default
-				const diagramConfig = {
-					startOnLoad: false,
-					securityLevel: 'strict' as const,
-					imageLabels: false,
-					theme: colorScheme === 'dark' ? ('dark' as const) : ('default' as const),
-				}
-				mermaid.initialize(diagramConfig)
-				const { svg } = await mermaid.render(`mmd-${renderId}`, cleaned, { config: diagramConfig })
+				const mermaid = await loadMermaid()
+				const theme = colorScheme === 'dark' ? ('dark' as const) : ('default' as const)
+				const { svg, bindFunctions } = await mermaid.render(`mmd-${renderId}`, cleaned, {
+					config: { theme },
+				})
 				if (cancelled || !hostRef.current) return
 				const parsed = new DOMParser().parseFromString(svg, 'image/svg+xml')
 				const svgNode = parsed.documentElement
@@ -50,6 +63,7 @@ export function MermaidDiagram({ source, title }: MermaidDiagramProps) {
 					throw new Error('Invalid mermaid SVG')
 				}
 				hostRef.current.replaceChildren(document.importNode(svgNode, true))
+				bindFunctions?.(hostRef.current)
 				setFailed(false)
 			} catch {
 				if (cancelled || !hostRef.current) return
