@@ -55,7 +55,7 @@ That stays supported. The plugin adds:
 2. **One plugin** — all six skills; do not merge into one mega-skill.
 3. **Portable first** — root `plugin/plugin.json` (Agent Plugins 1.0.0).
 4. **Old path stays authoritative** — `.agents/skills` remains a real directory; `plugin/skills` is a mirrored, self-contained copy.
-5. **Plugin install is preferred for new consumers**; `npx skills` remains a supported first-class fallback.
+5. **Whole-plugin install is primary** — Claude / Codex / Copilot / VS Code / Cursor marketplace (or `installPlugin.sh`); OpenCode stages `~/.agents/plugins` + community client (or skills-only); `npx skills` is skills-only fallback.
 
 ---
 
@@ -79,23 +79,28 @@ plugin/                                      # Agent Plugin root (distributable 
 ├── README.md
 ├── CHANGELOG.md
 ├── LICENSE
-├── mcp.json
+├── mcp.json                                 # Agent Plugins 1.0 MCP config
+├── .mcp.json                                # Claude Code MCP config (${CLAUDE_PLUGIN_ROOT})
 ├── bin/architecture-helper.mjs
 └── skills/                                  # Mirrored trees (no outbound symlinks)
     └── <same six skill ids>/
 
-.cursor-plugin/
-└── marketplace.json                         # source: "plugin"
+.cursor-plugin/marketplace.json              # source: "plugin"
+.claude-plugin/marketplace.json              # source: "./plugin"
+.agents/plugins/marketplace.json             # Codex: { source: "local", path: "./plugin" }
+.github/plugin/marketplace.json              # Copilot / VS Code: "./plugin"
 
 scripts/skills/
 ├── syncPluginSkills.mjs                     # .agents/skills → plugin/skills
-├── validatePlugin.mjs                       # schema + mirror + real .agents/skills dir
+├── validatePlugin.mjs                       # schema + mirror + real .agents/skills + marketplaces
+├── installPlugin.sh                         # multi-harness no-clone install/staging helper
+├── installPlugin.test.ts                    # shell installer tests
 └── smokePluginInstall.mjs                   # local install stage + MCP smoke
 ```
 
 ### Manifest
 
-See `plugin/plugin.json`. Name: `tanstack-promptable-fullstack`. Keep `plugin/plugin.json`, `plugin/.cursor-plugin/plugin.json`, and `.cursor-plugin/marketplace.json` versions aligned (`pnpm skills:plugin-check`).
+See `plugin/plugin.json`. Name: `tanstack-promptable-fullstack`. Keep `plugin/plugin.json`, `plugin/.cursor-plugin/plugin.json`, and all four `marketplace.json` files (`.cursor-plugin/`, `.claude-plugin/`, `.agents/plugins/`, `.github/plugin/`) aligned (`pnpm skills:plugin-check`).
 
 ---
 
@@ -133,7 +138,7 @@ See `plugin/plugin.json`. Name: `tanstack-promptable-fullstack`. Keep `plugin/pl
 |------|------|--------|
 | C1 | Local install smoke (`pnpm skills:plugin-smoke`) + unit test | Done |
 | C2 | Cursor dual manifest + logo + marketplace version alignment | Done |
-| C3 | Plugin-first README / AGENTS / skills docs; `npx skills` fallback | Done |
+| C3 | Consumer docs lead with whole-plugin no-clone install; `npx skills` as skills-only fallback | Done |
 | C4 | MCP omit `cwd` (plugin-root default; Cursor `${PLUGIN_ROOT}` gap) | Done |
 | C5 | Author DX `pnpm skills:prepare`; `plugin/CHANGELOG.md` | Done |
 | C6 | Public marketplace submit | Manual — [cursor.com/marketplace/publish](https://cursor.com/marketplace/publish) after merge (docs checklist in `plugin/README.md`) |
@@ -142,10 +147,11 @@ See `plugin/plugin.json`. Name: `tanstack-promptable-fullstack`. Keep `plugin/pl
 
 ## 5. How to use the plugin
 
-Consumer docs live in [`plugin/README.md`](../plugin/README.md). Summary:
+Consumer docs live in [`plugin/README.md`](../plugin/README.md) and the root README. Summary:
 
-- **Primary:** install Agent Plugin `tanstack-promptable-fullstack` (Cursor marketplace import of this repo, or `~/.cursor/plugins/local/…`).
-- **Fallback (unchanged):** `npx skills add carlosvin/tanstack-fullstack-ai-template`.
+- **No clone, whole plugin (primary):** Claude / Codex / Copilot CLI marketplace commands; VS Code Copilot Chat Customize → Plugins; Cursor marketplace or `installPlugin.sh --cursor-only`; OpenCode `installPlugin.sh --opencode-only` (+ community Agent Plugins client) or skills-only.
+- **Marketplaces in-repo:** `.cursor-plugin/marketplace.json`, `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`, `.github/plugin/marketplace.json` (versions aligned via `skills:plugin-check`).
+- **Skills-only fallback:** `npx skills add carlosvin/tanstack-fullstack-ai-template`.
 - **This repo:** no install — use `.agents/skills/` as today.
 
 ---
@@ -191,9 +197,9 @@ pnpm skills:plugin-smoke
 - [x] `.agents/skills` remains a real directory
 - [x] `pnpm skills:check` / `pnpm skills:plugin-check` / plugin unit tests pass
 - [x] `pnpm test:skill-evals` green locally; `pnpm skills:waza` when Waza CLI available / CI
-- [x] Consumer docs describe plugin + unchanged `npx skills` fallback
+- [x] Consumer docs lead with whole-plugin no-clone install; `npx skills` documented as skills-only fallback
 - [x] (Phase B) Runnable helpers + optional MCP beyond prose
-- [x] (Phase C) One verified install path (`pnpm skills:plugin-smoke` + documented Cursor local/marketplace steps)
+- [x] (Phase C) Verified plugin packaging (`pnpm skills:plugin-smoke` + documented Cursor local/marketplace steps)
 - [ ] (Optional ops) Public Cursor marketplace listing after human submit
 
 ---

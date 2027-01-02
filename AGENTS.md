@@ -2,11 +2,11 @@
 
 This repo publishes **[Agent Skills](https://agentskills.io)** as `.agents/skills/<name>/SKILL.md`. That is the **only** skill format — do not load TanStack Intent package skills or a parallel YAML skill schema for this template. `.agents/skills/` stays the **source of truth** (real directory) so existing installs, raw GitHub URLs, and in-repo agents keep working.
 
-**Preferred consumer install:** one [Agent Plugins](https://agent-plugins.org/) package under [`plugin/`](plugin/) (`tanstack-promptable-fullstack`) — all six skills together. `plugin/skills/` is a synced mirror — edit `.agents/skills/`, then `pnpm skills:prepare` (or `pnpm skills:sync-plugin`). Plan: [`docs/agent-plugins-distribution-plan.md`](docs/agent-plugins-distribution-plan.md). Consumer install: [`plugin/README.md`](plugin/README.md). Smoke: `pnpm skills:plugin-smoke`.
+**Consumer install (whole plugin, no clone):** Claude — `claude plugin install tanstack-promptable-fullstack --marketplace carlosvin/tanstack-fullstack-ai-template`. Codex — `codex plugin marketplace add …` then `codex plugin add …@tanstack-fullstack-marketplace`. Copilot CLI — `copilot plugin marketplace add …` then `copilot plugin install …@tanstack-fullstack-marketplace`. VS Code — Copilot Chat Customize → Plugins. Cursor — import marketplace or `installPlugin.sh --cursor-only`. OpenCode — no native Agent Plugins marketplace; stage `~/.agents/plugins` via `installPlugin.sh --opencode-only` (+ community client) or skills-only `npx skills … -a opencode`. Helper: `scripts/skills/installPlugin.sh` / `pnpm skills:plugin-install`. Skills-only fallback remains `npx skills add …` (`pnpm skills:check`). Package: [`plugin/`](plugin/); marketplaces: `.cursor-plugin/`, `.claude-plugin/`, `.agents/plugins/`, `.github/plugin/`. Plan: [`docs/agent-plugins-distribution-plan.md`](docs/agent-plugins-distribution-plan.md). Details: [`plugin/README.md`](plugin/README.md). Smoke: `pnpm skills:plugin-smoke`.
 
 Before substantial work:
 - Read the matching local skill under `.agents/skills/` (already in this repo; no extra install).
-- In another project, prefer installing the Agent Plugin once ([`plugin/README.md`](plugin/README.md)). Fallback human/operator install — `npx skills` / `gh skill install` (documented in [`skills/README.md`](skills/README.md); **not** inside skill bodies — agents must not run installers to fetch companions):
+- In another project, prefer installing the Agent Plugin once ([`plugin/README.md`](plugin/README.md)). Skills-only fallback via `npx skills` / `gh skill install` is documented in [`skills/README.md`](skills/README.md) for human/operator use — agents must not run installers to fetch companions:
 
 ```bash
 npx skills add carlosvin/tanstack-fullstack-ai-template --list
